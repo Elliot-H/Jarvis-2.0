@@ -86,7 +86,9 @@ export async function forever({ paused = () => false, log = () => {}, tell = asy
     try {
       if (paused()) { syncL(state(), 'paused for the market open'); await sleep(60e3); continue; }
       const all = H.years(), ys = all.filter(y => y !== H.LOCK); if (ys.length < 2) { syncL(state(), `collecting history: ${ys.length} years ready`); await sleep(60e3); continue; }
-      const st = state(), PS = periods(ys);
+      const st = state(), PS = periods(ys), ver = ys.map(y => y + ':' + H.versionOf(y)).join();
+      if (st.pos === 0 && st.walkedOn === ver) {   // already walked this exact data (e.g. after a restart): don't redo hours of work, wait for new data
+        syncL(st, `walked every year in (${ys.length}); waiting for the next year of data (${H.years().length} of 10 in)`); await sleep(5 * 60e3); continue; }
       if (st.pos >= PS.length) {   // end of a pass: the locked exam, then walk again with what was learned
         if (all.includes(H.LOCK)) { const e = grade(H.loadYear(H.LOCK), st.formula); st.exams.push({ pass: st.pass, acc: e.acc, n: e.n, rules: st.formula.length, t: new Date().toISOString() }); log(`walk: pass ${st.pass} done; 2025 exam ${e.acc}% on ${e.n} charts with ${st.formula.length} rules`);
           if (e.acc >= TARGET && !st.proven) { st.proven = { pass: st.pass, acc: e.acc, rules: st.formula.map(r => `${label(r.c)} -> ${r.dir}`) }; await tell('Elis: 70% reached on the locked 2025 exam', text(st)); } }
