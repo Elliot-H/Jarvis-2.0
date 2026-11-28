@@ -13,21 +13,23 @@ const BASE = 'https://hist.databento.com/v0/timeseries.get_range', DATASET = pro
 const PRICE_PER_GB = +(process.env.DATABENTO_PRICE_PER_GB || 1);   // conservative estimate for the cap; the real bill is usually lower
 export const KEYS = ['dbFlow', 'dbBigFlow', 'dbBook'];
 const key = () => (process.env.DATABENTO_API_KEY || '').trim();
-export const enabled = () => !!key();
+const fp = () => { let h = 0; for (const ch of key()) h = (h * 31 + ch.charCodeAt(0)) | 0; return String(h); };   // fingerprint, not the key
+// usable = a key is set AND it has not been refused (a new key in Railway clears the refusal)
+export const enabled = () => !!key() && !(st.authFailed && st.authFailedKey === fp());
 const st = (() => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { bytes: 0, calls: 0, fails: 0, last: '', capped: false }; } })();
 const save = () => { try { fs.writeFileSync(SF, JSON.stringify(st)); } catch {} };
 export const budget = () => +(process.env.DATABENTO_BUDGET_USD || 20);
 export const spentUSD = () => Math.round(st.bytes / 1e9 * PRICE_PER_GB * 100) / 100;
-export const status = () => ({ enabled: enabled(), dataset: DATASET, calls: st.calls, fails: st.fails, estSpentUSD: spentUSD(), budgetUSD: budget(), capped: st.capped, last: st.last, authFailed: !!st.authFailed });
+export const status = () => ({ keySet: !!key(), enabled: enabled(), dataset: DATASET, calls: st.calls, fails: st.fails, estSpentUSD: spentUSD(), budgetUSD: budget(), capped: st.capped, last: st.last, authFailed: !!(st.authFailed && st.authFailedKey === fp()) });
 let onCap = null; export const setOnCap = f => { onCap = f; };
 async function range(schema, sym, startMs, endMs, limit = 20000) {
-  if (!enabled() || st.authFailed) return null;
+  if (!enabled()) return null;
   if (spentUSD() >= budget()) { if (!st.capped) { st.capped = true; save(); onCap?.(`Databento spending cap reached (~$${spentUSD()} of $${budget()}); Elis stopped calling it. Raise DATABENTO_BUDGET_USD in Railway to continue.`); } return null; }
   const q = new URLSearchParams({ dataset: DATASET, symbols: sym, schema, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), stype_in: 'raw_symbol', encoding: 'json', pretty_px: 'true', pretty_ts: 'true', limit: String(limit) });
   try {
     const r = await fetch(`${BASE}?${q}`, { headers: { Authorization: 'Basic ' + Buffer.from(key() + ':').toString('base64') }, signal: AbortSignal.timeout(45000) });
     const txt = await r.text(); st.calls++;
-    if (r.status === 401 || r.status === 403) { st.authFailed = true; st.last = `${r.status} key refused`; save(); onCap?.('Databento refused the API key (check DATABENTO_API_KEY in Railway, including the "db-" prefix).'); return null; }
+    if (r.status === 401 || r.status === 403) { st.authFailed = true; st.authFailedKey = fp(); st.last = `${r.status} key refused`; save(); onCap?.('Databento refused the API key (check DATABENTO_API_KEY in Railway, including the "db-" prefix).'); return null; }
     if (!r.ok) { st.fails++; st.last = `${r.status} ${txt.slice(0, 120)}`; save(); return null; }
     st.bytes += txt.length * 0.35;   // JSON is ~3x the billed binary size
     if (st.calls % 25 === 0) save();

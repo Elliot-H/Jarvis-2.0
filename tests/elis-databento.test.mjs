@@ -16,4 +16,6 @@ assert.deepEqual(await D.featuresAt('AAPL', Date.parse('2017-03-01T15:00:00Z'), 
 globalThis.fetch = async () => ({ ok: false, status: 401, text: async () => 'bad key' }); let told = ''; D.setOnCap(m => { told = m; });
 await D.featuresAt('AAPL', Date.parse('2024-03-01T15:00:00Z'), '2024-03-01'); assert(/refused/.test(told) && D.status().authFailed, 'refused key is reported once');
 const H = await import('../elis-hunt.js'); assert(D.KEYS.every(k => H.KEYS.includes(k)), 'Databento variables are in the loop');
+assert(!D.enabled(), 'a refused key disables Databento (the replay waits)');
+process.env.DATABENTO_API_KEY = 'db-new-key'; assert(D.enabled() && !D.status().authFailed, 'a new key clears the refusal');
 console.log('DATABENTO TEST PASSED');

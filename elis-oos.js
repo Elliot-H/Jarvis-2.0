@@ -150,8 +150,10 @@ export async function run({ year = '2023', progress = null, shouldStop = () => f
   const CK = path.join(DIR, `oos-ckpt-${year}-v${HUNT.SREV}.json.gz`); let k0 = 15;
   try { const c = JSON.parse(zlib.gunzipSync(fs.readFileSync(CK))); k0 = c.k + 1; sessions = c.sessions; hs = c.hs; all.push(...c.all); hunt.push(...c.hunt); progress?.(`${year} test: resumed at ${cal[k0]} (${sessions} sessions already done)`); } catch {}
   const ckpt = k => { try { fs.writeFileSync(CK, zlib.gzipSync(JSON.stringify({ k, sessions, hs, all, hunt }))); } catch {} };
+  const needDB = DB.enabled();
   for (let k = k0; k < N; k++) {
     const d = cal[k]; if (shouldStop()) { ckpt(k - 1); return { paused: true, partial: summarize(all), sessions }; }
+    if (needDB && !DB.enabled()) { try { fs.unlinkSync(CK); } catch {} progress?.(`${year} test: stopped, Databento refused the key; restarts clean once a working key is in Railway`); return { paused: true, sessions }; }
     const elig = [];
     for (const [s, x] of D) { if (s === 'SPY') continue; let ok = 0, vs = 0, trs = 0; for (let j = k - 14; j < k; j++) if (!isNaN(x.c[j])) { ok++; vs += x.v[j]; trs += Math.max(x.h[j] - x.l[j], Math.abs(x.h[j] - (x.c[j - 1] || x.c[j])), Math.abs(x.l[j] - (x.c[j - 1] || x.c[j]))); }
       const prev = x.c[k - 1]; if (ok < 13 || isNaN(prev) || isNaN(x.o[k])) continue; const avgVol = vs / ok, atr = trs / ok; if (prev < 5 || avgVol < 1e6 || atr <= 0.5) continue; elig.push({ s, atr }); }
