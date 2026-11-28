@@ -347,6 +347,8 @@ export async function learnNow(reason = 'on request') {
   if (learnBusy) return 'Elis is already learning.'; learnBusy = true;
   try {
     const hs = L.historyState();
+    // Owner's priority (2026-11-28): the Databento replay comes before every older study
+    if (DBN.enabled() && OOS.nextYear(true)) { lastTick = { at: new Date().toISOString(), step: 'replay ' + OOS.nextYear(true) }; return void oosNow(); }
     if (!hs.finished && !(hs.diskStop && L.freeMB() < 300)) {   // a disk-limited study only resumes once there is room (volume raised)
       await E.tellOut('history study', hs.done?.length ? `Resuming the 2024-to-now replay (${hs.done.length} sessions done).` : 'Replaying every session from Jan 2024 to now, whole market, as if live. About 1.5 hours; it pauses during market hours and resumes after.');
       let lastPub = 0; const prog = m => { note(m); if (Date.now() - lastPub > 15 * 60e3 || /replaying|symbols/.test(m)) { lastPub = Date.now(); L.publish('elis/status.md', `${new Date().toISOString()} ${m}\n`).catch(() => {}); } };
@@ -420,6 +422,8 @@ export async function blindNow() {   // Owner: test against blind charts and giv
     const txt = BL.text(r); await E.tellOut('blind chart test', txt); note('blind publish: ' + await L.publish('elis/blind-test.md', `# Elis blind chart test\n\n${txt}\n\n\`\`\`json\n${JSON.stringify(r, null, 1)}\n\`\`\`\n`)); return txt;
   } catch (e) { await E.tellOut('blind test error', e.message); return e.message; } finally { blindBusy = false; }
 }
+let lastTick = null;
+export const tickInfo = () => ({ lastTick, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
 async function learnTick() {
   if (!ipoBusy && !IPO.lastReport() && !marketHours()) void ipoNow();
   try {
@@ -436,7 +440,7 @@ async function learnTick() {
     if (hs.diskStop && L.freeMB() < 300) { if (!hs.learnedAfterStop || (hs.learnedRev || 0) < L.LEARN_REV) return void learnNow(`${(hs.done || []).length} sessions (disk limit)`); }   // learn once from what fits; no endless restarts
     else if (!hs.finished) return void learnNow('history');
     if (dow === 6 && now.min >= 600 && lastLearnDay !== now.date) { lastLearnDay = now.date; learnNow('weekly'); }
-  } catch {}
+  } catch (e) { note('scheduler error: ' + e.message); lastTick = { at: new Date().toISOString(), step: 'error', err: e.message }; }
 }
 // restart-safe: rebuild today's Wave trades from Alpaca (orders tagged elisw-YYYYMMDD-SYM-*), so a mid-day redeploy
 // never leaves a position unmanaged (trail, 11:00 rule, news exit, 15:55 flatten).
