@@ -90,5 +90,5 @@ assert(orders.some(o => o.symbol === 'AAA' && /-flat-/.test(o.client_order_id)) 
 assert(ent.every(o => /^elisw-20261118-/.test(o.client_order_id)), 'tagged orders');
 assert(stops.length >= 2, 'trailing kept moving after the first replace'); assert(!stops.some(x => x.status === 'new') && !orders.flatMap(o => o.legs).some(l => l.status === 'new'), 'no stray stop order left open after the close');
 assert(!pushes.some(x => /stop restored/.test(x)), 'never adds a second stop while the OTO leg is live');
-{ const ti = W.tickInfo(); if (!ti || !('nextYear' in ti)) throw new Error('scheduler info broken'); }
+{ const ti = WV.tickInfo(); if (!ti || !('nextYear' in ti)) throw new Error('scheduler info broken'); }
 console.log('ALL WAVE TESTS PASSED'); process.exit(0);
