@@ -26,6 +26,7 @@ import * as BL from './elis-blind.js';
 import * as HUNT from './elis-hunt.js';
 import * as WALK from './elis-walk.js';
 import * as IPO from './elis-ipo.js';
+import * as DBN from './elis-databento.js';
 
 const num = (v, d) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
 const hm = (v, d) => { const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : d; };
@@ -378,7 +379,7 @@ export async function jumpNow() {   // Owner's big-jump study: once, outside 9:1
   } catch (e) { await E.tellOut('big-jump study error', e.message); return e.message; } finally { learnBusy = false; }
 }
 let provenKey = OOS.lastRules()?.proven?.slice(0, 3).map(p => p.rule).join('|') || '';
-let oosHoldUntil = 0;
+let oosHoldUntil = 0, dbWaitNoted = false;
 export async function oosNow(year = OOS.nextYear(true) || OOS.nextYear()) {   // Owner: test the newest formulas on a year they never saw
   if (learnBusy || Date.now() < oosHoldUntil) return 'busy'; learnBusy = true;
   try {
@@ -427,10 +428,11 @@ async function learnTick() {
     const now = E.et(), dow = new Date(E.etMs(now.date, 720)).getUTCDay();
     const hs = L.historyState();
     if ((hs.finished || hs.diskStop) && !L.ctxDone()) return void learnNow('new context data');
-    if (hs.learnedRev >= L.LEARN_REV && OOS.nextYear(true)) return void oosNow();   // core year tests (2023, 2020 COVID, 2022 bear) first
+    if (!DBN.enabled() && OOS.nextYear()) { if (!dbWaitNoted) { dbWaitNoted = true; note('replay waiting for DATABENTO_API_KEY in Railway (the new years are collected with Databento order flow)'); } }
+    else if (hs.learnedRev >= L.LEARN_REV && OOS.nextYear(true)) return void oosNow();   // core year tests first
     if (hs.learnedRev >= L.LEARN_REV && !JS.state().done) return void jumpNow();
     if (hs.learnedRev >= L.LEARN_REV && !WHY.lastReport()) return void whyNow();
-    if (hs.learnedRev >= L.LEARN_REV && OOS.nextYear()) return void oosNow();   // every year 2016-2025 feeds the hunt; no stopping early
+    if (DBN.enabled() && hs.learnedRev >= L.LEARN_REV && OOS.nextYear()) return void oosNow();   // every year 2016-2025 feeds the hunt; no stopping early
     if (hs.diskStop && L.freeMB() < 300) { if (!hs.learnedAfterStop || (hs.learnedRev || 0) < L.LEARN_REV) return void learnNow(`${(hs.done || []).length} sessions (disk limit)`); }   // learn once from what fits; no endless restarts
     else if (!hs.finished) return void learnNow('history');
     if (dow === 6 && now.min >= 600 && lastLearnDay !== now.date) { lastLearnDay = now.date; learnNow('weekly'); }
@@ -504,6 +506,7 @@ export function start() {
   E.setExtraOpen(() => openCache);
   E.setHudExtra(() => ({ learnVersion: L.version(), learnBusy: learnBusy }));
   if (process.env.ELIS_LEARN !== '0') { setInterval(() => learnTick(), 2 * 60e3); setTimeout(() => learnTick(), 90e3);   // no waiting between studies
+    DBN.setOnCap(m => E.tellOut('Databento', m));
     setInterval(() => E.hudSend({ type: 'elisHunt', ...WALK.live() }), 10e3);   // rolling accuracy on the Jarvis panel
     try { const gone = HUNT.cleanup(); if (gone.length) note(`disk cleanup: removed ${gone.length} superseded/empty files`); } catch {}
     if (process.env.ELIS_HUNT !== '0') setTimeout(() => WALK.forever({ paused: marketHours, log: m => note(m), tell: (a, b) => E.tellOut(a, b) }), 120e3); }   // the endless hunt

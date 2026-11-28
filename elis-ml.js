@@ -14,13 +14,13 @@ const yieldNow = () => new Promise(r => setImmediate(r));
 const r1 = x => Math.round(x * 10) / 10;
 export const SWI = Math.max(0, [0.5, 1, 2].indexOf(+(process.env.ELIS_SWING || 1)));
 const outc = s => (s.sw ? s.sw[SWI] : s.t?.[1]);
-export const PAIR_KEYS = ['move', 'cut', 'market', 'vwap', 'structure', 'orderFlow', 'sector', 'newsByHour', 'gap', 'fearCurve', 'time'];
+export const PAIR_KEYS = ['move', 'cut', 'market', 'vwap', 'structure', 'orderFlow', 'sector', 'newsByHour', 'gap', 'fearCurve', 'time', 'dbFlow', 'dbBook', 'dbBigFlow'];
 export const BITS = 18, SIZE = 1 << BITS;
 function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) & (SIZE - 1); }
-export function featuresOf(f) {
+export function featuresOf(f, drop = null) {
   const out = [];
-  for (const k of H.KEYS) if (f[k] != null) out.push(hash(k + '=' + f[k]));
-  for (let a = 0; a < PAIR_KEYS.length; a++) for (let b = a + 1; b < PAIR_KEYS.length; b++) { const x = f[PAIR_KEYS[a]], y = f[PAIR_KEYS[b]]; if (x != null && y != null) out.push(hash(PAIR_KEYS[a] + '=' + x + '&' + PAIR_KEYS[b] + '=' + y)); }
+  for (const k of H.KEYS) if (f[k] != null && !drop?.includes(k)) out.push(hash(k + '=' + f[k]));
+  for (let a = 0; a < PAIR_KEYS.length; a++) for (let b = a + 1; b < PAIR_KEYS.length; b++) { if (drop && (drop.includes(PAIR_KEYS[a]) || drop.includes(PAIR_KEYS[b]))) continue; const x = f[PAIR_KEYS[a]], y = f[PAIR_KEYS[b]]; if (x != null && y != null) out.push(hash(PAIR_KEYS[a] + '=' + x + '&' + PAIR_KEYS[b] + '=' + y)); }
   return out;
 }
 // train: logistic regression by SGD (AdaGrad), a few passes, L2 shrinkage

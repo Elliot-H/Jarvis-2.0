@@ -100,6 +100,9 @@ export async function forever({ paused = () => false, log = () => {}, tell = asy
         if (dl?.best) { L.daily = { target: dl.best.target, k: dl.best.k, acc: dl.best.last12m.acc, acc24: dl.best.last24m.acc }; log('walk: ' + DAILY.text(dl));
           if (dl.best.last12m.acc >= TARGET && dl.best.last24m.acc >= TARGET && !st.dailyProven) { st.dailyProven = true; save(st); await tell('Elis: 70% daily picks reached', DAILY.text(dl)); }
           else if (!st.dailyTold) { st.dailyTold = true; save(st); await tell('Elis daily picks result', DAILY.text(dl)); } }
+        // Databento test: daily picks with vs without the order-flow variables, on the years that have them (told once per year set)
+        const ab = await DAILY.databentoAB({ log }).catch(e => (log('databento test error: ' + e.message), null));
+        if (ab) { L.ab = ab.rows; log('walk: ' + DAILY.abText(ab)); if (st.abTold !== ab.years.join()) { st.abTold = ab.years.join(); save(st); await tell('Elis: Databento test result', DAILY.abText(ab)); } }
         while (H.years().filter(y => y !== H.LOCK).map(y => y + ':' + H.versionOf(y)).join() === st.walkedOn) { syncL(st, `walked every year in (${ys.length}); waiting for the next year of data (${H.years().length} of 10 in)`); await sleep(5 * 60e3); }
         continue;
       }

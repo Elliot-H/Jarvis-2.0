@@ -17,12 +17,12 @@ export const KS = [1, 3, 5, 10, 20];
 const dayOf = T => new Date(T - 5 * 3600e3).toISOString().slice(0, 10);
 export const lastReport = () => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return null; } };
 // one online learner: predict the day blind, grade the top K, then learn the day
-export async function walkDaily(days, target, { lr = 0.05, l2 = 1e-6 } = {}) {
+export async function walkDaily(days, target, { lr = 0.05, l2 = 1e-6, drop = null } = {}) {
   const w = new Float32Array(ML.SIZE), g2 = new Float32Array(ML.SIZE).fill(1e-6); let b = 0, gb = 1e-6;
   const res = Object.fromEntries(KS.map(k => [k, []])), all = [];
   for (let di = 0; di < days.length; di++) {
     const [d, S] = days[di], rows = [];
-    for (const s of S) { const y = target(s); const x = ML.featuresOf(s.f); let z = b; for (const j of x) z += w[j]; const p = 1 / (1 + Math.exp(-z)); rows.push({ x, y, p, cert: Math.abs(p - 0.5) }); }
+    for (const s of S) { const y = target(s); const x = ML.featuresOf(s.f, drop); let z = b; for (const j of x) z += w[j]; const p = 1 / (1 + Math.exp(-z)); rows.push({ x, y, p, cert: Math.abs(p - 0.5) }); }
     if (di >= 250) {   // grade only after a year of learning
       rows.sort((a, c) => c.cert - a.cert); const graded = rows.filter(r => r.y === 'up' || r.y === 'down');
       for (const k of KS) { const top = rows.slice(0, k).filter(r => r.y === 'up' || r.y === 'down'); if (top.length) res[k].push({ d, n: top.length, ok: top.filter(r => (r.p >= 0.5 ? 'up' : 'down') === r.y).length }); }
@@ -39,19 +39,36 @@ export async function walkDaily(days, target, { lr = 0.05, l2 = 1e-6 } = {}) {
     out[k] = { last12m: acc(res[k], lastYear), last24m: acc(res[k], twoYears), byYear, winDays12m: (a => (a.length ? r1(a.filter(x => x.ok / x.n >= 0.7).length / a.length * 100) : null))(res[k].filter(x => x.d >= lastYear)) }; }
   return out;
 }
-export async function run({ log = () => {} } = {}) {
-  const ys = H.years(); if (ys.length < 3) return null;
+export async function run({ log = () => {}, years = null, drop = null, file = SF } = {}) {
+  const ys = years || H.years(); if (ys.length < 3) return null;
   const byDay = new Map(); for (const y of ys) for (const s of H.loadYear(y)) { if (!s.T) continue; const d = dayOf(s.T); (byDay.get(d) || byDay.set(d, []).get(d)).push(s); }
   const days = [...byDay.entries()].sort((a, c) => (a[0] < c[0] ? -1 : 1)); if (days.length < 400) return null;
   const results = {};
-  for (const [name, fn] of Object.entries(TARGETS)) { results[name] = await walkDaily(days, fn); const t = results[name]; log(`daily: ${name}: last 12 months every chart ${t.all.last12m.acc}%, daily top 1 ${t[1].last12m.acc}%, top 5 ${t[5].last12m.acc}%`); }
+  for (const [name, fn] of Object.entries(TARGETS)) { results[name] = await walkDaily(days, fn, { drop }); const t = results[name]; log(`daily: ${name}: last 12 months every chart ${t.all.last12m.acc}%, daily top 1 ${t[1].last12m.acc}%, top 5 ${t[5].last12m.acc}%`); }
   let best = null; for (const [name, t] of Object.entries(results)) for (const k of KS) { const x = t[k]; if (x.last24m.calls >= 150 && x.last12m.acc != null && (!best || Math.min(x.last12m.acc, x.last24m.acc) > best.score)) best = { target: name, k, score: Math.min(x.last12m.acc, x.last24m.acc), last12m: x.last12m, last24m: x.last24m, byYear: x.byYear, winDays12m: x.winDays12m }; }
   const r = { at: new Date().toISOString(), from: days[0][0], to: days.at(-1)[0], days: days.length, results, best };
-  try { fs.writeFileSync(SF, JSON.stringify(r)); } catch {} return r;
+  try { fs.writeFileSync(file, JSON.stringify(r)); } catch {} return r;
 }
 export function text(r = lastReport()) {
   if (!r) return 'Daily picks: waiting for data';
   const b = r.best; if (!b) return 'Daily picks: not enough graded calls yet';
   return `Daily picks (learn every day, ${r.from} to ${r.to}): best is "${b.target}", top ${b.k} call${b.k > 1 ? 's' : ''} a day: last 12 months ${b.last12m.acc}% right (${b.last12m.calls} calls), last 24 months ${b.last24m.acc}%. `
     + `Days with 70%+ right in the last 12 months: ${b.winDays12m}%. By year: ${Object.entries(b.byYear).map(([y, a]) => `${y} ${a}%`).join(', ')}.`;
+}
+
+// THE DATABENTO TEST: same daily-picks walk on the years that have Databento data, once with and once without the Databento variables
+const AB = path.join(DIR, 'databento-ab.json');
+export const lastAB = () => { try { return JSON.parse(fs.readFileSync(AB, 'utf8')); } catch { return null; } };
+export async function databentoAB({ log = () => {} } = {}) {
+  const ys = H.years().filter(y => H.versionOf(y) >= 6 && y >= '2018'); if (ys.length < 3) return null;
+  const withDB = await run({ log, years: ys, file: path.join(DIR, 'daily-with-db.json') }), without = await run({ log, years: ys, drop: ['dbFlow', 'dbBigFlow', 'dbBook'], file: path.join(DIR, 'daily-without-db.json') });
+  const pick = (r, t, k) => r?.results?.[t]?.[k]?.last12m?.acc ?? null, rows = [];
+  for (const t of Object.keys(TARGETS)) for (const k of [1, 5, 20]) rows.push({ target: t, k, with: pick(withDB, t, k), without: pick(without, t, k) });
+  const ab = { at: new Date().toISOString(), years: ys, best: withDB?.best, rows }; try { fs.writeFileSync(AB, JSON.stringify(ab)); } catch {} return ab;
+}
+export function abText(ab = lastAB()) {
+  if (!ab) return 'Databento test: waiting for 3 years with Databento data';
+  const top = [...ab.rows].filter(r => r.with != null && r.without != null).sort((a, b) => (b.with - b.without) - (a.with - a.without)).slice(0, 4);
+  return `Databento test on ${ab.years.join(', ')} (daily picks, last 12 months): ` + top.map(r => `${r.target} top ${r.k}: ${r.with}% with order-flow data vs ${r.without}% without`).join('; ')
+    + (ab.best ? `. Best with Databento: "${ab.best.target}" top ${ab.best.k}: ${ab.best.last12m.acc}% (24 months ${ab.best.last24m.acc}%).` : '');
 }

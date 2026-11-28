@@ -9,6 +9,7 @@ import * as RD from './elis-read.js';
 import * as X from './elis-explain.js';
 import * as HUNT from './elis-hunt.js';
 import * as FREE from './elis-free.js';
+import * as DB from './elis-databento.js';
 import * as CX from './elis-context.js';
 import { catOf } from './elis-learn.js';
 import fs from 'node:fs';
@@ -20,7 +21,7 @@ export const lastReport = () => { const r = reports(); return Object.keys(r).len
 export const saveReport = r => { const all = reports(); all[r.year] = r; try { fs.writeFileSync(SF, JSON.stringify(all)); } catch {} };
 // first three: 2023, 2020 (COVID), 2022 (bear). If no rule proves consistent, Elis keeps adding older years (Alpaca SIP goes back to 2016)
 export const CORE = 3;
-export const YEARS = () => String(process.env.ELIS_OOS_YEARS || '2023,2020,2022,2025,2024,2021,2019,2018,2017,2016').split(',').map(x => x.trim()).filter(Boolean);
+export const YEARS = () => String(process.env.ELIS_OOS_YEARS || '2023,2024,2025,2022,2021,2020,2019,2018,2017,2016')   // Databento (Nasdaq ITCH) covers 2018-05 on: newest first.split(',').map(x => x.trim()).filter(Boolean);
 const doneY = y => reports()[y] && fs.existsSync(TF(y)) && HUNT.haveSamples(y);   // every year also feeds the hunt
 export const nextYear = (core = false) => (core ? YEARS().slice(0, CORE) : YEARS()).find(y => !doneY(y));
 const TF = y => path.join(DIR, `oos-trades-${y}.json.gz`);   // compact graded trades per year: the raw material the rules are built from
@@ -177,6 +178,10 @@ export async function run({ year = '2023', progress = null, shouldStop = () => f
           const sm = HUNT.samplesForDay({ bars: bars[c.s], spy: bars.SPY, sec: secOf[c.s] ? bars[secOf[c.s]] : null, t0: E.etMs(d, 570), atr: c.atr, gapPct: gap, rvol: c.rvol, spyGap, spyTrend, spyVol, news: nws, daily: { ...dailyF(x, k, d), fearMove, ...free }, rnd: hr });
           const ci = HUNT.KEYS.indexOf('cut'), oi = HUNT.KEYS.indexOf('orderFlow'); let n = 0;
           for (const s2 of sm) if (s2.v[ci] === 'swing turn' && n < 2) { n++; s2.v[oi] = await FREE.orderFlowOf(A, E.DATA, c.s, s2.T); }   // buying vs selling right before the turn
+          for (const s2 of sm) s2.sym = c.s;
+          if (DB.enabled() && top.indexOf(c) < +(process.env.DATABENTO_STOCKS || 10)) {   // Databento order flow for the day's top stocks: the swing turns first, then random cuts
+            let m = 0; const di = DB.KEYS.map(x => HUNT.KEYS.indexOf(x)), pick = [...sm.filter(x => x.v[ci] === 'swing turn'), ...sm.filter(x => x.v[ci] !== 'swing turn')];
+            for (const s2 of pick) { if (m++ >= +(process.env.DATABENTO_CUTS || 2)) break; const g = await DB.featuresAt(c.s, s2.T, d); DB.KEYS.forEach((x, i) => { if (di[i] >= 0 && g[x] != null) s2.v[di[i]] = g[x]; }); } }
           hunt.push(...sm);
         } catch (e) { progress?.('sample error: ' + e.message); }
         for (const t of tradesForDay(bars[c.s] || [], E.etMs(d, 570), c.atr, bars.SPY, spyGap, { news: nws, secBars: secOf[c.s] ? bars[secOf[c.s]] : null })) all.push({ date: d, sym: c.s, ...t, rvol: c.rvol, gap, atrPct: x ? c.atr / x.c[k - 1] * 100 : null, spyGap, spyTrend, spyVol }); }

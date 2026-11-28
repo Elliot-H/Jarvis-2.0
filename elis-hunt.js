@@ -22,7 +22,8 @@ const STOP = 0.4, COST = 0.05, FLAT = 0.1;
 const yieldNow = () => new Promise(r => setImmediate(r)), sleep = ms => new Promise(r => setTimeout(r, ms));
 const b = (x, c, n) => { if (x == null || !Number.isFinite(x)) return null; for (let i = 0; i < c.length; i++) if (x < c[i]) return n[i]; return n[c.length]; };
 export const KEYS = [...['move', 'candle', 'structure', 'vwap', 'volume', 'market', 'time', 'pattern'], ...BL.DAY_KEYS];
-export const SREV = 5;   // v5: + free sources (VIX curve, put/call, macro days, FINRA shorting, SEC insider/8-K, Wikipedia attention, order flow)   // v4: swing outcomes (+X% before -X%) and cuts at swing turns   // bump when factors are added -> year tests recollect samples
+export const SREV = 6;   // v6: + sym on every sample, + Databento order flow / big prints / book imbalance (elis-databento.js)
+export const SREV5_NOTE = 'v5';   // v5: + free sources (VIX curve, put/call, macro days, FINRA shorting, SEC insider/8-K, Wikipedia attention, order flow)   // v4: swing outcomes (+X% before -X%) and cuts at swing turns   // bump when factors are added -> year tests recollect samples
 const SFILE = y => path.join(DIR, `hunt-samples-v${SREV}-${y}.json.gz`);
 export const haveSamples = y => fs.existsSync(SFILE(y));
 // engines use the newest sample file for each year; years already collected with the swing outcomes (v4+) count right away,
@@ -86,7 +87,7 @@ const cache = new Map();
 export function loadYear(y) {
   const fp = fileFor(y); if (cache.has(fp)) return cache.get(fp);
   let raw = []; try { raw = JSON.parse(zlib.gunzipSync(fs.readFileSync(fp))); } catch {}
-  const s = raw.map(x => ({ f: Object.fromEntries(KEYS.map((k, i) => [k, x.v[i]])), t: x.t, sw: x.sw, T: x.T, r: x.r, m: x.m })); for (const k of [...cache.keys()]) if (k.endsWith(`-${y}.json.gz`)) cache.delete(k); cache.set(fp, s); return s;
+  const s = raw.map(x => ({ f: Object.fromEntries(KEYS.map((k, i) => [k, x.v[i]])), t: x.t, sw: x.sw, T: x.T, sym: x.sym, r: x.r, m: x.m })); for (const k of [...cache.keys()]) if (k.endsWith(`-${y}.json.gz`)) cache.delete(k); cache.set(fp, s); return s;
 }
 // ======================= FORMULA BUILDER (Owner 2026-11-23) =======================
 // No randomness. Every variable value gets a weight learned from its own track record (shrunk by how many times it was seen) and
