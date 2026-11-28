@@ -21,7 +21,8 @@ export const lastReport = () => { const r = reports(); return Object.keys(r).len
 export const saveReport = r => { const all = reports(); all[r.year] = r; try { fs.writeFileSync(SF, JSON.stringify(all)); } catch {} };
 // first three: 2023, 2020 (COVID), 2022 (bear). If no rule proves consistent, Elis keeps adding older years (Alpaca SIP goes back to 2016)
 export const CORE = 3;
-export const YEARS = () => String(process.env.ELIS_OOS_YEARS || '2023,2024,2025,2022,2021,2020,2019,2018,2017,2016')   // Databento (Nasdaq ITCH) covers 2018-05 on: newest first.split(',').map(x => x.trim()).filter(Boolean);
+// Databento (Nasdaq ITCH) covers 2018-05 on: newest years first
+export const YEARS = () => String(process.env.ELIS_OOS_YEARS || '2023,2024,2025,2022,2021,2020,2019,2018,2017,2016').split(',').map(x => x.trim()).filter(Boolean);
 const doneY = y => reports()[y] && fs.existsSync(TF(y)) && HUNT.haveSamples(y);   // every year also feeds the hunt
 export const nextYear = (core = false) => (core ? YEARS().slice(0, CORE) : YEARS()).find(y => !doneY(y));
 const TF = y => path.join(DIR, `oos-trades-${y}.json.gz`);   // compact graded trades per year: the raw material the rules are built from

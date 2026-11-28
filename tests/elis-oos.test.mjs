@@ -30,4 +30,5 @@ assert(n2.ready && !n2.proven.length, 'pure noise proves nothing');
 const tc = O.tradesForDay(stock, t0, 2, spy, 0.1, { news: [{ t: t0 - 3600e3, tone: 'pos', cat: 'fda' }], secBars: spy });
 assert(tc.length && tc.every(x => x.newsNight === 'with the move' || x.newsNight === 'against the move') && tc.every(x => x.newsNightCat === 'fda' && /sector/.test(x.sectorMove) && x.candle && x.structure), 'trades carry news, sector and chart variables');
 assert(O.WHY_DIMS.length >= 20, 'formula search covers the why variables');
+assert(Array.isArray(O.YEARS()) && O.YEARS()[0] === '2023' && typeof O.nextYear() === 'string', 'year list is a real list (a stray comment once cut it off)');
 console.log('OOS TEST PASSED'); process.exit(0);
