@@ -171,20 +171,22 @@ export async function run({ year = '2023', progress = null, shouldStop = () => f
           const j = await A(E.DATA, `/v2/stocks/bars?${qs}`); for (const [s, arr] of Object.entries(j.bars || {})) (bars[s] ||= []).push(...arr.map(b => ({ t: Date.parse(b.t), o: b.o, h: b.h, l: b.l, c: b.c, v: b.v }))); token = j.next_page_token || ''; } while (token); }
       let spyTrend = null, spyVol = null; if (spy) { const cl = []; for (let j = k - 20; j < k; j++) if (!isNaN(spy.c[j])) cl.push(spy.c[j]); if (cl.length >= 15) { const sma = cl.reduce((a, b) => a + b, 0) / cl.length; spyTrend = spy.c[k - 1] >= sma ? 'market uptrend' : 'market downtrend'; const rr = cl.slice(1).map((c, i) => Math.log(c / cl[i])), mu = rr.reduce((a, b) => a + b, 0) / rr.length; spyVol = Math.sqrt(rr.reduce((a, b) => a + (b - mu) ** 2, 0) / rr.length * 252) * 100; } }
       const vx = D.get('VIXY'), fv = vx ? (vx.c[k - 1] / vx.c[k - 2] - 1) * 100 : NaN, fearMove = !Number.isFinite(fv) ? 'fear-unknown' : fv > 3 ? 'fear jumped yesterday' : fv > 0.75 ? 'fear rose yesterday' : fv < -3 ? 'fear dropped yesterday' : fv < -0.75 ? 'fear eased yesterday' : 'fear steady';
+      const dbTasks = [];   // Databento requests for the day, run 6 at a time after the stocks are cut
       for (const c of top) { const x = D.get(c.s), gap = x && first[c.s] ? (first[c.s].o / x.c[k - 1] - 1) * 100 : null;
         const nws = news.filter(n => (n.symbols || []).includes(c.s)).map(n => ({ t: Date.parse(n.created_at), tone: RD.tone(n.headline), cat: catOf(n.headline, true), src: [n.source, n.author].filter(Boolean).join('/').slice(0, 60) || 'unknown' }));
         if ((bars[c.s] || []).length > 150) try {
           const free = await FREE.dayFree({ sym: c.s, name: nameOf[c.s], d, cal, k, t0: E.etMs(d, 570) });   // free sources known that morning
           const sm = HUNT.samplesForDay({ bars: bars[c.s], spy: bars.SPY, sec: secOf[c.s] ? bars[secOf[c.s]] : null, t0: E.etMs(d, 570), atr: c.atr, gapPct: gap, rvol: c.rvol, spyGap, spyTrend, spyVol, news: nws, daily: { ...dailyF(x, k, d), fearMove, ...free }, rnd: hr });
           const ci = HUNT.KEYS.indexOf('cut'), oi = HUNT.KEYS.indexOf('orderFlow'); let n = 0;
-          for (const s2 of sm) if (s2.v[ci] === 'swing turn' && n < 2) { n++; s2.v[oi] = await FREE.orderFlowOf(A, E.DATA, c.s, s2.T); }   // buying vs selling right before the turn
+          if (!DB.enabled()) for (const s2 of sm) if (s2.v[ci] === 'swing turn' && n < 2) { n++; s2.v[oi] = await FREE.orderFlowOf(A, E.DATA, c.s, s2.T); }   // Alpaca tick-rule flow only when Databento (true aggressor flow) is off
           for (const s2 of sm) s2.sym = c.s;
           if (DB.enabled() && top.indexOf(c) < +(process.env.DATABENTO_STOCKS || 10)) {   // Databento order flow for the day's top stocks: the swing turns first, then random cuts
             let m = 0; const di = DB.KEYS.map(x => HUNT.KEYS.indexOf(x)), pick = [...sm.filter(x => x.v[ci] === 'swing turn'), ...sm.filter(x => x.v[ci] !== 'swing turn')];
-            for (const s2 of pick) { if (m++ >= +(process.env.DATABENTO_CUTS || 2)) break; const g = await DB.featuresAt(c.s, s2.T, d); DB.KEYS.forEach((x, i) => { if (di[i] >= 0 && g[x] != null) s2.v[di[i]] = g[x]; }); } }
+            for (const s2 of pick) { if (m++ >= +(process.env.DATABENTO_CUTS || 2)) break; dbTasks.push(async () => { const g = await DB.featuresAt(c.s, s2.T, d); DB.KEYS.forEach((x, i) => { if (di[i] >= 0 && g[x] != null) s2.v[di[i]] = g[x]; }); }); } }
           hunt.push(...sm);
         } catch (e) { progress?.('sample error: ' + e.message); }
         for (const t of tradesForDay(bars[c.s] || [], E.etMs(d, 570), c.atr, bars.SPY, spyGap, { news: nws, secBars: secOf[c.s] ? bars[secOf[c.s]] : null })) all.push({ date: d, sym: c.s, ...t, rvol: c.rvol, gap, atrPct: x ? c.atr / x.c[k - 1] * 100 : null, spyGap, spyTrend, spyVol }); }
+      for (let q = 0; q < dbTasks.length; q += 6) await Promise.all(dbTasks.slice(q, q + 6).map(f => f().catch(() => {})));
       sessions++; if (sessions % 25 === 0) progress?.(`${year} test: ${sessions} sessions, ${all.length} formula trades`); if (sessions % 5 === 0) ckpt(k);
     }
     await yieldNow();
