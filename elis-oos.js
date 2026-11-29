@@ -125,8 +125,10 @@ export function dailyF(x, k, d) {
   return { trend5d: bk(t5, [-5, -1.5, 1.5, 5], ['down big over 5 days', 'down over 5 days', 'flat over 5 days', 'up over 5 days', 'up big over 5 days']), range20: cl.length < 15 ? null : pos < 0.2 ? 'near 20-day low' : pos > 0.8 ? 'near 20-day high' : 'mid 20-day range',
     sma20: cl.length < 15 ? null : c1 >= sma ? 'above 20-day average' : 'below 20-day average', prevDay: bk(pd, [-3, -0.5, 0.5, 3], ['prev day down big', 'prev day down', 'prev day flat', 'prev day up', 'prev day up big']), dow: DOW[new Date(d + 'T12:00:00Z').getUTCDay()] };
 }
-export async function run({ year = '2023', progress = null, shouldStop = () => false, perDay = 30 } = {}) {
-  const from = `${year}-01-01`, to = `${year}-12-31`, warm = new Date(Date.parse(from) - 50 * 86400e3).toISOString().slice(0, 10);
+export const ctl = { stop: false };   // set to stop a running replay at the next day (it saves its place)
+export async function run({ year = '2023', noDB = false, progress = null, shouldStop = () => false, perDay = 30 } = {}) {
+  const yday = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  const from = `${year}-01-01`, to = `${year}-12-31` < yday ? `${year}-12-31` : yday, warm = new Date(Date.parse(from) - 50 * 86400e3).toISOString().slice(0, 10);
   const cal = (await A(E.BASE, `/v2/calendar?start=${warm}&end=${to}`)).map(c => c.date), N = cal.length, di = new Map(cal.map((d, i) => [d, i]));
   const assets = []; for (const st of ['active', 'inactive']) { try { assets.push(...await A(E.BASE, `/v2/assets?status=${st}&asset_class=us_equity`)); } catch {} }
   const nameOf = Object.fromEntries(assets.map(a => [a.symbol, a.name]));
@@ -150,9 +152,10 @@ export async function run({ year = '2023', progress = null, shouldStop = () => f
   const CK = path.join(DIR, `oos-ckpt-${year}-v${HUNT.SREV}.json.gz`); let k0 = 15;
   try { const c = JSON.parse(zlib.gunzipSync(fs.readFileSync(CK))); k0 = c.k + 1; sessions = c.sessions; hs = c.hs; all.push(...c.all); hunt.push(...c.hunt); progress?.(`${year} test: resumed at ${cal[k0]} (${sessions} sessions already done)`); } catch {}
   const ckpt = k => { try { fs.writeFileSync(CK, zlib.gzipSync(JSON.stringify({ k, sessions, hs, all, hunt }))); } catch {} };
-  const needDB = DB.enabled();
+  const needDB = DB.enabled() && !noDB;
   for (let k = k0; k < N; k++) {
     const d = cal[k]; if (shouldStop()) { ckpt(k - 1); return { paused: true, partial: summarize(all), sessions }; }
+    if (ctl.stop) { ckpt(k - 1); return { paused: true, sessions }; }
     if (needDB && !DB.enabled()) { try { fs.unlinkSync(CK); } catch {} progress?.(`${year} test: stopped, Databento refused the key; restarts clean once a working key is in Railway`); return { paused: true, sessions }; }
     const elig = [];
     for (const [s, x] of D) { if (s === 'SPY') continue; let ok = 0, vs = 0, trs = 0; for (let j = k - 14; j < k; j++) if (!isNaN(x.c[j])) { ok++; vs += x.v[j]; trs += Math.max(x.h[j] - x.l[j], Math.abs(x.h[j] - (x.c[j - 1] || x.c[j])), Math.abs(x.l[j] - (x.c[j - 1] || x.c[j]))); }
@@ -181,9 +184,9 @@ export async function run({ year = '2023', progress = null, shouldStop = () => f
           const free = await FREE.dayFree({ sym: c.s, name: nameOf[c.s], d, cal, k, t0: E.etMs(d, 570) });   // free sources known that morning
           const sm = HUNT.samplesForDay({ bars: bars[c.s], spy: bars.SPY, sec: secOf[c.s] ? bars[secOf[c.s]] : null, t0: E.etMs(d, 570), atr: c.atr, gapPct: gap, rvol: c.rvol, spyGap, spyTrend, spyVol, news: nws, daily: { ...dailyF(x, k, d), fearMove, ...free }, rnd: hr });
           const ci = HUNT.KEYS.indexOf('cut'), oi = HUNT.KEYS.indexOf('orderFlow'); let n = 0;
-          if (!DB.enabled()) for (const s2 of sm) if (s2.v[ci] === 'swing turn' && n < 2) { n++; s2.v[oi] = await FREE.orderFlowOf(A, E.DATA, c.s, s2.T); }   // Alpaca tick-rule flow only when Databento (true aggressor flow) is off
+          if (!DB.enabled() && !noDB) for (const s2 of sm) if (s2.v[ci] === 'swing turn' && n < 2) { n++; s2.v[oi] = await FREE.orderFlowOf(A, E.DATA, c.s, s2.T); }   // Alpaca tick-rule flow only when Databento (true aggressor flow) is off
           for (const s2 of sm) s2.sym = c.s;
-          if (DB.enabled() && top.indexOf(c) < +(process.env.DATABENTO_STOCKS || 10)) {   // Databento order flow for the day's top stocks: the swing turns first, then random cuts
+          if (!noDB && DB.enabled() && top.indexOf(c) < +(process.env.DATABENTO_STOCKS || 10)) {   // Databento order flow for the day's top stocks: the swing turns first, then random cuts
             let m = 0; const di = DB.KEYS.map(x => HUNT.KEYS.indexOf(x)), pick = [...sm.filter(x => x.v[ci] === 'swing turn'), ...sm.filter(x => x.v[ci] !== 'swing turn')];
             for (const s2 of pick) { if (m++ >= +(process.env.DATABENTO_CUTS || 2)) break; dbTasks.push(async () => { const g = await DB.featuresAt(c.s, s2.T, d); DB.KEYS.forEach((x, i) => { if (di[i] >= 0 && g[x] != null) s2.v[di[i]] = g[x]; }); }); } }
           hunt.push(...sm);

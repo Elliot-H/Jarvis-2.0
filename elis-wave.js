@@ -27,6 +27,7 @@ import * as HUNT from './elis-hunt.js';
 import * as WALK from './elis-walk.js';
 import * as IPO from './elis-ipo.js';
 import * as DBN from './elis-databento.js';
+import * as SIM from './elis-sim.js';
 
 const num = (v, d) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
 const hm = (v, d) => { const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : d; };
@@ -399,6 +400,18 @@ export async function oosNow(year = OOS.nextYear(true) || OOS.nextYear()) {   //
   } finally { learnBusy = false; }
 }
 let diskWarned = false;
+let simBusy = false;
+// Owner 2026-11-29: replay this year so far, then simulate Elis trading it from Jan 1 with $3,000 (rules chosen on earlier years only)
+export async function simNow() {
+  if (simBusy) return 'busy'; simBusy = true; const y = String(new Date().getUTCFullYear());
+  try {
+    if (!HUNT.years().includes(y)) { OOS.ctl.stop = true; while (learnBusy) await new Promise(r => setTimeout(r, 5000)); OOS.ctl.stop = false; learnBusy = true;
+      try { note(`replaying ${y} so far for the simulation`); const r = await OOS.run({ year: y, noDB: true, progress: m => note(m), shouldStop: marketHours }); if (r.paused) return 'paused'; OOS.saveReport(r); } finally { learnBusy = false; } }
+    HUNT.clearCache(); const r = await SIM.run({ log: m => note(m) }); const t = SIM.text(r); note('sim: ' + t.split('\n')[0]);
+    if (!r.waiting) { await E.tellOut(`Elis: ${y} simulation from $3,000`, t); note('sim publish: ' + await L.publish(`elis/sim-${y}.md`, `# Elis ${y} simulation\n\n${t}\n\n## Every trade\n\n| date | stock | side | R | P/L | account |\n|---|---|---|---|---|---|\n${r.trades.map(x => `| ${x.d} | ${x.sym || ''} | ${x.dir} | ${x.R} | ${x.pnl} | ${x.eq} |`).join('\n')}\n`)); }
+    return t;
+  } catch (e) { note('sim error: ' + e.message); return e.message; } finally { simBusy = false; }
+}
 let ipoBusy = false;
 export async function ipoNow() {   // Owner's IPO rule, tested on every US IPO 2016-2025 (runs beside the replay; pushes the result)
   if (ipoBusy) return 'busy'; ipoBusy = true;
@@ -423,8 +436,10 @@ export async function blindNow() {   // Owner: test against blind charts and giv
   } catch (e) { await E.tellOut('blind test error', e.message); return e.message; } finally { blindBusy = false; }
 }
 let lastTick = null;
-export const tickInfo = () => ({ lastTick, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
+export const tickInfo = () => ({ lastTick, simBusy, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
 async function learnTick() {
+  if (!simBusy && !SIM.lastReport() && !marketHours()) void simNow();
+  if (simBusy) return;
   if (!ipoBusy && !IPO.lastReport() && !marketHours()) void ipoNow();
   try {
     { const br = BL.lastReport(); if (!marketHours() && !blindBusy && ((br?.rev || 0) < BL.BLIND_REV || (br?.days && new Set(L.readJournal().map(r => r.date)).size >= br.days + 20))) void blindNow(); }
