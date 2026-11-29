@@ -93,6 +93,9 @@ export async function forever({ paused = () => false, log = () => {}, tell = asy
   for (;;) {
     try {
       if (paused()) { syncL(state(), 'paused for the market open'); await sleep(60e3); continue; }
+      // while the Databento order-flow study runs, the heavy all-years passes (rule walk, ML, daily, A/B) wait: they load all 10 years at once,
+      // which was crashing the server every ~2 h (each crash lost order-flow progress). Their last results stay on the panel.
+      if (DB.enabled() && (DB.enrich2State.running || process.env.ELIS_HEAVY !== '1')) { syncL(state(), 'order-flow study running; full re-scoring paused'); await sleep(5 * 60e3); continue; }
       const all = H.years(), ys = all.filter(y => y !== H.LOCK); if (ys.length < 2) { syncL(state(), `collecting history: ${ys.length} years ready`); await sleep(60e3); continue; }
       const st = state(), PS = periods(ys), ver = ys.map(y => y + ':' + H.versionOf(y)).join();
       if (st.pos === 0 && st.walkedOn === ver) {   // already walked this exact data (e.g. after a restart): don't redo hours of work, wait for new data
