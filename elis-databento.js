@@ -131,6 +131,7 @@ export async function enrichYear2(H, y, { log = () => {}, par = 16, paused = () 
     await Promise.all(todo.slice(i, i + par).map(async s => { const g = await featuresAt2(s.sym, s.T, dayOf(s.T)).catch(() => null); s.db2 = 1; if (!g) return;
       for (const [k, v] of Object.entries(g.f)) if (v != null && ix[k] >= 0) { while (s.v.length <= ix[k]) s.v.push(null); s.v[ix[k]] = v; } if (g.o) s.o = g.o; enrich2State.filled++; }));
     enrich2State.done = Math.min(todo.length, i + par);
+    if (enrich2State.done % 500 < par && enrich2State.done % every >= par) H.saveSamples(y, arr);
     if (enrich2State.done % every < par) { H.saveSamples(y, arr); log(`order flow v2 ${y}: ${enrich2State.done} of ${todo.length}, ${enrich2State.filled} read, ~$${spentUSD()}`); if (onProgress) await onProgress(enrich2State.done).catch(() => {}); }
   }
   H.saveSamples(y, arr); enrich2State.running = false; log(`order flow v2 ${y}: done, ${enrich2State.filled} of ${todo.length}`); return enrich2State.filled;
