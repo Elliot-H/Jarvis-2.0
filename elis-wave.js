@@ -28,6 +28,7 @@ import * as WALK from './elis-walk.js';
 import * as IPO from './elis-ipo.js';
 import * as DBN from './elis-databento.js';
 import * as SIM from './elis-sim.js';
+import * as NEWS from './elis-news.js';
 
 const num = (v, d) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
 const hm = (v, d) => { const m = String(v || '').match(/^(\d{1,2}):(\d{2})$/); return m ? Number(m[1]) * 60 + Number(m[2]) : d; };
@@ -401,7 +402,14 @@ export async function oosNow(year = OOS.nextYear(true) || OOS.nextYear()) {   //
 }
 let diskWarned = false;
 // export the sample files to the elis-reports branch (900 KB parts) so the heavy models can run off-server (gradient-boosted trees)
-let exportBusy = false, exportDone = false;
+let exportBusy = false, exportDone = false, newsBusy = false, newsDone = false;
+// news backfill for the years that carry sym + cut time (v6: 2023-2026), newest first; then re-export the samples for the model check
+async function newsNow() {
+  if (newsBusy) return; newsBusy = true;
+  try { for (const y of HUNT.years().filter(x => HUNT.versionOf(x) >= 6).sort().reverse()) await NEWS.fillYear(HUNT, y, { log: m => note(m), paused: marketHours });
+    newsDone = true; HUNT.clearCache(); exportDone = false; await exportSamples(); await E.tellOut('Elis: news is in', `News filled into 2023-2026: ${NEWS.status.withNews} of ${NEWS.status.samples} charts had news (${NEWS.status.items} headlines, ${NEWS.status.errors} errors). Rerunning the models with news now.`);
+  } catch (e) { note('news fill error: ' + e.message); } finally { newsBusy = false; }
+}
 export async function exportSamples() {
   if (exportBusy) return 'busy'; exportBusy = true; const fs2 = (await import('node:fs')).default;
   try { const man = { at: new Date().toISOString(), keys: HUNT.KEYS, years: {} };
@@ -447,10 +455,12 @@ export async function blindNow() {   // Owner: test against blind charts and giv
   } catch (e) { await E.tellOut('blind test error', e.message); return e.message; } finally { blindBusy = false; }
 }
 let lastTick = null;
-export const tickInfo = () => ({ lastTick, simBusy, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
+export const tickInfo = () => ({ lastTick, newsBusy, simBusy, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
 async function learnTick() {
   if (!simBusy && !SIM.lastReport() && !marketHours()) void simNow();
   if (!exportBusy && !exportDone) { exportDone = true; void exportSamples(); }
+  if (!newsBusy && !newsDone && !simBusy) void newsNow();
+  if (newsBusy) return;   // news backfill first: older-year replays wait (they would compete for the same data lane)
   if (simBusy) return;
   if (!ipoBusy && !IPO.lastReport() && !marketHours()) void ipoNow();
   try {

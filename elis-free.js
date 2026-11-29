@@ -155,7 +155,7 @@ const wikiMem = new Map();
 async function wikiViews(sym, name) {
   if (wikiMem.has(sym)) return wikiMem.get(sym); const disk = load('wiki-' + sym); if (disk) { wikiMem.set(sym, disk); return disk; }
   const t = await wikiTitle(sym, name); let v = {};
-  let okv = true; if (t) { const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(t.replace(/ /g, '_'))}/daily/20150701/20260101`, { json: true, src: 'wiki', wait: 60 });
+  let okv = true; if (t) { const j = await get(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia/all-access/user/${encodeURIComponent(t.replace(/ /g, '_'))}/daily/20150701/${new Date().toISOString().slice(0, 10).replace(/-/g, '')}`, { json: true, src: 'wiki', wait: 60 });
     if (!j) okv = false; for (const it of j?.items || []) v[`${it.timestamp.slice(0, 4)}-${it.timestamp.slice(4, 6)}-${it.timestamp.slice(6, 8)}`] = it.views; }
   wikiMem.set(sym, v); if (wikiMem.size > 400) wikiMem.delete(wikiMem.keys().next().value); if (okv && t) save('wiki-' + sym, v); return v;
 }

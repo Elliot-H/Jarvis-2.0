@@ -161,7 +161,7 @@ export async function run({ year = '2023', noDB = false, progress = null, should
     for (const [s, x] of D) { if (s === 'SPY') continue; let ok = 0, vs = 0, trs = 0; for (let j = k - 14; j < k; j++) if (!isNaN(x.c[j])) { ok++; vs += x.v[j]; trs += Math.max(x.h[j] - x.l[j], Math.abs(x.h[j] - (x.c[j - 1] || x.c[j])), Math.abs(x.l[j] - (x.c[j - 1] || x.c[j]))); }
       const prev = x.c[k - 1]; if (ok < 13 || isNaN(prev) || isNaN(x.o[k])) continue; const avgVol = vs / ok, atr = trs / ok; if (prev < 5 || avgVol < 1e6 || atr <= 0.5) continue; elig.push({ s, atr }); }
     const first = {}, ask = [...elig.map(e => e.s), 'SPY'];
-    for (let i = 0; i < ask.length; i += 100) { const qs = new URLSearchParams({ symbols: ask.slice(i, i + 100).join(','), timeframe: '5Min', start: new Date(E.etMs(d, 570)).toISOString(), end: new Date(E.etMs(d, 575)).toISOString(), feed: 'sip', limit: '10000' });
+    for (let i = 0; i < ask.length; i += 100) { const qs = new URLSearchParams({ symbols: ask.slice(i, i + 100).join(','), timeframe: '5Min', start: new Date(E.etMs(d, 570)).toISOString(), end: new Date(E.etMs(d, 575)).toISOString(), feed: 'sip', limit: '10000', adjustment: 'split' });
       const j = await A(E.DATA, `/v2/stocks/bars?${qs}`); for (const [s, arr] of Object.entries(j.bars || {})) if (arr[0]) first[s] = arr[0]; }
     const cands = [];
     for (const e of elig) { const fb = first[e.s], w = win[e.s] || []; if (!fb) continue; win[e.s] = [...w, fb.v].slice(-14); if (w.length < 10 || d < from) continue; const rvol = fb.v / (w.reduce((a, b) => a + b, 0) / w.length); if (rvol >= 1) cands.push({ ...e, rvol }); }
