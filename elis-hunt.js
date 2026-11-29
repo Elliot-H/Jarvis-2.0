@@ -30,6 +30,7 @@ export const haveSamples = y => fs.existsSync(SFILE(y));
 // and the new free-data variables simply fill in as each year is re-collected (old files have them empty)
 export const MIN_SREV = 4;
 const fileFor = y => { for (let v = SREV; v >= MIN_SREV; v--) { const f = path.join(DIR, `hunt-samples-v${v}-${y}.json.gz`); if (fs.existsSync(f)) return f; } return null; };
+export const fileOf = y => fileFor(y);
 export const versionOf = y => { const f = fileFor(y); return f ? +/-v(\d+)-/.exec(f)[1] : null; };
 export const years = () => [...new Set(fs.readdirSync(DIR).map(f => /^hunt-samples-v(\d+)-(\d{4})\.json\.gz$/.exec(f)).filter(m => m && +m[1] >= MIN_SREV).map(m => m[2]))].sort();
 

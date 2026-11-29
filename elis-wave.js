@@ -400,6 +400,17 @@ export async function oosNow(year = OOS.nextYear(true) || OOS.nextYear()) {   //
   } finally { learnBusy = false; }
 }
 let diskWarned = false;
+// export the sample files to the elis-reports branch (900 KB parts) so the heavy models can run off-server (gradient-boosted trees)
+let exportBusy = false, exportDone = false;
+export async function exportSamples() {
+  if (exportBusy) return 'busy'; exportBusy = true; const fs2 = (await import('node:fs')).default;
+  try { const man = { at: new Date().toISOString(), keys: HUNT.KEYS, years: {} };
+    for (const y of HUNT.years()) { const f = HUNT.fileOf(y); if (!f) continue; const buf = fs2.readFileSync(f), parts = Math.ceil(buf.length / 900000), v = HUNT.versionOf(y);
+      for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/samples/${y}.v${v}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') { note(`export ${y} part ${i}: ${r}`); return r; } }
+      man.years[y] = { version: v, parts, bytes: buf.length }; note(`export ${y}: ${parts} parts`); }
+    const r = await L.publish('elis/samples/manifest.json', JSON.stringify(man)); note('export manifest: ' + r); return r;
+  } catch (e) { note('export error: ' + e.message); return e.message; } finally { exportBusy = false; }
+}
 let simBusy = false;
 // Owner 2026-11-29: replay this year so far, then simulate Elis trading it from Jan 1 with $3,000 (rules chosen on earlier years only)
 export async function simNow() {
@@ -439,6 +450,7 @@ let lastTick = null;
 export const tickInfo = () => ({ lastTick, simBusy, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
 async function learnTick() {
   if (!simBusy && !SIM.lastReport() && !marketHours()) void simNow();
+  if (!exportBusy && !exportDone) { exportDone = true; void exportSamples(); }
   if (simBusy) return;
   if (!ipoBusy && !IPO.lastReport() && !marketHours()) void ipoNow();
   try {
