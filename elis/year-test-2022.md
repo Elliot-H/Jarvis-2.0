@@ -1,283 +1,292 @@
 # Elis year test 2022
 
-Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 2022). Stop 0.4 x daily range, out after 30 min, costs included; $3,000 at 1% risk, max 3 trades/day:
-- midday, stock strong against the market -> go with the stock: 125 trades, 34% wins, avg -0.12R, total -15R -> $3,000 became $2,540 (-15.3%, max drawdown 25.4%)
-- midday, against the market, S&P flat at the open -> go with the stock: 61 trades, 21% wins, avg -0.3R, total -18.4R -> $3,000 became $2,520 (-16%, max drawdown 21.8%)
-- midday, against the market, normal volume -> go with the stock: 78 trades, 37% wins, avg -0.1R, total -7.7R -> $3,000 became $2,697 (-10.1%, max drawdown 19.7%)
-- afternoon, far from VWAP in the move direction -> go with the stock: 181 trades, 42% wins, avg -0.08R, total -14.6R -> $3,000 became $2,945 (-1.8%, max drawdown 7.6%)
-- strong move alone (control) -> go with the stock: 2488 trades, 44% wins, avg -0.06R, total -153.6R -> $3,000 became $2,242 (-25.3%, max drawdown 37%)
+Out-of-sample year 2022 (191 sessions, formulas found on 2024-2025, never on 2022). Stop 0.4 x daily range, out after 30 min, costs included; $3,000 at 1% risk, max 3 trades/day:
+- midday, stock strong against the market -> go with the stock: 91 trades, 38% wins, avg -0.07R, total -6.4R -> $3,000 became $2,746 (-8.5%, max drawdown 18.8%)
+- midday, against the market, S&P flat at the open -> go with the stock: 45 trades, 27% wins, avg -0.23R, total -10.5R -> $3,000 became $2,706 (-9.8%, max drawdown 14.9%)
+- midday, against the market, normal volume -> go with the stock: 56 trades, 39% wins, avg -0.05R, total -2.9R -> $3,000 became $2,805 (-6.5%, max drawdown 13.7%)
+- afternoon, far from VWAP in the move direction -> go with the stock: 109 trades, 40% wins, avg -0.05R, total -5.1R -> $3,000 became $2,806 (-6.5%, max drawdown 8.4%)
+- strong move alone (control) -> go with the stock: 1815 trades, 46% wins, avg -0.02R, total -45R -> $3,000 became $3,035 (+1.2%, max drawdown 19.3%)
 
 ```json
 {
  "year": "2022",
- "sessions": 251,
+ "sessions": 191,
  "results": {
   "midday, stock strong against the market -> go with the stock": {
-   "trades": 125,
-   "winPct": 34,
-   "avgR": -0.12,
-   "totalR": -15,
+   "trades": 91,
+   "winPct": 38,
+   "avgR": -0.07,
+   "totalR": -6.4,
    "money3k": {
     "start": 3000,
-    "end": 2540,
-    "returnPct": -15.3,
-    "maxDrawdownPct": 25.4
+    "end": 2746,
+    "returnPct": -8.5,
+    "maxDrawdownPct": 18.8
    }
   },
   "midday, against the market, S&P flat at the open -> go with the stock": {
-   "trades": 61,
-   "winPct": 21,
-   "avgR": -0.3,
-   "totalR": -18.4,
+   "trades": 45,
+   "winPct": 27,
+   "avgR": -0.23,
+   "totalR": -10.5,
    "money3k": {
     "start": 3000,
-    "end": 2520,
-    "returnPct": -16,
-    "maxDrawdownPct": 21.8
+    "end": 2706,
+    "returnPct": -9.8,
+    "maxDrawdownPct": 14.9
    }
   },
   "midday, against the market, normal volume -> go with the stock": {
-   "trades": 78,
-   "winPct": 37,
-   "avgR": -0.1,
-   "totalR": -7.7,
+   "trades": 56,
+   "winPct": 39,
+   "avgR": -0.05,
+   "totalR": -2.9,
    "money3k": {
     "start": 3000,
-    "end": 2697,
-    "returnPct": -10.1,
-    "maxDrawdownPct": 19.7
+    "end": 2805,
+    "returnPct": -6.5,
+    "maxDrawdownPct": 13.7
    }
   },
   "afternoon, far from VWAP in the move direction -> go with the stock": {
-   "trades": 181,
-   "winPct": 42,
-   "avgR": -0.08,
-   "totalR": -14.6,
+   "trades": 109,
+   "winPct": 40,
+   "avgR": -0.05,
+   "totalR": -5.1,
    "money3k": {
     "start": 3000,
-    "end": 2945,
-    "returnPct": -1.8,
-    "maxDrawdownPct": 7.6
+    "end": 2806,
+    "returnPct": -6.5,
+    "maxDrawdownPct": 8.4
    }
   },
   "strong move alone (control) -> go with the stock": {
-   "trades": 2488,
-   "winPct": 44,
-   "avgR": -0.06,
-   "totalR": -153.6,
+   "trades": 1815,
+   "winPct": 46,
+   "avgR": -0.02,
+   "totalR": -45,
    "money3k": {
     "start": 3000,
-    "end": 2242,
-    "returnPct": -25.3,
-    "maxDrawdownPct": 37
+    "end": 3035,
+    "returnPct": 1.2,
+    "maxDrawdownPct": 19.3
    }
   }
  },
- "trades": 2933,
+ "trades": 2116,
  "why": {
-  "n": 2488,
-  "overall": -0.06,
+  "n": 1815,
+  "overall": -0.02,
   "findings": [
    {
     "dim": "stock volatility",
     "value": "jumpy stock",
-    "n": 590,
-    "avgR": 0.05,
-    "winPct": 49,
-    "z": 3.18,
+    "n": 411,
+    "avgR": 0.13,
+    "winPct": 52,
+    "z": 3.56,
     "better": true
    },
    {
-    "dim": "volume on the signal candle",
-    "value": "surging",
-    "n": 79,
-    "avgR": -0.28,
-    "winPct": 37,
-    "z": -2.28,
-    "better": false
-   },
-   {
-    "dim": "price vs VWAP",
-    "value": "against the move",
-    "n": 27,
-    "avgR": 0.31,
-    "winPct": 52,
-    "z": 2.27,
+    "dim": "month",
+    "value": "2022-03",
+    "n": 125,
+    "avgR": 0.17,
+    "winPct": 60,
+    "z": 2.47,
     "better": true
    },
    {
     "dim": "month",
     "value": "2022-06",
-    "n": 149,
-    "avgR": -0.22,
-    "winPct": 34,
-    "z": -2.27,
+    "n": 143,
+    "avgR": -0.2,
+    "winPct": 36,
+    "z": -2.38,
     "better": false
    },
    {
-    "dim": "month",
-    "value": "2022-01",
-    "n": 225,
-    "avgR": -0.19,
-    "winPct": 39,
-    "z": -2.26,
+    "dim": "stock volatility",
+    "value": "normal stock",
+    "n": 873,
+    "avgR": -0.09,
+    "winPct": 42,
+    "z": -2.19,
     "better": false
    },
    {
-    "dim": "S&P gap at the open",
-    "value": "S&P gapped up",
-    "n": 517,
-    "avgR": -0.14,
-    "winPct": 40,
-    "z": -2.09,
+    "dim": "time of day",
+    "value": "10:30-11:30",
+    "n": 296,
+    "avgR": -0.13,
+    "winPct": 42,
+    "z": -2.05,
     "better": false
+   },
+   {
+    "dim": "time of day",
+    "value": "11:30-1:00",
+    "n": 76,
+    "avgR": 0.18,
+    "winPct": 59,
+    "z": 2.02,
+    "better": true
+   },
+   {
+    "dim": "latest candle pattern",
+    "value": "inside bar",
+    "n": 115,
+    "avgR": 0.14,
+    "winPct": 55,
+    "z": 2,
+    "better": true
    }
   ],
   "tables": {
    "market trend": {
     "market uptrend": {
-     "n": 1038,
-     "avgR": -0.04,
-     "winPct": 45
+     "n": 866,
+     "avgR": -0.05,
+     "winPct": 44
     },
     "market downtrend": {
-     "n": 1450,
-     "avgR": -0.08,
-     "winPct": 43
+     "n": 949,
+     "avgR": -0.01,
+     "winPct": 47
     }
    },
    "market volatility": {
     "normal market (12-18%)": {
-     "n": 445,
-     "avgR": -0.12,
-     "winPct": 41
+     "n": 262,
+     "avgR": -0.02,
+     "winPct": 48
     },
     "nervous market (18-28%)": {
-     "n": 1606,
-     "avgR": -0.04,
+     "n": 1134,
+     "avgR": -0.02,
      "winPct": 46
     },
     "panicky market (28%+)": {
-     "n": 437,
-     "avgR": -0.09,
-     "winPct": 41
+     "n": 419,
+     "avgR": -0.05,
+     "winPct": 43
     }
    },
    "S&P gap at the open": {
     "S&P gapped up": {
-     "n": 517,
-     "avgR": -0.14,
-     "winPct": 40
+     "n": 346,
+     "avgR": -0.03,
+     "winPct": 45
     },
     "S&P flat": {
-     "n": 684,
-     "avgR": 0,
+     "n": 566,
+     "avgR": 0.01,
      "winPct": 49
     },
     "S&P gapped down": {
-     "n": 441,
-     "avgR": -0.11,
-     "winPct": 41
+     "n": 288,
+     "avgR": -0.08,
+     "winPct": 42
     },
     "S&P gapped down hard": {
-     "n": 474,
+     "n": 352,
      "avgR": 0,
      "winPct": 45
     },
     "S&P gapped up hard": {
-     "n": 372,
-     "avgR": -0.09,
-     "winPct": 43
+     "n": 263,
+     "avgR": -0.06,
+     "winPct": 46
     }
    },
    "time of day": {
     "10:30-11:30": {
-     "n": 396,
-     "avgR": -0.12,
-     "winPct": 41
+     "n": 296,
+     "avgR": -0.13,
+     "winPct": 42
     },
     "first hour": {
-     "n": 1862,
-     "avgR": -0.04,
-     "winPct": 45
+     "n": 1376,
+     "avgR": -0.01,
+     "winPct": 46
     },
     "1:00-2:30": {
-     "n": 56,
-     "avgR": -0.19,
-     "winPct": 43
+     "n": 30,
+     "avgR": -0.11,
+     "winPct": 47
     },
     "11:30-1:00": {
-     "n": 101,
-     "avgR": -0.03,
-     "winPct": 48
+     "n": 76,
+     "avgR": 0.18,
+     "winPct": 59
     },
     "last 90 min": {
-     "n": 73,
-     "avgR": -0.18,
-     "winPct": 41
+     "n": 37,
+     "avgR": -0.02,
+     "winPct": 57
     }
    },
    "side": {
     "long": {
-     "n": 1275,
-     "avgR": -0.05,
-     "winPct": 44
+     "n": 967,
+     "avgR": 0,
+     "winPct": 46
     },
     "short": {
-     "n": 1213,
-     "avgR": -0.08,
-     "winPct": 44
+     "n": 848,
+     "avgR": -0.05,
+     "winPct": 46
     }
    },
    "moving against the market": {
     "no": {
-     "n": 2083,
-     "avgR": -0.05,
-     "winPct": 45
+     "n": 1537,
+     "avgR": -0.02,
+     "winPct": 46
     },
     "yes": {
-     "n": 405,
-     "avgR": -0.11,
-     "winPct": 40
+     "n": 278,
+     "avgR": -0.06,
+     "winPct": 44
     }
    },
    "volume on the signal candle": {
     "normal": {
-     "n": 1090,
-     "avgR": -0.05,
-     "winPct": 45
+     "n": 799,
+     "avgR": -0.01,
+     "winPct": 47
     },
     "rising": {
-     "n": 251,
-     "avgR": -0.15,
-     "winPct": 41
+     "n": 180,
+     "avgR": -0.06,
+     "winPct": 46
     },
     "fading": {
-     "n": 1068,
-     "avgR": -0.04,
+     "n": 794,
+     "avgR": -0.02,
      "winPct": 45
     },
     "surging": {
-     "n": 79,
-     "avgR": -0.28,
-     "winPct": 37
+     "n": 42,
+     "avgR": -0.25,
+     "winPct": 38
     }
    },
    "price vs VWAP": {
     "with the move, far": {
-     "n": 1163,
-     "avgR": -0.05,
-     "winPct": 45
+     "n": 834,
+     "avgR": -0.01,
+     "winPct": 47
     },
     "against the move": {
-     "n": 27,
-     "avgR": 0.31,
-     "winPct": 52
+     "n": 18,
+     "avgR": 0.54,
+     "winPct": 61
     },
     "with the move": {
-     "n": 1297,
-     "avgR": -0.08,
-     "winPct": 43
+     "n": 962,
+     "avgR": -0.05,
+     "winPct": 44
     },
     "against the move, far": {
      "n": 1,
@@ -287,522 +296,522 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
    },
    "size of the 30-min move": {
     "0.6-0.8x range": {
-     "n": 1662,
-     "avgR": -0.06,
-     "winPct": 44
-    },
-    "0.8-1.2x range": {
-     "n": 641,
-     "avgR": -0.04,
+     "n": 1193,
+     "avgR": -0.03,
      "winPct": 46
     },
+    "0.8-1.2x range": {
+     "n": 481,
+     "avgR": 0.01,
+     "winPct": 48
+    },
     "1.2x+ range": {
-     "n": 185,
-     "avgR": -0.11,
-     "winPct": 39
+     "n": 141,
+     "avgR": -0.09,
+     "winPct": 40
     }
    },
    "stock opening gap": {
     "gap up 1-4%": {
-     "n": 409,
-     "avgR": -0.02,
+     "n": 314,
+     "avgR": 0,
      "winPct": 47
     },
     "gap up 4%+": {
-     "n": 647,
-     "avgR": -0.09,
-     "winPct": 42
-    },
-    "no gap": {
-     "n": 469,
-     "avgR": -0.06,
+     "n": 467,
+     "avgR": -0.04,
      "winPct": 44
     },
+    "no gap": {
+     "n": 332,
+     "avgR": -0.01,
+     "winPct": 48
+    },
     "gap down 4%+": {
-     "n": 570,
-     "avgR": -0.08,
+     "n": 424,
+     "avgR": -0.06,
      "winPct": 45
     },
     "gap down 1-4%": {
-     "n": 393,
-     "avgR": -0.04,
-     "winPct": 45
+     "n": 278,
+     "avgR": 0,
+     "winPct": 47
     }
    },
    "opening volume surge": {
     "4-8x": {
-     "n": 1021,
-     "avgR": -0.04,
-     "winPct": 45
+     "n": 714,
+     "avgR": -0.01,
+     "winPct": 46
     },
     "2-4x": {
-     "n": 1003,
-     "avgR": -0.09,
-     "winPct": 43
+     "n": 786,
+     "avgR": -0.04,
+     "winPct": 46
     },
     "8x+": {
-     "n": 444,
-     "avgR": -0.06,
-     "winPct": 44
+     "n": 297,
+     "avgR": -0.03,
+     "winPct": 43
     },
     "1-2x normal": {
-     "n": 20,
-     "avgR": -0.14,
-     "winPct": 45
+     "n": 18,
+     "avgR": 0.22,
+     "winPct": 56
     }
    },
    "stock volatility": {
     "normal stock": {
-     "n": 1122,
-     "avgR": -0.11,
-     "winPct": 41
+     "n": 873,
+     "avgR": -0.09,
+     "winPct": 42
     },
     "calm stock": {
-     "n": 650,
-     "avgR": -0.1,
-     "winPct": 43
+     "n": 444,
+     "avgR": -0.07,
+     "winPct": 45
     },
     "jumpy stock": {
-     "n": 590,
-     "avgR": 0.05,
-     "winPct": 49
+     "n": 411,
+     "avgR": 0.13,
+     "winPct": 52
     },
     "very jumpy stock": {
-     "n": 126,
-     "avgR": 0.02,
-     "winPct": 54
+     "n": 87,
+     "avgR": 0.13,
+     "winPct": 57
     }
    },
    "news in the last hour": {
     "none": {
-     "n": 2488,
-     "avgR": -0.06,
-     "winPct": 44
+     "n": 1815,
+     "avgR": -0.02,
+     "winPct": 46
     }
    },
    "type of last-hour news": {
     "none": {
-     "n": 2488,
-     "avgR": -0.06,
-     "winPct": 44
+     "n": 1815,
+     "avgR": -0.02,
+     "winPct": 46
     }
    },
    "overnight news": {
     "none": {
-     "n": 2488,
-     "avgR": -0.06,
-     "winPct": 44
+     "n": 1815,
+     "avgR": -0.02,
+     "winPct": 46
     }
    },
    "type of overnight news": {
     "none": {
-     "n": 2488,
-     "avgR": -0.06,
-     "winPct": 44
+     "n": 1815,
+     "avgR": -0.02,
+     "winPct": 46
     }
    },
    "sector": {
     "sector with the move": {
-     "n": 1749,
-     "avgR": -0.06,
-     "winPct": 45
+     "n": 1286,
+     "avgR": -0.03,
+     "winPct": 46
     },
     "sector against the move": {
-     "n": 325,
-     "avgR": -0.13,
-     "winPct": 38
+     "n": 234,
+     "avgR": -0.11,
+     "winPct": 39
     },
     "no sector": {
-     "n": 48,
-     "avgR": 0.04,
-     "winPct": 44
+     "n": 23,
+     "avgR": 0.39,
+     "winPct": 52
     },
     "sector flat": {
-     "n": 366,
-     "avgR": -0.04,
-     "winPct": 45
+     "n": 272,
+     "avgR": 0.03,
+     "winPct": 49
     }
    },
    "candle read": {
     "candle-mild": {
-     "n": 309,
-     "avgR": -0.11,
-     "winPct": 40
+     "n": 223,
+     "avgR": -0.1,
+     "winPct": 41
     },
     "candle-with": {
-     "n": 1337,
-     "avgR": -0.08,
-     "winPct": 44
+     "n": 971,
+     "avgR": -0.03,
+     "winPct": 46
     },
     "candle-against": {
-     "n": 239,
-     "avgR": -0.04,
-     "winPct": 44
+     "n": 183,
+     "avgR": -0.02,
+     "winPct": 46
     },
     "candle-none": {
-     "n": 603,
-     "avgR": -0.01,
-     "winPct": 47
+     "n": 438,
+     "avgR": 0.02,
+     "winPct": 48
     }
    },
    "chart structure": {
     "trend-with": {
-     "n": 1524,
-     "avgR": -0.08,
-     "winPct": 44
+     "n": 1111,
+     "avgR": -0.04,
+     "winPct": 46
     },
     "range": {
-     "n": 888,
-     "avgR": -0.05,
-     "winPct": 44
+     "n": 646,
+     "avgR": -0.01,
+     "winPct": 46
     },
     "trend-against": {
-     "n": 76,
-     "avgR": 0.08,
-     "winPct": 49
+     "n": 58,
+     "avgR": 0.02,
+     "winPct": 48
     }
    },
    "latest candle pattern": {
     "strong bull candle": {
-     "n": 87,
-     "avgR": -0.12,
-     "winPct": 37
+     "n": 63,
+     "avgR": -0.2,
+     "winPct": 33
     },
     "three white soldiers": {
-     "n": 562,
-     "avgR": -0.02,
-     "winPct": 46
+     "n": 435,
+     "avgR": 0.03,
+     "winPct": 48
     },
     "inside bar": {
-     "n": 153,
-     "avgR": 0.06,
-     "winPct": 51
+     "n": 115,
+     "avgR": 0.14,
+     "winPct": 55
     },
     "spinning top": {
-     "n": 60,
-     "avgR": -0.06,
-     "winPct": 43
+     "n": 50,
+     "avgR": 0.01,
+     "winPct": 46
     },
     "three black crows": {
-     "n": 526,
-     "avgR": -0.09,
-     "winPct": 43
+     "n": 365,
+     "avgR": -0.05,
+     "winPct": 45
     },
     "bearish marubozu": {
-     "n": 28,
-     "avgR": -0.14,
-     "winPct": 43
+     "n": 20,
+     "avgR": -0.08,
+     "winPct": 45
     },
     "none": {
-     "n": 402,
-     "avgR": 0,
+     "n": 289,
+     "avgR": -0.01,
      "winPct": 47
     },
     "strong bear candle": {
-     "n": 82,
-     "avgR": -0.19,
-     "winPct": 40
+     "n": 55,
+     "avgR": -0.15,
+     "winPct": 45
     },
     "hanging man": {
-     "n": 16,
-     "avgR": -0.15,
-     "winPct": 25
+     "n": 15,
+     "avgR": -0.12,
+     "winPct": 27
     },
     "dragonfly doji": {
-     "n": 26,
+     "n": 21,
      "avgR": -0.36,
-     "winPct": 35
-    },
-    "bullish engulfing": {
-     "n": 63,
-     "avgR": -0.02,
-     "winPct": 44
-    },
-    "outside bar": {
-     "n": 110,
-     "avgR": -0.19,
-     "winPct": 39
-    },
-    "bear flag": {
-     "n": 9,
-     "avgR": -0.3,
      "winPct": 33
     },
-    "bearish engulfing": {
-     "n": 59,
-     "avgR": -0.11,
-     "winPct": 37
+    "bullish engulfing": {
+     "n": 52,
+     "avgR": 0.11,
+     "winPct": 48
     },
-    "tweezer bottom": {
-     "n": 42,
-     "avgR": -0.21,
-     "winPct": 38
-    },
-    "bull flag": {
-     "n": 13,
-     "avgR": -0.21,
-     "winPct": 31
-    },
-    "doji": {
-     "n": 34,
-     "avgR": -0.06,
-     "winPct": 41
-    },
-    "morning star": {
-     "n": 12,
-     "avgR": -0.06,
+    "outside bar": {
+     "n": 78,
+     "avgR": -0.12,
      "winPct": 42
     },
+    "bear flag": {
+     "n": 6,
+     "avgR": -0.47,
+     "winPct": 17
+    },
+    "bearish engulfing": {
+     "n": 44,
+     "avgR": -0.24,
+     "winPct": 34
+    },
+    "tweezer bottom": {
+     "n": 33,
+     "avgR": -0.03,
+     "winPct": 42
+    },
+    "bull flag": {
+     "n": 8,
+     "avgR": -0.09,
+     "winPct": 38
+    },
+    "doji": {
+     "n": 23,
+     "avgR": 0.08,
+     "winPct": 48
+    },
     "hammer": {
-     "n": 20,
-     "avgR": -0.48,
-     "winPct": 20
-    },
-    "gravestone doji": {
-     "n": 26,
-     "avgR": 0.06,
-     "winPct": 54
-    },
-    "dark cloud cover": {
-     "n": 19,
-     "avgR": -0.16,
-     "winPct": 37
-    },
-    "bullish harami": {
-     "n": 14,
-     "avgR": 0.18,
-     "winPct": 57
+     "n": 16,
+     "avgR": -0.38,
+     "winPct": 25
     },
     "inverted hammer": {
      "n": 12,
-     "avgR": 0.03,
-     "winPct": 50
-    },
-    "bearish harami": {
-     "n": 12,
-     "avgR": -0.26,
-     "winPct": 33
+     "avgR": 0.13,
+     "winPct": 58
     },
     "tweezer top": {
-     "n": 35,
-     "avgR": 0.05,
-     "winPct": 60
+     "n": 16,
+     "avgR": 0.19,
+     "winPct": 63
+    },
+    "morning star": {
+     "n": 7,
+     "avgR": -0.52,
+     "winPct": 14
     },
     "bullish marubozu": {
-     "n": 22,
-     "avgR": -0.16,
-     "winPct": 41
+     "n": 16,
+     "avgR": -0.11,
+     "winPct": 50
+    },
+    "bullish harami": {
+     "n": 7,
+     "avgR": 0.31,
+     "winPct": 57
+    },
+    "gravestone doji": {
+     "n": 15,
+     "avgR": 0.02,
+     "winPct": 60
     },
     "shooting star": {
+     "n": 11,
+     "avgR": 0.18,
+     "winPct": 73
+    },
+    "dark cloud cover": {
      "n": 14,
-     "avgR": 0.08,
-     "winPct": 64
+     "avgR": -0.09,
+     "winPct": 43
+    },
+    "bearish harami": {
+     "n": 7,
+     "avgR": -0.13,
+     "winPct": 43
     },
     "piercing line": {
      "n": 8,
-     "avgR": 0.17,
+     "avgR": 0.24,
      "winPct": 50
     },
     "evening star": {
-     "n": 22,
-     "avgR": -0.31,
-     "winPct": 32
+     "n": 14,
+     "avgR": -0.12,
+     "winPct": 36
     }
    },
    "month": {
     "2022-01": {
-     "n": 225,
-     "avgR": -0.19,
-     "winPct": 39
+     "n": 113,
+     "avgR": -0.05,
+     "winPct": 48
     },
     "2022-02": {
-     "n": 259,
-     "avgR": -0.05,
+     "n": 127,
+     "avgR": -0.04,
      "winPct": 46
     },
     "2022-03": {
-     "n": 220,
-     "avgR": 0.02,
-     "winPct": 50
+     "n": 125,
+     "avgR": 0.17,
+     "winPct": 60
     },
     "2022-04": {
-     "n": 188,
-     "avgR": -0.1,
-     "winPct": 41
+     "n": 92,
+     "avgR": 0.11,
+     "winPct": 53
     },
     "2022-05": {
-     "n": 226,
-     "avgR": -0.01,
-     "winPct": 49
+     "n": 224,
+     "avgR": 0.03,
+     "winPct": 51
     },
     "2022-06": {
-     "n": 149,
-     "avgR": -0.22,
-     "winPct": 34
+     "n": 143,
+     "avgR": -0.2,
+     "winPct": 36
     },
     "2022-07": {
-     "n": 176,
-     "avgR": -0.1,
-     "winPct": 41
+     "n": 169,
+     "avgR": -0.14,
+     "winPct": 40
     },
     "2022-08": {
-     "n": 276,
+     "n": 273,
      "avgR": 0.02,
      "winPct": 44
     },
     "2022-09": {
-     "n": 174,
-     "avgR": -0.13,
-     "winPct": 42
+     "n": 98,
+     "avgR": -0.12,
+     "winPct": 39
     },
     "2022-10": {
-     "n": 201,
-     "avgR": -0.1,
+     "n": 187,
+     "avgR": -0.09,
      "winPct": 43
     },
     "2022-11": {
-     "n": 223,
+     "n": 217,
      "avgR": -0.01,
-     "winPct": 45
+     "winPct": 46
     },
     "2022-12": {
-     "n": 171,
-     "avgR": 0.05,
-     "winPct": 52
+     "n": 47,
+     "avgR": 0.12,
+     "winPct": 47
     }
    }
   },
-  "text": "Overall -0.06R avg over 2488 trades.\nMade money when:\n  + stock volatility = jumpy stock: +0.05R avg, 49% wins, 590 trades\n  + price vs VWAP = against the move: +0.31R avg, 52% wins, 27 trades\nLost most when:\n  - volume on the signal candle = surging: -0.28R avg, 37% wins, 79 trades\n  - month = 2022-06: -0.22R avg, 34% wins, 149 trades\n  - month = 2022-01: -0.19R avg, 39% wins, 225 trades\n  - S&P gap at the open = S&P gapped up: -0.14R avg, 40% wins, 517 trades"
+  "text": "Overall -0.02R avg over 1815 trades.\nMade money when:\n  + stock volatility = jumpy stock: +0.13R avg, 52% wins, 411 trades\n  + month = 2022-03: +0.17R avg, 60% wins, 125 trades\n  + time of day = 11:30-1:00: +0.18R avg, 59% wins, 76 trades\n  + latest candle pattern = inside bar: +0.14R avg, 55% wins, 115 trades\nLost most when:\n  - month = 2022-06: -0.2R avg, 36% wins, 143 trades\n  - stock volatility = normal stock: -0.09R avg, 42% wins, 873 trades\n  - time of day = 10:30-11:30: -0.13R avg, 42% wins, 296 trades"
  },
  "whyFormula": {
-  "n": 125,
-  "overall": -0.12,
+  "n": 91,
+  "overall": -0.07,
   "findings": [],
   "tables": {
    "market trend": {
     "market downtrend": {
-     "n": 77,
-     "avgR": -0.1,
-     "winPct": 35
+     "n": 51,
+     "avgR": 0.01,
+     "winPct": 41
     },
     "market uptrend": {
-     "n": 48,
-     "avgR": -0.15,
-     "winPct": 33
+     "n": 40,
+     "avgR": -0.17,
+     "winPct": 35
     }
    },
    "market volatility": {
     "normal market (12-18%)": {
-     "n": 19,
-     "avgR": 0.23,
-     "winPct": 53
+     "n": 9,
+     "avgR": 0.62,
+     "winPct": 78
     },
     "nervous market (18-28%)": {
-     "n": 93,
-     "avgR": -0.16,
-     "winPct": 31
+     "n": 71,
+     "avgR": -0.12,
+     "winPct": 35
     },
     "panicky market (28%+)": {
-     "n": 13,
-     "avgR": -0.32,
-     "winPct": 31
+     "n": 11,
+     "avgR": -0.3,
+     "winPct": 27
     }
    },
    "S&P gap at the open": {
     "S&P flat": {
-     "n": 37,
-     "avgR": -0.19,
-     "winPct": 27
+     "n": 30,
+     "avgR": -0.07,
+     "winPct": 33
     },
     "S&P gapped down": {
-     "n": 19,
-     "avgR": 0.06,
-     "winPct": 37
+     "n": 11,
+     "avgR": 0.19,
+     "winPct": 36
     },
     "S&P gapped up": {
-     "n": 28,
-     "avgR": -0.33,
-     "winPct": 21
-    },
-    "S&P gapped down hard": {
-     "n": 24,
-     "avgR": -0.07,
-     "winPct": 42
+     "n": 22,
+     "avgR": -0.39,
+     "winPct": 23
     },
     "S&P gapped up hard": {
+     "n": 11,
+     "avgR": 0.03,
+     "winPct": 64
+    },
+    "S&P gapped down hard": {
      "n": 17,
-     "avgR": 0.08,
-     "winPct": 59
+     "avgR": 0.11,
+     "winPct": 53
     }
    },
    "time of day": {
     "10:30-11:30": {
-     "n": 70,
-     "avgR": -0.17,
-     "winPct": 31
+     "n": 55,
+     "avgR": -0.12,
+     "winPct": 33
     },
     "11:30-1:00": {
-     "n": 55,
-     "avgR": -0.05,
-     "winPct": 38
+     "n": 36,
+     "avgR": 0,
+     "winPct": 47
     }
    },
    "side": {
     "long": {
-     "n": 67,
-     "avgR": -0.11,
-     "winPct": 34
+     "n": 45,
+     "avgR": -0.06,
+     "winPct": 36
     },
     "short": {
-     "n": 58,
-     "avgR": -0.13,
-     "winPct": 34
+     "n": 46,
+     "avgR": -0.08,
+     "winPct": 41
     }
    },
    "moving against the market": {
     "yes": {
-     "n": 125,
-     "avgR": -0.12,
-     "winPct": 34
+     "n": 91,
+     "avgR": -0.07,
+     "winPct": 38
     }
    },
    "volume on the signal candle": {
     "normal": {
-     "n": 63,
-     "avgR": -0.11,
-     "winPct": 35
-    },
-    "surging": {
-     "n": 11,
-     "avgR": -0.13,
-     "winPct": 27
+     "n": 44,
+     "avgR": -0.09,
+     "winPct": 34
     },
     "fading": {
-     "n": 29,
-     "avgR": -0.05,
-     "winPct": 38
+     "n": 26,
+     "avgR": 0.03,
+     "winPct": 42
     },
     "rising": {
-     "n": 22,
-     "avgR": -0.24,
-     "winPct": 32
+     "n": 16,
+     "avgR": -0.1,
+     "winPct": 50
+    },
+    "surging": {
+     "n": 5,
+     "avgR": -0.32,
+     "winPct": 20
     }
    },
    "price vs VWAP": {
     "against the move": {
-     "n": 14,
-     "avgR": -0.4,
-     "winPct": 36
+     "n": 12,
+     "avgR": -0.39,
+     "winPct": 33
     },
     "with the move, far": {
-     "n": 64,
-     "avgR": -0.07,
-     "winPct": 36
+     "n": 43,
+     "avgR": -0.09,
+     "winPct": 37
     },
     "with the move": {
-     "n": 44,
-     "avgR": -0.2,
-     "winPct": 27
+     "n": 33,
+     "avgR": -0.05,
+     "winPct": 36
     },
     "against the move, far": {
      "n": 3,
@@ -812,245 +821,220 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
    },
    "size of the 30-min move": {
     "0.6-0.8x range": {
-     "n": 96,
-     "avgR": -0.17,
-     "winPct": 33
-    },
-    "0.8-1.2x range": {
-     "n": 23,
-     "avgR": 0.12,
-     "winPct": 43
+     "n": 71,
+     "avgR": -0.12,
+     "winPct": 38
     },
     "1.2x+ range": {
-     "n": 6,
-     "avgR": -0.3,
-     "winPct": 17
+     "n": 3,
+     "avgR": -1.05,
+     "winPct": 0
+    },
+    "0.8-1.2x range": {
+     "n": 17,
+     "avgR": 0.32,
+     "winPct": 47
     }
    },
    "stock opening gap": {
     "no gap": {
-     "n": 16,
-     "avgR": -0.13,
-     "winPct": 31
+     "n": 6,
+     "avgR": 0.42,
+     "winPct": 67
     },
     "gap down 4%+": {
-     "n": 40,
-     "avgR": -0.11,
-     "winPct": 38
-    },
-    "gap down 1-4%": {
-     "n": 24,
-     "avgR": -0.21,
-     "winPct": 21
+     "n": 30,
+     "avgR": -0.13,
+     "winPct": 33
     },
     "gap up 4%+": {
-     "n": 30,
-     "avgR": 0.03,
-     "winPct": 47
+     "n": 22,
+     "avgR": 0.09,
+     "winPct": 55
     },
     "gap up 1-4%": {
-     "n": 15,
-     "avgR": -0.3,
-     "winPct": 27
+     "n": 12,
+     "avgR": -0.27,
+     "winPct": 33
+    },
+    "gap down 1-4%": {
+     "n": 21,
+     "avgR": -0.18,
+     "winPct": 24
     }
    },
    "opening volume surge": {
     "2-4x": {
-     "n": 33,
-     "avgR": -0.08,
-     "winPct": 42
+     "n": 29,
+     "avgR": 0.09,
+     "winPct": 55
     },
     "4-8x": {
-     "n": 54,
-     "avgR": -0.27,
-     "winPct": 28
+     "n": 37,
+     "avgR": -0.41,
+     "winPct": 22
     },
     "8x+": {
-     "n": 38,
-     "avgR": 0.06,
-     "winPct": 37
+     "n": 25,
+     "avgR": 0.24,
+     "winPct": 44
     }
    },
    "stock volatility": {
     "calm stock": {
-     "n": 42,
+     "n": 34,
      "avgR": 0.1,
-     "winPct": 36
+     "winPct": 41
     },
     "normal stock": {
-     "n": 39,
-     "avgR": -0.25,
-     "winPct": 33
+     "n": 26,
+     "avgR": -0.31,
+     "winPct": 35
     },
     "jumpy stock": {
-     "n": 35,
-     "avgR": -0.2,
-     "winPct": 34
+     "n": 26,
+     "avgR": -0.06,
+     "winPct": 38
     },
     "very jumpy stock": {
-     "n": 9,
-     "avgR": -0.25,
-     "winPct": 33
+     "n": 5,
+     "avgR": -0.01,
+     "winPct": 40
     }
    },
    "news in the last hour": {
     "none": {
-     "n": 125,
-     "avgR": -0.12,
-     "winPct": 34
+     "n": 91,
+     "avgR": -0.07,
+     "winPct": 38
     }
    },
    "type of last-hour news": {
     "none": {
-     "n": 125,
-     "avgR": -0.12,
-     "winPct": 34
+     "n": 91,
+     "avgR": -0.07,
+     "winPct": 38
     }
    },
    "overnight news": {
     "none": {
-     "n": 125,
-     "avgR": -0.12,
-     "winPct": 34
+     "n": 91,
+     "avgR": -0.07,
+     "winPct": 38
     }
    },
    "type of overnight news": {
     "none": {
-     "n": 125,
-     "avgR": -0.12,
-     "winPct": 34
+     "n": 91,
+     "avgR": -0.07,
+     "winPct": 38
     }
    },
    "sector": {
     "sector against the move": {
-     "n": 62,
-     "avgR": -0.23,
-     "winPct": 27
+     "n": 44,
+     "avgR": -0.2,
+     "winPct": 34
     },
     "sector with the move": {
-     "n": 21,
-     "avgR": 0.04,
-     "winPct": 38
-    },
-    "no sector": {
-     "n": 9,
-     "avgR": 0.17,
-     "winPct": 67
+     "n": 19,
+     "avgR": 0.13,
+     "winPct": 42
     },
     "sector flat": {
-     "n": 33,
+     "n": 23,
      "avgR": -0.08,
-     "winPct": 36
+     "winPct": 35
+    },
+    "no sector": {
+     "n": 5,
+     "avgR": 0.4,
+     "winPct": 80
     }
    },
    "candle read": {
     "candle-mild": {
-     "n": 21,
-     "avgR": -0.02,
-     "winPct": 33
+     "n": 14,
+     "avgR": 0.21,
+     "winPct": 50
     },
     "candle-with": {
-     "n": 63,
-     "avgR": -0.19,
-     "winPct": 30
+     "n": 45,
+     "avgR": -0.21,
+     "winPct": 33
     },
     "candle-against": {
-     "n": 20,
-     "avgR": -0.12,
-     "winPct": 35
+     "n": 15,
+     "avgR": -0.09,
+     "winPct": 33
     },
     "candle-none": {
-     "n": 21,
-     "avgR": -0.02,
-     "winPct": 48
+     "n": 17,
+     "avgR": 0.07,
+     "winPct": 47
     }
    },
    "chart structure": {
     "range": {
-     "n": 41,
-     "avgR": 0.03,
-     "winPct": 41
+     "n": 27,
+     "avgR": 0.11,
+     "winPct": 44
     },
     "trend-with": {
-     "n": 79,
-     "avgR": -0.21,
-     "winPct": 29
+     "n": 60,
+     "avgR": -0.18,
+     "winPct": 33
     },
     "trend-against": {
-     "n": 5,
-     "avgR": 0.07,
-     "winPct": 60
+     "n": 4,
+     "avgR": 0.34,
+     "winPct": 75
     }
    },
    "latest candle pattern": {
     "strong bull candle": {
-     "n": 8,
-     "avgR": 0.24,
-     "winPct": 50
+     "n": 5,
+     "avgR": 0.93,
+     "winPct": 80
     },
     "three white soldiers": {
-     "n": 30,
-     "avgR": -0.25,
+     "n": 18,
+     "avgR": -0.28,
      "winPct": 33
     },
     "gravestone doji": {
-     "n": 4,
-     "avgR": -0.19,
-     "winPct": 25
-    },
-    "outside bar": {
-     "n": 4,
-     "avgR": -0.39,
-     "winPct": 0
-    },
-    "three black crows": {
-     "n": 30,
-     "avgR": -0.01,
-     "winPct": 33
-    },
-    "hammer": {
      "n": 3,
-     "avgR": -0.24,
+     "avgR": -0.18,
      "winPct": 33
     },
     "none": {
-     "n": 15,
-     "avgR": 0.11,
-     "winPct": 47
+     "n": 12,
+     "avgR": 0.2,
+     "winPct": 42
     },
     "inside bar": {
-     "n": 9,
-     "avgR": -0.38,
-     "winPct": 44
+     "n": 7,
+     "avgR": -0.36,
+     "winPct": 43
+    },
+    "three black crows": {
+     "n": 26,
+     "avgR": -0.01,
+     "winPct": 42
     },
     "shooting star": {
      "n": 1,
      "avgR": -0.29,
      "winPct": 0
     },
-    "dragonfly doji": {
-     "n": 1,
-     "avgR": -0.57,
-     "winPct": 0
-    },
-    "tweezer bottom": {
-     "n": 4,
-     "avgR": 0.07,
-     "winPct": 25
-    },
-    "bullish harami": {
+    "hammer": {
      "n": 2,
-     "avgR": -0.57,
+     "avgR": -0.62,
      "winPct": 0
-    },
-    "bullish engulfing": {
-     "n": 4,
-     "avgR": -0.41,
-     "winPct": 25
     },
     "strong bear candle": {
-     "n": 2,
-     "avgR": -0.38,
+     "n": 1,
+     "avgR": -0.16,
      "winPct": 0
     },
     "tweezer top": {
@@ -1063,9 +1047,24 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
      "avgR": 0.3,
      "winPct": 100
     },
+    "tweezer bottom": {
+     "n": 3,
+     "avgR": -0.81,
+     "winPct": 0
+    },
+    "outside bar": {
+     "n": 3,
+     "avgR": -0.17,
+     "winPct": 0
+    },
     "spinning top": {
      "n": 2,
      "avgR": -0.19,
+     "winPct": 50
+    },
+    "bullish engulfing": {
+     "n": 2,
+     "avgR": -0.07,
      "winPct": 50
     },
     "bearish engulfing": {
@@ -1086,39 +1085,39 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
    },
    "month": {
     "2022-01": {
-     "n": 8,
-     "avgR": 0.02,
-     "winPct": 63
+     "n": 3,
+     "avgR": 0.42,
+     "winPct": 100
     },
     "2022-02": {
-     "n": 11,
-     "avgR": -0.38,
-     "winPct": 9
+     "n": 6,
+     "avgR": -0.78,
+     "winPct": 0
     },
     "2022-03": {
-     "n": 13,
-     "avgR": -0.42,
-     "winPct": 31
+     "n": 8,
+     "avgR": -0.23,
+     "winPct": 50
     },
     "2022-04": {
-     "n": 10,
-     "avgR": -0.49,
-     "winPct": 10
+     "n": 2,
+     "avgR": -0.61,
+     "winPct": 0
     },
     "2022-05": {
-     "n": 14,
-     "avgR": -0.54,
-     "winPct": 21
+     "n": 12,
+     "avgR": -0.56,
+     "winPct": 17
     },
     "2022-06": {
-     "n": 5,
-     "avgR": 0.02,
-     "winPct": 40
+     "n": 4,
+     "avgR": -0.12,
+     "winPct": 25
     },
     "2022-07": {
-     "n": 4,
-     "avgR": -0.66,
-     "winPct": 25
+     "n": 3,
+     "avgR": -0.53,
+     "winPct": 33
     },
     "2022-08": {
      "n": 25,
@@ -1126,30 +1125,59 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
      "winPct": 48
     },
     "2022-09": {
-     "n": 13,
-     "avgR": 0.01,
-     "winPct": 31
+     "n": 11,
+     "avgR": 0.16,
+     "winPct": 36
     },
     "2022-10": {
-     "n": 5,
-     "avgR": 0.25,
-     "winPct": 60
+     "n": 6,
+     "avgR": 0.33,
+     "winPct": 67
     },
     "2022-11": {
      "n": 10,
-     "avgR": -0.05,
+     "avgR": -0.09,
      "winPct": 40
     },
     "2022-12": {
-     "n": 7,
-     "avgR": 0.36,
-     "winPct": 43
+     "n": 1,
+     "avgR": -0.09,
+     "winPct": 0
     }
    }
   },
-  "text": "Overall -0.12R avg over 125 trades.\nNo group made money with enough trades to trust.\nNo group stood out as worse than the rest."
+  "text": "Overall -0.07R avg over 91 trades.\nNo group made money with enough trades to trust.\nNo group stood out as worse than the rest."
  },
  "sample": [
+  {
+   "date": "2022-12-23",
+   "sym": "TSLA",
+   "formula": "strong move alone (control) -> go with the stock",
+   "R": -1.05,
+   "minute": 70,
+   "dir": "long",
+   "entry": 128.57,
+   "stopDist": 4.06891108921596,
+   "marketAgainst": false,
+   "volRatio": 1.5475058360450273,
+   "vwapWith": true,
+   "vwapFar": false,
+   "moveATR": 0.6301440222656861,
+   "newsHour": "none",
+   "newsHourCat": "none",
+   "newsNight": "none",
+   "newsNightCat": "none",
+   "sectorMove": "sector with the move",
+   "candle": "candle-with",
+   "structure": "trend-with",
+   "pattern": "three white soldiers",
+   "rvol": 1.5399842918018805,
+   "gap": 0.813722806777295,
+   "atrPct": 8.115099997500199,
+   "spyGap": -0.28104675805642465,
+   "spyTrend": "market downtrend",
+   "spyVol": 21.27822499546992
+  },
   {
    "date": "2022-12-27",
    "sym": "NINE",
@@ -1296,33 +1324,62 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
    "spyVol": 20.90232003665888
   },
   {
-   "date": "2022-12-29",
-   "sym": "CALM",
+   "date": "2022-12-28",
+   "sym": "TGTX",
    "formula": "strong move alone (control) -> go with the stock",
-   "R": -1.05,
-   "minute": 35,
-   "dir": "short",
-   "entry": 54.77,
-   "stopDist": 0.8156172616141183,
-   "marketAgainst": true,
-   "volRatio": 0.8816923025156816,
+   "R": 6.592586765855037,
+   "minute": 180,
+   "dir": "long",
+   "entry": 7.6401,
+   "stopDist": 0.30709421975272044,
+   "marketAgainst": false,
+   "volRatio": 1.1509558510309663,
    "vwapWith": true,
    "vwapFar": false,
-   "moveATR": 1.1966397058204497,
+   "moveATR": 0.6709341522803928,
    "newsHour": "none",
    "newsHourCat": "none",
    "newsNight": "none",
    "newsNightCat": "none",
-   "sectorMove": "sector against the move",
+   "sectorMove": "sector flat",
    "candle": "candle-with",
-   "structure": "range",
-   "pattern": "tweezer top",
-   "rvol": 6.669353407046467,
-   "gap": -4.389771164163559,
-   "atrPct": 3.278731627370674,
-   "spyGap": 0.7885085512171708,
+   "structure": "trend-with",
+   "pattern": "three white soldiers",
+   "rvol": 1.514900841090637,
+   "gap": 1.1508929202427742,
+   "atrPct": 9.817589930035691,
+   "spyGap": -0.01572991542854174,
    "spyTrend": "market downtrend",
-   "spyVol": 17.18158376587343
+   "spyVol": 20.90232003665888
+  },
+  {
+   "date": "2022-12-28",
+   "sym": "TGTX",
+   "formula": "afternoon, far from VWAP in the move direction -> go with the stock",
+   "R": -1.05,
+   "minute": 210,
+   "dir": "long",
+   "entry": 9.68,
+   "stopDist": 0.30709421975272044,
+   "marketAgainst": false,
+   "volRatio": 36.14322270305831,
+   "vwapWith": true,
+   "vwapFar": true,
+   "moveATR": 2.657034706342015,
+   "newsHour": "none",
+   "newsHourCat": "none",
+   "newsNight": "none",
+   "newsNightCat": "none",
+   "sectorMove": "sector with the move",
+   "candle": "candle-mild",
+   "structure": "trend-with",
+   "pattern": "strong bear candle",
+   "rvol": 1.514900841090637,
+   "gap": 1.1508929202427742,
+   "atrPct": 9.817589930035691,
+   "spyGap": -0.01572991542854174,
+   "spyTrend": "market downtrend",
+   "spyVol": 20.90232003665888
   },
   {
    "date": "2022-12-29",
@@ -1500,29 +1557,29 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
   },
   {
    "date": "2022-12-29",
-   "sym": "CHRS",
+   "sym": "DINO",
    "formula": "strong move alone (control) -> go with the stock",
-   "R": 0.7056228132420773,
+   "R": 0.21141329432987555,
    "minute": 35,
    "dir": "long",
-   "entry": 6.72,
-   "stopDist": 0.22497997283935547,
+   "entry": 51.385,
+   "stopDist": 0.707691628592355,
    "marketAgainst": false,
-   "volRatio": 1.2924346744665922,
+   "volRatio": 0.88045216249665,
    "vwapWith": true,
    "vwapFar": false,
-   "moveATR": 0.8711886552673354,
+   "moveATR": 0.8054355555028484,
    "newsHour": "none",
    "newsHourCat": "none",
    "newsNight": "none",
    "newsNightCat": "none",
    "sectorMove": "sector with the move",
-   "candle": "candle-with",
-   "structure": "range",
-   "pattern": "tweezer bottom",
-   "rvol": 1.7163067890427433,
-   "gap": 0.32154679233089567,
-   "atrPct": 9.042603714960231,
+   "candle": "candle-none",
+   "structure": "trend-with",
+   "pattern": "dragonfly doji",
+   "rvol": 1.6366344688806411,
+   "gap": 0.04087409503266137,
+   "atrPct": 3.615837033407375,
    "spyGap": 0.7885085512171708,
    "spyTrend": "market downtrend",
    "spyVol": 17.18158376587343
@@ -1639,64 +1696,6 @@ Out-of-sample year 2022 (251 sessions, formulas found on 2024-2025, never on 202
    "rvol": 2.9018999111549917,
    "gap": -0.3465737437493899,
    "atrPct": 0.5766465169132756,
-   "spyGap": -0.7302322197940581,
-   "spyTrend": "market downtrend",
-   "spyVol": 18.853751691472432
-  },
-  {
-   "date": "2022-12-30",
-   "sym": "GRPN",
-   "formula": "strong move alone (control) -> go with the stock",
-   "R": 0.9638793484030848,
-   "minute": 55,
-   "dir": "long",
-   "entry": 7.61,
-   "stopDist": 0.22685144969395232,
-   "marketAgainst": false,
-   "volRatio": 0.7564422486112331,
-   "vwapWith": true,
-   "vwapFar": true,
-   "moveATR": 0.689790610600501,
-   "newsHour": "none",
-   "newsHourCat": "none",
-   "newsNight": "none",
-   "newsNightCat": "none",
-   "sectorMove": "sector flat",
-   "candle": "candle-with",
-   "structure": "trend-with",
-   "pattern": "three white soldiers",
-   "rvol": 2.143133351383204,
-   "gap": -2.7741105270713384,
-   "atrPct": 7.491791431629702,
-   "spyGap": -0.7302322197940581,
-   "spyTrend": "market downtrend",
-   "spyVol": 18.853751691472432
-  },
-  {
-   "date": "2022-12-30",
-   "sym": "FULC",
-   "formula": "strong move alone (control) -> go with the stock",
-   "R": 0.37373907577715015,
-   "minute": 40,
-   "dir": "short",
-   "entry": 7.075,
-   "stopDist": 0.23599428449358262,
-   "marketAgainst": false,
-   "volRatio": 3.131165780689826,
-   "vwapWith": true,
-   "vwapFar": false,
-   "moveATR": 0.6525581766968075,
-   "newsHour": "none",
-   "newsHourCat": "none",
-   "newsNight": "none",
-   "newsNightCat": "none",
-   "sectorMove": "sector with the move",
-   "candle": "candle-none",
-   "structure": "trend-with",
-   "pattern": "none",
-   "rvol": 2.0429285781677518,
-   "gap": -0.276239941304246,
-   "atrPct": 8.148974169688925,
    "spyGap": -0.7302322197940581,
    "spyTrend": "market downtrend",
    "spyVol": 18.853751691472432
