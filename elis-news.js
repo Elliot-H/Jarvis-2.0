@@ -39,3 +39,11 @@ export async function fillYear(H, y, { log = () => {}, paused = () => false } = 
   }
   H.saveSamples(y, arr); status.running = false; log(`news fill ${y}: done, ${status.withNews} of ${status.samples} charts had news`); return status.withNews;
 }
+
+// probe: how far back does this account's news history go? (NVDA on known news days)
+export let probe = null;
+export async function runProbe() {
+  const days = ['2020-05-21', '2023-05-25', '2024-05-23', '2025-02-27', '2025-08-28', '2026-02-26', '2026-08-27'], out = {};
+  for (const d of days) { try { const q = new URLSearchParams({ symbols: 'NVDA', start: `${d}T00:00:00Z`, end: `${d}T23:59:00Z`, limit: '50' }); const j = await E.api(E.DATA, `/v1beta1/news?${q}`, {}, true); out[d] = (j.news || []).length; } catch (e) { out[d] = 'error ' + String(e.message).slice(0, 80); } }
+  probe = { at: new Date().toISOString(), nvdaHeadlines: out }; return probe;
+}
