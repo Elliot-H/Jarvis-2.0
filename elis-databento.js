@@ -27,7 +27,7 @@ async function range(schema, sym, startMs, endMs, limit = 20000) {
   if (spentUSD() >= budget()) { if (!st.capped) { st.capped = true; save(); onCap?.(`Databento spending cap reached (~$${spentUSD()} of $${budget()}); Elis stopped calling it. Raise DATABENTO_BUDGET_USD in Railway to continue.`); } return null; }
   const q = new URLSearchParams({ dataset: DATASET, symbols: sym, schema, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), stype_in: 'raw_symbol', encoding: 'json', pretty_px: 'true', pretty_ts: 'true', limit: String(limit) });
   try {
-    const r = await fetch(`${BASE}?${q}`, { headers: { Authorization: 'Basic ' + Buffer.from(key() + ':').toString('base64') }, signal: AbortSignal.timeout(45000) });
+    const r = await fetch(`${BASE}?${q}`, { headers: { Authorization: 'Basic ' + Buffer.from(key() + ':').toString('base64') }, signal: AbortSignal.timeout(25000) });
     const txt = await r.text(); st.calls++;
     if (r.status === 401 || r.status === 403) { st.authFailed = true; st.authFailedKey = fp(); st.last = `${r.status} key refused`; save(); onCap?.('Databento refused the API key (check DATABENTO_API_KEY in Railway, including the "db-" prefix).'); return null; }
     if (!r.ok) { st.fails++; st.last = `${r.status} ${txt.slice(0, 120)}`; save(); return null; }

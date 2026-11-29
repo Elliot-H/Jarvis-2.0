@@ -189,7 +189,7 @@ export async function run({ year = '2023', progress = null, shouldStop = () => f
           hunt.push(...sm);
         } catch (e) { progress?.('sample error: ' + e.message); }
         for (const t of tradesForDay(bars[c.s] || [], E.etMs(d, 570), c.atr, bars.SPY, spyGap, { news: nws, secBars: secOf[c.s] ? bars[secOf[c.s]] : null })) all.push({ date: d, sym: c.s, ...t, rvol: c.rvol, gap, atrPct: x ? c.atr / x.c[k - 1] * 100 : null, spyGap, spyTrend, spyVol }); }
-      for (let q = 0; q < dbTasks.length; q += 6) await Promise.all(dbTasks.slice(q, q + 6).map(f => f().catch(() => {})));
+      for (let q = 0; q < dbTasks.length; q += 10) await Promise.all(dbTasks.slice(q, q + 10).map(f => f().catch(() => {})));
       sessions++; if (sessions % 25 === 0) progress?.(`${year} test: ${sessions} sessions, ${all.length} formula trades`); if (sessions % 5 === 0) ckpt(k);
     }
     await yieldNow();
