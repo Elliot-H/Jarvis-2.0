@@ -14,6 +14,7 @@ import path from 'node:path';
 import * as H from './elis-hunt.js';
 import * as ML from './elis-ml.js';
 import * as DAILY from './elis-daily.js';
+import * as DB from './elis-databento.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, `walk-state-v${H.SREV}c.json`);   // fresh state per data version (clean start on the new inputs)
 export const TARGET = 70, SWI = Math.max(0, [0.5, 1, 2].indexOf(+(process.env.ELIS_SWING || 1)));   // Owner: from here, +1% before -1%?
@@ -80,6 +81,9 @@ syncL(state());
 export const live = () => ({ ...L, target: TARGET, at: Date.now(), labels: { big: 'accuracy, last 12 periods (blind calls)', small: 'last 2025 exam', last: 'THIS PERIOD', tested: 'CHARTS CALLED' } });
 export const setCollect = m => { L.collect = String(m || '').slice(0, 90); };
 export async function forever({ paused = () => false, log = () => {}, tell = async () => {} } = {}) {
+  // fill Databento into every chart of the finished Databento years (newest first), then re-read with vs without
+  void (async () => { for (;;) { try { for (const y of H.years().filter(x => H.versionOf(x) >= 6 && x >= '2018').sort().reverse()) { if (!DB.enabled()) break; const n = await DB.enrichYear(H, y, { log, paused });
+      if (n) { H.clearCache(); const e = await DAILY.earlyAB({ log }); if (e) { log('walk: ' + DAILY.earlyText(e)); await tell(`Elis: Databento read after filling ${y}`, DAILY.earlyText(e)); } } } } catch (e) { log('databento fill error: ' + e.message); } await sleep(30 * 60e3); } })();
   { const v6 = H.years().filter(y => H.versionOf(y) >= 6).join(); if (v6 && DAILY.lastEarly()?.years?.join() !== v6) { try { const e = await DAILY.earlyAB({ log }); if (e) { log('walk: ' + DAILY.earlyText(e)); await tell('Elis: early Databento read', DAILY.earlyText(e)); } } catch (e) { log('early read error: ' + e.message); } } }
   if (!DAILY.lastReport() && H.years().length >= 3) { try { const st0 = state(); syncL(st0, 'daily picks: first run on the 10 collected years'); const dl = await DAILY.run({ log });
     if (dl?.best) { L.daily = { target: dl.best.target, k: dl.best.k, acc: dl.best.last12m.acc, acc24: dl.best.last24m.acc }; log('walk: ' + DAILY.text(dl)); await tell(dl.best.last12m.acc >= TARGET && dl.best.last24m.acc >= TARGET ? 'Elis: 70% daily picks reached' : 'Elis daily picks result', DAILY.text(dl)); st0.dailyTold = true; save(st0); } } catch (e) { log('daily error: ' + e.message); } }

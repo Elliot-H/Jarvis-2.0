@@ -19,3 +19,11 @@ const H = await import('../elis-hunt.js'); assert(D.KEYS.every(k => H.KEYS.inclu
 assert(!D.enabled(), 'a refused key disables Databento (the replay waits)');
 process.env.DATABENTO_API_KEY = 'db-new-key'; assert(D.enabled() && !D.status().authFailed, 'a new key clears the refusal');
 console.log('DATABENTO TEST PASSED');
+// in-place fill of a finished year (resumable, verified save)
+{ const fs2 = (await import('node:fs')).default, p2 = (await import('node:path')).default; fs2.mkdirSync(p2.join(process.env.DATA_DIR, 'elis'), { recursive: true });
+  process.env.DATABENTO_API_KEY = 'db-fill-key'; globalThis.fetch = async url => { const sch = new URL(url).searchParams.get('schema'); const body = sch === 'trades' ? [{ size: 500, side: 'A' }, { size: 3000, side: 'A' }] : [{ levels: [{ bid_sz: 100, ask_sz: 900 }] }]; return { ok: true, status: 200, text: async () => body.map(x => JSON.stringify(x)).join('\n') }; };
+  const H2 = await import('../elis-hunt.js'); const T = Date.parse('2024-03-04T15:00:00Z');
+  H2.saveSamples('2024', Array.from({ length: 25 }, (_, i) => ({ T: T + i * 60e3, sym: 'AAPL', v: H2.KEYS.map(() => null), sw: ['up', 'up', 'up'], t: ['up', 'up', 'up'], r: [[0, 0], [0, 0], [0, 0]], m: 0 })));
+  const n = await D.enrichYear(H2, '2024', {}); H2.clearCache(); const S = H2.loadYear('2024');
+  console.log('filled', n, S[0].f.dbFlow, S[0].f.dbBook); assert(n === 25 && S.every(s => s.f.dbFlow === 'sellers aggressive' && /sell wall/.test(s.f.dbBook)), 'every chart filled and saved');
+  assert((await D.enrichYear(H2, '2024', {})) === 0, 'a second run skips charts already tried'); console.log('FILL OK'); }

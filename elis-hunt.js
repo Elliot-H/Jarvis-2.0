@@ -71,6 +71,8 @@ export function samplesForDay({ bars, spy, sec, t0, atr, gapPct, rvol, spyGap, s
   return out;
 }
 // verified save: write to a temp file, check it reads back, then swap in; a failure is reported, never silently left as an empty file
+// raw sample array of a year at the current version (for in-place enrichment)
+export const rawYear = y => { const f = SFILE(y); try { return JSON.parse(zlib.gunzipSync(fs.readFileSync(f))); } catch { return null; } };
 export function saveSamples(y, arr) {
   const f = SFILE(y), tmp = f + '.tmp', buf = zlib.gzipSync(JSON.stringify(arr));
   try { fs.writeFileSync(tmp, buf); if (fs.statSync(tmp).size !== buf.length) throw new Error('short write (disk full?)'); JSON.parse(zlib.gunzipSync(fs.readFileSync(tmp))); fs.renameSync(tmp, f); cache.clear(); return true; }

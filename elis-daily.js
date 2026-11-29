@@ -82,14 +82,20 @@ export async function earlyAB({ log = () => {} } = {}) {
   const byDay = new Map(); let n = 0, filled = 0; for (const y of ys) for (const s of H.loadYear(y)) { if (!s.T) continue; n++; if (s.f.dbFlow != null) filled++; const d = dayOf(s.T); (byDay.get(d) || byDay.set(d, []).get(d)).push(s); }
   const days = [...byDay.entries()].sort((a, c) => (a[0] < c[0] ? -1 : 1)); if (days.length < 150) return null;
   const warm = Math.floor(days.length / 2), rows = [];
+  // the fair comparison: only the charts that actually have Databento data
+  const dbDays = days.map(([d, S]) => [d, S.filter(s => s.f.dbFlow != null)]).filter(([, S]) => S.length), onlyRows = [];
+  if (dbDays.length >= 150) { const w2 = Math.floor(dbDays.length / 2);
+    for (const [name, fn] of Object.entries(TARGETS)) { const w = await walkDaily(dbDays, fn, { warm: w2 }), wo = await walkDaily(dbDays, fn, { warm: w2, drop: ['dbFlow', 'dbBigFlow', 'dbBook'] });
+      for (const k of [1, 5, 20]) onlyRows.push({ target: name, k, with: w[k].last24m.acc, without: wo[k].last24m.acc, calls: w[k].last24m.calls, all: w.all.last12m.acc, allWithout: wo.all.last12m.acc }); } }
   for (const [name, fn] of Object.entries(TARGETS)) { const w = await walkDaily(days, fn, { warm }), wo = await walkDaily(days, fn, { warm, drop: ['dbFlow', 'dbBigFlow', 'dbBook'] });
     for (const k of [1, 5, 20]) rows.push({ target: name, k, with: w[k].last24m.acc, without: wo[k].last24m.acc, calls: w[k].last24m.calls }); log(`early databento read: ${name} done`); }
-  const r = { at: new Date().toISOString(), years: ys, days: days.length, graded: days.length - warm, samples: n, withDatabento: n ? Math.round(filled / n * 1000) / 10 : 0, rows };
+  const r = { at: new Date().toISOString(), years: ys, days: days.length, graded: days.length - warm, samples: n, withDatabento: n ? Math.round(filled / n * 1000) / 10 : 0, rows, onlyRows };
   try { fs.writeFileSync(EARLY, JSON.stringify(r)); } catch {} return r;
 }
 export function earlyText(r = lastEarly()) {
   if (!r) return 'Early Databento read: waiting for a year with Databento data';
   const best = [...r.rows].filter(x => x.with != null).sort((a, b) => b.with - a.with)[0], gain = [...r.rows].filter(x => x.with != null && x.without != null).sort((a, b) => (b.with - b.without) - (a.with - a.without))[0];
   return `Early Databento read (${r.years.join(', ')}; learned ${r.days - r.graded} days, graded ${r.graded}; ${r.withDatabento}% of charts had Databento data): `
-    + `best "${best.target}" top ${best.k}: ${best.with}% with Databento vs ${best.without}% without (${best.calls} calls). Biggest gain: "${gain.target}" top ${gain.k}: ${gain.with}% vs ${gain.without}%.`;
+    + `best "${best.target}" top ${best.k}: ${best.with}% with Databento vs ${best.without}% without (${best.calls} calls). Biggest gain: "${gain.target}" top ${gain.k}: ${gain.with}% vs ${gain.without}%.`
+    + (r.onlyRows?.length ? (o => ` Only charts that have Databento data: best "${o.target}" top ${o.k}: ${o.with}% with vs ${o.without}% without (${o.calls} calls); every such chart ${o.all}% vs ${o.allWithout}%.`)([...r.onlyRows].filter(x => x.with != null).sort((a, b) => b.with - a.with)[0]) : '');
 }
