@@ -17,13 +17,13 @@ export const KS = [1, 3, 5, 10, 20];
 const dayOf = T => new Date(T - 5 * 3600e3).toISOString().slice(0, 10);
 export const lastReport = () => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return null; } };
 // one online learner: predict the day blind, grade the top K, then learn the day
-export async function walkDaily(days, target, { lr = 0.05, l2 = 1e-6, drop = null } = {}) {
+export async function walkDaily(days, target, { lr = 0.05, l2 = 1e-6, drop = null, warm = 250 } = {}) {
   const w = new Float32Array(ML.SIZE), g2 = new Float32Array(ML.SIZE).fill(1e-6); let b = 0, gb = 1e-6;
   const res = Object.fromEntries(KS.map(k => [k, []])), all = [];
   for (let di = 0; di < days.length; di++) {
     const [d, S] = days[di], rows = [];
     for (const s of S) { const y = target(s); const x = ML.featuresOf(s.f, drop); let z = b; for (const j of x) z += w[j]; const p = 1 / (1 + Math.exp(-z)); rows.push({ x, y, p, cert: Math.abs(p - 0.5) }); }
-    if (di >= 250) {   // grade only after a year of learning
+    if (di >= warm) {   // grade only after enough days of learning
       rows.sort((a, c) => c.cert - a.cert); const graded = rows.filter(r => r.y === 'up' || r.y === 'down');
       for (const k of KS) { const top = rows.slice(0, k).filter(r => r.y === 'up' || r.y === 'down'); if (top.length) res[k].push({ d, n: top.length, ok: top.filter(r => (r.p >= 0.5 ? 'up' : 'down') === r.y).length }); }
       if (graded.length) all.push({ d, n: graded.length, ok: graded.filter(r => (r.p >= 0.5 ? 'up' : 'down') === r.y).length });
@@ -71,4 +71,25 @@ export function abText(ab = lastAB()) {
   const top = [...ab.rows].filter(r => r.with != null && r.without != null).sort((a, b) => (b.with - b.without) - (a.with - a.without)).slice(0, 4);
   return `Databento test on ${ab.years.join(', ')} (daily picks, last 12 months): ` + top.map(r => `${r.target} top ${r.k}: ${r.with}% with order-flow data vs ${r.without}% without`).join('; ')
     + (ab.best ? `. Best with Databento: "${ab.best.target}" top ${ab.best.k}: ${ab.best.last12m.acc}% (24 months ${ab.best.last24m.acc}%).` : '');
+}
+
+// EARLY READ (Owner 2026-11-29: "at least some feedback % yet"): the years already collected with Databento, learn ~6 months, grade the rest,
+// with vs without the Databento variables. Smaller sample than the full test, so it is a first look, not the verdict.
+const EARLY = path.join(DIR, 'databento-early.json');
+export const lastEarly = () => { try { return JSON.parse(fs.readFileSync(EARLY, 'utf8')); } catch { return null; } };
+export async function earlyAB({ log = () => {} } = {}) {
+  const ys = H.years().filter(y => H.versionOf(y) >= 6); if (!ys.length) return null;
+  const byDay = new Map(); let n = 0, filled = 0; for (const y of ys) for (const s of H.loadYear(y)) { if (!s.T) continue; n++; if (s.f.dbFlow != null) filled++; const d = dayOf(s.T); (byDay.get(d) || byDay.set(d, []).get(d)).push(s); }
+  const days = [...byDay.entries()].sort((a, c) => (a[0] < c[0] ? -1 : 1)); if (days.length < 150) return null;
+  const warm = Math.floor(days.length / 2), rows = [];
+  for (const [name, fn] of Object.entries(TARGETS)) { const w = await walkDaily(days, fn, { warm }), wo = await walkDaily(days, fn, { warm, drop: ['dbFlow', 'dbBigFlow', 'dbBook'] });
+    for (const k of [1, 5, 20]) rows.push({ target: name, k, with: w[k].last24m.acc, without: wo[k].last24m.acc, calls: w[k].last24m.calls }); log(`early databento read: ${name} done`); }
+  const r = { at: new Date().toISOString(), years: ys, days: days.length, graded: days.length - warm, samples: n, withDatabento: n ? Math.round(filled / n * 1000) / 10 : 0, rows };
+  try { fs.writeFileSync(EARLY, JSON.stringify(r)); } catch {} return r;
+}
+export function earlyText(r = lastEarly()) {
+  if (!r) return 'Early Databento read: waiting for a year with Databento data';
+  const best = [...r.rows].filter(x => x.with != null).sort((a, b) => b.with - a.with)[0], gain = [...r.rows].filter(x => x.with != null && x.without != null).sort((a, b) => (b.with - b.without) - (a.with - a.without))[0];
+  return `Early Databento read (${r.years.join(', ')}; learned ${r.days - r.graded} days, graded ${r.graded}; ${r.withDatabento}% of charts had Databento data): `
+    + `best "${best.target}" top ${best.k}: ${best.with}% with Databento vs ${best.without}% without (${best.calls} calls). Biggest gain: "${gain.target}" top ${gain.k}: ${gain.with}% vs ${gain.without}%.`;
 }

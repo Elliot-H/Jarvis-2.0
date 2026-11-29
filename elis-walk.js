@@ -80,6 +80,7 @@ syncL(state());
 export const live = () => ({ ...L, target: TARGET, at: Date.now(), labels: { big: 'accuracy, last 12 periods (blind calls)', small: 'last 2025 exam', last: 'THIS PERIOD', tested: 'CHARTS CALLED' } });
 export const setCollect = m => { L.collect = String(m || '').slice(0, 90); };
 export async function forever({ paused = () => false, log = () => {}, tell = async () => {} } = {}) {
+  { const v6 = H.years().filter(y => H.versionOf(y) >= 6).join(); if (v6 && DAILY.lastEarly()?.years?.join() !== v6) { try { const e = await DAILY.earlyAB({ log }); if (e) { log('walk: ' + DAILY.earlyText(e)); await tell('Elis: early Databento read', DAILY.earlyText(e)); } } catch (e) { log('early read error: ' + e.message); } } }
   if (!DAILY.lastReport() && H.years().length >= 3) { try { const st0 = state(); syncL(st0, 'daily picks: first run on the 10 collected years'); const dl = await DAILY.run({ log });
     if (dl?.best) { L.daily = { target: dl.best.target, k: dl.best.k, acc: dl.best.last12m.acc, acc24: dl.best.last24m.acc }; log('walk: ' + DAILY.text(dl)); await tell(dl.best.last12m.acc >= TARGET && dl.best.last24m.acc >= TARGET ? 'Elis: 70% daily picks reached' : 'Elis daily picks result', DAILY.text(dl)); st0.dailyTold = true; save(st0); } } catch (e) { log('daily error: ' + e.message); } }
   for (;;) {
