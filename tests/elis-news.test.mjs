@@ -15,3 +15,12 @@ H.saveSamples('2024', [{ T, sym: 'AAPL', v: H.KEYS.map(() => null), sw: ['up', '
 await N.fillYear(H, '2024', {}); H.clearCache(); const s = H.loadYear('2024')[0]; console.log(s.f.news, s.f.newsBy, N.status);
 assert(s.f.news !== null && /benzinga\/Jo/.test(s.f.newsBy) && N.status.errors >= 1 && /500/.test(N.status.lastError), 'news filled; the failure was counted and kept');
 console.log('NEWS TEST PASSED');
+// Massive: a stock's year of news pages through next_url; sentiment from insights; only headlines before the cut count
+{ process.env.MASSIVE_API_KEY = 'k'; const d2 = '2024-05-22', T2 = E.etMs(d2, 600); let calls = 0;
+  globalThis.fetch = async url => { calls++; const u = new URL(url); assert.equal(u.searchParams.get('apiKey'), 'k');
+    const page = u.searchParams.get('cursor') ? { results: [{ published_utc: new Date(T2 + 60e3).toISOString(), title: 'after the cut', tickers: ['NVDA'], publisher: { name: 'X' } }] }
+      : { results: [{ published_utc: new Date(E.etMs(d2, 570) - 3600e3).toISOString(), title: 'NVDA beats estimates', author: 'Ann', tickers: ['NVDA'], publisher: { name: 'Zacks' }, insights: [{ ticker: 'NVDA', sentiment: 'positive' }] }], next_url: 'https://api.polygon.io/v2/reference/news?cursor=abc' };
+    return { ok: true, status: 200, text: async () => JSON.stringify(page) }; };
+  H.saveSamples('2024', [{ T: T2, sym: 'NVDA', v: H.KEYS.map(() => null), sw: ['up', 'up', 'up'], t: ['up', 'up', 'up'], r: [[0, 0], [0, 0], [0, 0]], m: 0 }]);
+  await N.fillYearMassive(H, '2024', {}); H.clearCache(); const s2 = H.loadYear('2024')[0]; console.log(s2.f.news, s2.f.newsBy, calls);
+  assert(s2.f.news === 'news pos' && s2.f.newsBy === 'Zacks/Ann: pos' && calls === 2, 'Massive news by outlet/author with its sentiment; later headline ignored'); console.log('MASSIVE OK'); }

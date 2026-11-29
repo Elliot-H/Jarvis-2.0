@@ -406,9 +406,10 @@ let exportBusy = false, exportDone = false, newsBusy = false, newsDone = false;
 // news backfill for the years that carry sym + cut time (v6: 2023-2026), newest first; then re-export the samples for the model check
 async function newsNow() {
   if (newsBusy) return; newsBusy = true;
-  try { for (const y of HUNT.years().filter(x => HUNT.versionOf(x) >= 6).sort().reverse()) await NEWS.fillYear(HUNT, y, { log: m => note(m), paused: marketHours });
-    newsDone = true; HUNT.clearCache(); exportDone = false; await exportSamples(); await E.tellOut('Elis: news is in', `News filled into 2023-2026: ${NEWS.status.withNews} of ${NEWS.status.samples} charts had news (${NEWS.status.items} headlines, ${NEWS.status.errors} errors). Rerunning the models with news now.`);
-  } catch (e) { note('news fill error: ' + e.message); } finally { newsBusy = false; }
+  try { if (!NEWS.massiveOn()) { newsBusy = false; return; }   // Alpaca's news history is empty on this account: wait for MASSIVE_API_KEY
+    for (const y of HUNT.years().filter(x => HUNT.versionOf(x) >= 6).sort().reverse()) await NEWS.fillYearMassive(HUNT, y, { log: m => note(m), paused: marketHours });
+    newsDone = true; HUNT.clearCache(); exportDone = false; await exportSamples(); await E.tellOut('Elis: news is in', `Massive news history filled into 2023-2026: ${NEWS.mstatus.items} headlines over ${NEWS.mstatus.symbols} stock-years (${NEWS.mstatus.errors} errors). Rerunning the models with news now.`);
+  } catch (e) { note('news fill error: ' + e.message); if (/refused the key/.test(e.message)) await E.tellOut('Massive', 'Massive refused the API key: check MASSIVE_API_KEY in Railway.'); } finally { newsBusy = false; }
 }
 export async function exportSamples() {
   if (exportBusy) return 'busy'; exportBusy = true; const fs2 = (await import('node:fs')).default;
@@ -459,7 +460,7 @@ export const tickInfo = () => ({ lastTick, newsBusy, simBusy, learnBusy, ipoBusy
 async function learnTick() {
   if (!simBusy && !SIM.lastReport() && !marketHours()) void simNow();
   if (!exportBusy && !exportDone) { exportDone = true; void exportSamples(); }
-  if (!newsBusy && !newsDone && !simBusy) void newsNow();
+  if (!newsBusy && !newsDone && !simBusy && NEWS.massiveOn()) void newsNow();
   if (newsBusy) return;   // news backfill first: older-year replays wait (they would compete for the same data lane)
   if (simBusy) return;
   if (!ipoBusy && !IPO.lastReport() && !marketHours()) void ipoNow();
