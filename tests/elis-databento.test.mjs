@@ -18,6 +18,7 @@ await D.featuresAt('AAPL', Date.parse('2024-03-01T15:00:00Z'), '2024-03-01'); as
 const H = await import('../elis-hunt.js'); assert(D.KEYS.every(k => H.KEYS.includes(k)), 'Databento variables are in the loop');
 assert(!D.enabled(), 'a refused key disables Databento (the replay waits)');
 process.env.DATABENTO_API_KEY = 'db-new-key'; assert(D.enabled() && !D.status().authFailed, 'a new key clears the refusal');
+assert.deepEqual(D.parseCsv('ts_event,price,size,side\n2024-03-04T15:00:00Z,10.5,200,B\n'), [{ ts_event: '2024-03-04T15:00:00Z', price: '10.5', size: '200', side: 'B' }], 'csv parse');
 console.log('DATABENTO TEST PASSED');
 // in-place fill of a finished year (resumable, verified save)
 { const fs2 = (await import('node:fs')).default, p2 = (await import('node:path')).default; fs2.mkdirSync(p2.join(process.env.DATA_DIR, 'elis'), { recursive: true });
@@ -33,6 +34,6 @@ console.log('DATABENTO TEST PASSED');
   const o = D.outcomes(trades, T); assert.deepEqual(o, ['flat', 'up', 'up'], 'outcomes after T (no trade yet = unchanged)');
   const quotes = Array.from({ length: 10 }, (_, i) => ({ ts_event: iso(T - 20e3 + i * 1000), levels: [{ bid_px: 10 + i * 0.01, ask_px: 10.05 + i * 0.01, bid_sz: 500, ask_sz: 100 }] }));
   assert(D.ofi(quotes) > 0, 'rising bids -> positive OFI');
-  globalThis.fetch = async url => { const u = new URL(url), sch = u.searchParams.get('schema'); const body = sch === 'trades' ? trades : sch === 'mbp-1' ? quotes : [{ levels: [{ bid_sz: 900, ask_sz: 100 }] }]; return { ok: true, status: 200, text: async () => body.map(x => JSON.stringify(x)).join('\n') }; };
+  globalThis.fetch = async url => { const u = new URL(url), sch = u.searchParams.get('schema'); const body = sch === 'trades' ? trades : (sch === 'mbp-1' || sch === 'bbo-1s') ? quotes : [{ levels: [{ bid_sz: 900, ask_sz: 100 }] }]; return { ok: true, status: 200, text: async () => body.map(x => JSON.stringify(x)).join('\n') }; };
   const g = await D.featuresAt2('AAPL', T, '2024-03-04'); console.log(g.f, g.o);
   assert(g.f.dbFlow1 === 'last minute: heavy buying' && g.f.dbBook1 === 'best bid much bigger' && /ask side draining/.test(g.f.dbOfi30) && g.o[2] === 'up', 'v2 features + outcomes'); console.log('V2 OK'); }

@@ -25,17 +25,21 @@ let onCap = null; export const setOnCap = f => { onCap = f; };
 async function range(schema, sym, startMs, endMs, limit = 20000) {
   if (!enabled()) return null;
   if (spentUSD() >= budget()) { if (!st.capped) { st.capped = true; save(); onCap?.(`Databento spending cap reached (~$${spentUSD()} of $${budget()}); Elis stopped calling it. Raise DATABENTO_BUDGET_USD in Railway to continue.`); } return null; }
-  const q = new URLSearchParams({ dataset: DATASET, symbols: sym, schema, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), stype_in: 'raw_symbol', encoding: 'json', pretty_px: 'true', pretty_ts: 'true', limit: String(limit) });
+  const q = new URLSearchParams({ dataset: DATASET, symbols: sym, schema, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), stype_in: 'raw_symbol', encoding: 'csv', pretty_px: 'true', pretty_ts: 'true', limit: String(limit) });
   try {
     const r = await fetch(`${BASE}?${q}`, { headers: { Authorization: 'Basic ' + Buffer.from(key() + ':').toString('base64') }, signal: AbortSignal.timeout(25000) });
     const txt = await r.text(); st.calls++;
     if (r.status === 401 || r.status === 403) { st.authFailed = true; st.authFailedKey = fp(); st.last = `${r.status} key refused`; save(); onCap?.('Databento refused the API key (check DATABENTO_API_KEY in Railway, including the "db-" prefix).'); return null; }
     if (!r.ok) { st.fails++; st.last = `${r.status} ${txt.slice(0, 120)}`; save(); return null; }
-    st.bytes += txt.length * 0.35;   // JSON is ~3x the billed binary size
+    st.bytes += txt.length * 0.6;
     if (st.calls % 25 === 0) save();
-    return txt.split('\n').filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+    return parseCsv(txt);
   } catch (e) { st.fails++; st.last = e.message; return null; }
 }
+// Databento CSV: header line, then one record per line (no quoted commas in these schemas)
+export function parseCsv(txt) { const lines = String(txt || '').split('\n').filter(Boolean); if (!lines.length) return []; const h = lines[0].split(',');
+  if (h[0].startsWith('{')) return lines.map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean);
+  return lines.slice(1).map(l => { const v = l.split(','), o = {}; h.forEach((k, i) => { o[k] = v[i]; }); return o; }); }
 const bk = (v, c, n) => { if (v == null || !Number.isFinite(v)) return null; for (let i = 0; i < c.length; i++) if (v < c[i]) return n[i]; return n[c.length]; };
 // aggressor flow: Databento marks the side that initiated each trade (B = buyer crossed the spread, A = seller)
 export function flowOf(trades, minSize = 0) {
@@ -91,11 +95,11 @@ export function outcomes(trades, T) {   // direction 1/2/5 min after T from the 
 }
 export async function featuresAt2(sym, T, d) {
   if (!enabled() || d < START) return null;
-  const [tr, top, deep] = await Promise.all([range('trades', sym, T - 900e3, T + 300e3, 100000), range('mbp-1', sym, T - 120e3, T, 50000), range('mbp-10', sym, T - 1000, T, 5000)]);
+  const [tr, top, deep] = await Promise.all([range('trades', sym, T - 300e3, T + 300e3, 60000), range('bbo-1s', sym, T - 120e3, T, 200), range('mbp-10', sym, T - 1000, T, 2000)]);
   if (!tr) return null; const pre = tr.filter(t => tsOf(t) < T), win = ms => pre.filter(t => tsOf(t) >= T - ms);
-  const f1 = flowOf(win(60e3)), f5 = flowOf(win(300e3)), f15 = flowOf(win(900e3)), fb = flowOf(win(300e3), 1000);
+  const f1 = flowOf(win(60e3)), f5 = flowOf(win(300e3)), f15 = f5, fb = flowOf(win(300e3), 1000);
   const p5a = +win(300e3)[0]?.price, pNow = +pre.at(-1)?.price, move5 = p5a > 0 && pNow > 0 ? pNow / p5a - 1 : null;
-  const n1 = win(60e3).length, n15 = win(900e3).length, inten = n15 ? n1 / (n15 / 15) : null;
+  const n1 = win(60e3).length, n5 = win(300e3).length, inten = n5 ? n1 / (n5 / 5) : null;
   const o30 = ofi((top || []).filter(r => tsOf(r) >= T - 30e3)), o120 = ofi(top || []), deepRec = deep?.at(-1), b1 = (l => (l && +l.bid_sz + +l.ask_sz > 0 ? (+l.bid_sz - +l.ask_sz) / (+l.bid_sz + +l.ask_sz) : null))(lvl(deepRec));
   const F = (v, c, n) => bk(v, c, n), side5 = f5 == null ? null : f5 - 0.5;
   return {
@@ -103,8 +107,8 @@ export async function featuresAt2(sym, T, d) {
       dbBigFlow: win(300e3).filter(t => +t.size >= 1000).length < 3 ? 'no big prints' : F(fb, [0.35, 0.65], ['big prints selling', 'big prints mixed', 'big prints buying']),
       dbBook: F(bookOf(deepRec), [-0.4, -0.15, 0.15, 0.4], ['sell wall (book heavy on asks)', 'book leaning asks', 'book balanced', 'book leaning bids', 'buy wall (book heavy on bids)']),
       dbFlow1: F(f1, [0.35, 0.47, 0.53, 0.65], ['last minute: heavy selling', 'last minute: selling', 'last minute: balanced', 'last minute: buying', 'last minute: heavy buying']),
-      dbFlow15: F(f15, [0.45, 0.55], ['15 min: sellers in control', '15 min: balanced', '15 min: buyers in control']),
-      dbAccel: f1 == null || f15 == null ? null : F(f1 - f15, [-0.15, -0.05, 0.05, 0.15], ['selling speeding up', 'selling picking up', 'steady', 'buying picking up', 'buying speeding up']),
+      dbFlow15: null,
+      dbAccel: f1 == null || f5 == null ? null : F(f1 - f5, [-0.15, -0.05, 0.05, 0.15], ['selling speeding up', 'selling picking up', 'steady', 'buying picking up', 'buying speeding up']),
       dbOfi30: F(o30, [-2, -0.5, 0.5, 2], ['bid side draining fast', 'bid side draining', 'quotes balanced', 'ask side draining', 'ask side draining fast']),
       dbOfi120: F(o120, [-3, -1, 1, 3], ['2 min: sell pressure on quotes', '2 min: mild sell pressure', '2 min: quotes balanced', '2 min: mild buy pressure', '2 min: buy pressure on quotes']),
       dbBook1: F(b1, [-0.5, -0.15, 0.15, 0.5], ['best ask much bigger', 'best ask bigger', 'best bid/ask even', 'best bid bigger', 'best bid much bigger']),
@@ -114,9 +118,10 @@ export async function featuresAt2(sym, T, d) {
 }
 // fill v2 order flow + short outcomes into every chart of a finished year (resumable via db2)
 export const enrich2State = { year: null, done: 0, todo: 0, filled: 0, running: false };
-export async function enrichYear2(H, y, { log = () => {}, par = 8, paused = () => false } = {}) {
+export async function enrichYear2(H, y, { log = () => {}, par = 16, paused = () => false } = {}) {
   const arr = H.rawYear(y); if (!arr) return null; const ix = Object.fromEntries([...KEYS, ...KEYS2].map(k => [k, H.KEYS.indexOf(k)])), dayOf = T => new Date(T - 5 * 3600e3).toISOString().slice(0, 10);
-  const todo = arr.filter(s => s.sym && s.T && !s.db2 && dayOf(s.T) >= START);
+  const ci = H.KEYS.indexOf('cut'), keep = s => s.v[ci] === 'swing turn' || ((s.T / 60000) % 10) < 4;
+  const todo = arr.filter(s => s.sym && s.T && !s.db2 && dayOf(s.T) >= START && keep(s));
   Object.assign(enrich2State, { year: y, done: 0, todo: todo.length, filled: 0, running: true }); log(`order flow v2 ${y}: ${todo.length} charts to read`);
   for (let i = 0; i < todo.length; i += par) {
     while (paused()) await new Promise(r => setTimeout(r, 60e3));
