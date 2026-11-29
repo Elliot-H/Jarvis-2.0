@@ -118,10 +118,12 @@ export async function featuresAt2(sym, T, d) {
 }
 // fill v2 order flow + short outcomes into every chart of a finished year (resumable via db2)
 export const enrich2State = { year: null, done: 0, todo: 0, filled: 0, running: false };
-export async function enrichYear2(H, y, { log = () => {}, par = 16, paused = () => false } = {}) {
+export async function enrichYear2(H, y, { log = () => {}, par = 16, paused = () => false, every = 3000, onProgress = null } = {}) {
   const arr = H.rawYear(y); if (!arr) return null; const ix = Object.fromEntries([...KEYS, ...KEYS2].map(k => [k, H.KEYS.indexOf(k)])), dayOf = T => new Date(T - 5 * 3600e3).toISOString().slice(0, 10);
   const ci = H.KEYS.indexOf('cut'), keep = s => s.v[ci] === 'swing turn' || ((s.T / 60000) % 10) < 4;
-  const todo = arr.filter(s => s.sym && s.T && !s.db2 && dayOf(s.T) >= START && keep(s));
+  const hashT = s => { let h = (s.T / 1000) | 0; h = Math.imul(h ^ (h >>> 15), 2246822507); return (h ^ (h >>> 13)) >>> 0; };
+  // spread across the whole year first (shuffled), so a usable read exists early and sharpens as more charts are filled
+  const todo = arr.filter(s => s.sym && s.T && !s.db2 && dayOf(s.T) >= START && keep(s)).sort((a, b) => hashT(a) - hashT(b));
   Object.assign(enrich2State, { year: y, done: 0, todo: todo.length, filled: 0, running: true }); log(`order flow v2 ${y}: ${todo.length} charts to read`);
   for (let i = 0; i < todo.length; i += par) {
     while (paused()) await new Promise(r => setTimeout(r, 60e3));
@@ -129,7 +131,7 @@ export async function enrichYear2(H, y, { log = () => {}, par = 16, paused = () 
     await Promise.all(todo.slice(i, i + par).map(async s => { const g = await featuresAt2(s.sym, s.T, dayOf(s.T)).catch(() => null); s.db2 = 1; if (!g) return;
       for (const [k, v] of Object.entries(g.f)) if (v != null && ix[k] >= 0) { while (s.v.length <= ix[k]) s.v.push(null); s.v[ix[k]] = v; } if (g.o) s.o = g.o; enrich2State.filled++; }));
     enrich2State.done = Math.min(todo.length, i + par);
-    if (enrich2State.done % 2400 < par) { H.saveSamples(y, arr); log(`order flow v2 ${y}: ${enrich2State.done} of ${todo.length}, ${enrich2State.filled} read, ~$${spentUSD()}`); }
+    if (enrich2State.done % every < par) { H.saveSamples(y, arr); log(`order flow v2 ${y}: ${enrich2State.done} of ${todo.length}, ${enrich2State.filled} read, ~$${spentUSD()}`); if (onProgress) await onProgress(enrich2State.done).catch(() => {}); }
   }
   H.saveSamples(y, arr); enrich2State.running = false; log(`order flow v2 ${y}: done, ${enrich2State.filled} of ${todo.length}`); return enrich2State.filled;
 }
