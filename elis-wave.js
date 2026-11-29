@@ -28,6 +28,7 @@ import * as WALK from './elis-walk.js';
 import * as IPO from './elis-ipo.js';
 import * as DBN from './elis-databento.js';
 import * as SIM from './elis-sim.js';
+import * as DBARS from './elis-dailybars.js';
 import * as NEWS from './elis-news.js';
 
 const num = (v, d) => (v !== undefined && v !== '' && Number.isFinite(Number(v)) ? Number(v) : d);
@@ -455,12 +456,20 @@ export async function blindNow() {   // Owner: test against blind charts and giv
     const txt = BL.text(r); await E.tellOut('blind chart test', txt); note('blind publish: ' + await L.publish('elis/blind-test.md', `# Elis blind chart test\n\n${txt}\n\n\`\`\`json\n${JSON.stringify(r, null, 1)}\n\`\`\`\n`)); return txt;
   } catch (e) { await E.tellOut('blind test error', e.message); return e.message; } finally { blindBusy = false; }
 }
+// multi-day study data: Massive full-market daily bars + daily news, published year by year for the off-server model
+let barsBusy = false;
+export async function barsNow() {
+  if (barsBusy) return 'busy'; barsBusy = true;
+  try { const r = await DBARS.run({ log: m => note(m) }); if (DBARS.allDone()) await E.tellOut('Elis: multi-day data is in', `Daily bars + news published for ${DBARS.status.done.sort().join(', ')}. Running the multi-day model now.`); return r; }
+  catch (e) { note('daily bars error: ' + e.message); return e.message; } finally { barsBusy = false; }
+}
 let lastTick = null;
-export const tickInfo = () => ({ lastTick, newsBusy, simBusy, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
+export const tickInfo = () => ({ lastTick, barsBusy, newsBusy, simBusy, learnBusy, ipoBusy, blindBusy, nextYear: OOS.nextYear(true) || OOS.nextYear() });
 async function learnTick() {
   if (!simBusy && !SIM.lastReport() && !marketHours()) void simNow();
   if (!exportBusy && !exportDone) { exportDone = true; void exportSamples(); }
   if (!newsBusy && !newsDone && !simBusy && NEWS.massiveOn()) void newsNow();
+  if (!barsBusy && DBARS.on() && !DBARS.allDone()) void barsNow();
   if (newsBusy) return;   // news backfill first: older-year replays wait (they would compete for the same data lane)
   if (simBusy) return;
   if (!ipoBusy && !IPO.lastReport() && !marketHours()) void ipoNow();

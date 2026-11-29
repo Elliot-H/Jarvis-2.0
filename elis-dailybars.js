@@ -1,0 +1,112 @@
+// Elis multi-day study data (Owner 2026-11-29: "figure out the way").
+// Intraday up/down tested at 50-56% with every input, so the next test is multi-day holds, where published edges last
+// (post-earnings/news drift, momentum, short-term reversal, volume shocks, 52-week highs).
+// Pulls Massive (Polygon) full-market daily bars, one request per trading day, plus the whole market's news by day
+// (count per stock: before open / during session / after close, positive / negative from Massive's own sentiment).
+// Keeps liquid stocks only (close >= $5 and >= $5M traded that day). Each finished year is gzipped and published to the
+// elis-reports branch (elis/daily/YEAR.partK + elis/daily/manifest.json) without touching the server disk, and the
+// heavy model runs off-server. Progress survives restarts through a small state file.
+import fs from 'node:fs';
+import path from 'node:path';
+import zlib from 'node:zlib';
+import * as L from './elis-learn.js';
+
+const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'dailybars-state.json');
+const KEY = () => (process.env.MASSIVE_API_KEY || process.env.POLYGON_API_KEY || '').trim();
+const BASE = () => process.env.MASSIVE_BASE || 'https://api.polygon.io';
+const pause = ms => new Promise(r => setTimeout(r, ms));
+export const on = () => !!KEY();
+export const status = { running: false, year: '', day: '', days: 0, calls: 0, errors: 0, lastError: '', firstYear: '', done: [], noData: [] };
+
+function loadState() { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { done: [], noData: [], manifest: { years: {} } }; } }
+function saveState(s) { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(SF, JSON.stringify(s)); } catch {} }
+
+async function get(url) {
+  for (let i = 0; ; i++) {
+    try {
+      status.calls++; const u = new URL(url.startsWith('http') ? url : BASE() + url); if (!u.searchParams.get('apiKey')) u.searchParams.set('apiKey', KEY());
+      const r = await fetch(u, { signal: AbortSignal.timeout(60000) }); const t = await r.text();
+      if (r.status === 429) { await pause(Math.min(60e3, 3000 * 2 ** i)); if (i < 8) continue; }
+      if (r.status === 401 || r.status === 403) { status.lastError = `${r.status} ${t.slice(0, 160)}`; return { refused: true, text: t }; }
+      if (!r.ok) { status.errors++; status.lastError = `${r.status} ${t.slice(0, 160)}`; if (i >= 3) return null; await pause(2000 * (i + 1)); continue; }
+      return JSON.parse(t);
+    } catch (e) { status.errors++; status.lastError = e.message; if (i >= 3) return null; await pause(2000 * (i + 1)); }
+  }
+}
+
+// ET hour bucket of a UTC time: 0 before 9:30, 1 session, 2 after 16:00 (DST by US rule)
+function etParts(ms) {
+  const d = new Date(ms), y = d.getUTCFullYear();
+  const nth = (m, n) => { const f = new Date(Date.UTC(y, m, 1)).getUTCDay(); return 1 + ((7 - f) % 7) + 7 * (n - 1); };
+  const dstStart = Date.UTC(y, 2, nth(2, 2), 7), dstEnd = Date.UTC(y, 10, nth(10, 1), 6);
+  const et = new Date(ms - (ms >= dstStart && ms < dstEnd ? 4 : 5) * 3600e3), mins = et.getUTCHours() * 60 + et.getUTCMinutes();
+  return { date: et.toISOString().slice(0, 10), bucket: mins < 570 ? 0 : mins < 960 ? 1 : 2 };
+}
+
+async function newsDay(date) {
+  // every headline published on this ET calendar day (UTC window padded, bucketed by ET date)
+  const out = {}; let url = `/v2/reference/news?${new URLSearchParams({ 'published_utc.gte': `${date}T04:00:00Z`, 'published_utc.lt': new Date(Date.parse(date) + 86400e3 + 5 * 3600e3).toISOString().slice(0, 19) + 'Z', order: 'asc', sort: 'published_utc', limit: '1000' })}`, pages = 0;
+  while (url && pages++ < 40) {
+    const j = await get(url); if (!j || j.refused) break;
+    for (const n of j.results || []) {
+      const ms = Date.parse(n.published_utc), p = etParts(ms); if (p.date !== date) continue;
+      for (const sym of n.tickers || []) {
+        const a = out[sym] || (out[sym] = [0, 0, 0, 0, 0]); a[p.bucket]++;
+        const s = (n.insights || []).find(x => x.ticker === sym)?.sentiment; if (s === 'positive') a[3]++; else if (s === 'negative') a[4]++;
+      }
+    }
+    url = j.next_url || '';
+  }
+  return out;
+}
+
+async function barsDay(date) {
+  const j = await get(`/v2/aggs/grouped/locale/us/market/stocks/${date}?adjusted=true&include_otc=false`);
+  if (!j) return null; if (j.refused) return { refused: true };
+  const b = {};
+  for (const r of j.results || []) { if (!r.T || !(r.c >= 5) || !(r.c * r.v >= 5e6)) continue; b[r.T] = [r.o, r.h, r.l, r.c, Math.round(r.v), r.vw ?? null, r.n ?? null].map(x => typeof x === 'number' && !Number.isInteger(x) ? Math.round(x * 1e4) / 1e4 : x); }
+  return b;
+}
+
+function weekdays(y, upto) {
+  const out = []; for (let t = Date.UTC(+y, 0, 1); t <= Math.min(Date.UTC(+y, 11, 31), upto); t += 86400e3) { const d = new Date(t).getUTCDay(); if (d && d < 6) out.push(new Date(t).toISOString().slice(0, 10)); }
+  return out;
+}
+
+export const YEARS = () => String(process.env.ELIS_DAILY_YEARS || '2026,2025,2024,2023,2022,2021,2020,2019,2018,2017,2016').split(',').map(x => x.trim()).filter(Boolean);
+
+async function publishYear(y, days, st) {
+  const buf = zlib.gzipSync(Buffer.from(JSON.stringify(days))), parts = Math.ceil(buf.length / 900000);
+  for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/${y}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error(`publish ${y} part ${i}: ${r}`); }
+  st.manifest.years[y] = { parts, bytes: buf.length, days: days.length, at: new Date().toISOString() };
+  const r = await L.publish('elis/daily/manifest.json', JSON.stringify({ format: 'array of {d, b:{SYM:[o,h,l,c,v,vw,n]}, n:{SYM:[pre,session,post,pos,neg]}}', ...st.manifest }));
+  if (r !== 'ok') throw new Error('publish manifest: ' + r);
+}
+
+// Fills every year not yet published, newest first. A year is re-pulled each run only for the current year (it grows).
+export async function run({ log = () => {}, par = 6 } = {}) {
+  if (status.running || !on()) return 'busy or no key'; status.running = true;
+  const st = loadState(); status.done = st.done; status.noData = st.noData;
+  try {
+    const cur = String(new Date().getUTCFullYear()), yesterday = Date.now() - 86400e3;
+    for (const y of YEARS()) {
+      if ((st.done.includes(y) && y !== cur) || st.noData.includes(y)) continue;
+      if (y === cur && st.done.includes(y) && Date.now() - Date.parse(st.manifest.years[y]?.at || 0) < 7 * 86400e3) continue;
+      const list = weekdays(y, yesterday), days = []; status.year = y; status.days = list.length; let refused = 0, empty = 0;
+      log(`daily bars ${y}: ${list.length} weekdays`);
+      for (let i = 0; i < list.length; i += par) {
+        const got = await Promise.all(list.slice(i, i + par).map(async d => { const b = await barsDay(d); if (!b) return null; if (b.refused) { refused++; return null; } if (!Object.keys(b).length) { empty++; return null; } return { d, b, n: await newsDay(d) }; }));
+        for (const g of got) if (g) days.push(g);
+        status.day = list[Math.min(i + par, list.length) - 1];
+        if (refused >= 5) break;
+        if ((i / par) % 20 === 0) log(`daily bars ${y}: ${status.day}, ${days.length} trading days, ${status.calls} calls, ${status.errors} errors`);
+      }
+      if (!days.length) { st.noData.push(y); status.noData = st.noData; saveState(st); log(`daily bars ${y}: no data on this plan (${status.lastError})`); continue; }
+      days.sort((a, b) => a.d.localeCompare(b.d)); await publishYear(y, days, st);
+      if (!st.done.includes(y)) st.done.push(y); status.done = st.done; status.firstYear = st.done.slice().sort()[0]; saveState(st);
+      log(`daily bars ${y}: published ${days.length} trading days${refused ? `, ${refused} days refused by the plan` : ''}`);
+    }
+    return 'ok';
+  } finally { status.running = false; }
+}
+export const allDone = () => { const st = loadState(); return YEARS().every(y => st.done.includes(y) || st.noData.includes(y)); };
