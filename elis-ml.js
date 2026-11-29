@@ -14,7 +14,7 @@ const yieldNow = () => new Promise(r => setImmediate(r));
 const r1 = x => Math.round(x * 10) / 10;
 export const SWI = Math.max(0, [0.5, 1, 2].indexOf(+(process.env.ELIS_SWING || 1)));
 const outc = s => (s.sw ? s.sw[SWI] : s.t?.[1]);
-export const PAIR_KEYS = ['move', 'cut', 'market', 'vwap', 'structure', 'orderFlow', 'sector', 'newsByHour', 'gap', 'fearCurve', 'time', 'dbFlow', 'dbBook', 'dbBigFlow'];
+export const PAIR_KEYS = ['move', 'cut', 'market', 'vwap', 'structure', 'orderFlow', 'sector', 'newsByHour', 'gap', 'fearCurve', 'time', 'dbFlow', 'dbBook', 'dbBigFlow', 'dbFlow1', 'dbAccel', 'dbOfi30', 'dbBook1', 'dbDiverge'];
 export const BITS = 18, SIZE = 1 << BITS;
 function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0) & (SIZE - 1); }
 export function featuresOf(f, drop = null) {

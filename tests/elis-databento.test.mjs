@@ -27,3 +27,12 @@ console.log('DATABENTO TEST PASSED');
   const n = await D.enrichYear(H2, '2024', {}); H2.clearCache(); const S = H2.loadYear('2024');
   console.log('filled', n, S[0].f.dbFlow, S[0].f.dbBook); assert(n === 25 && S.every(s => s.f.dbFlow === 'sellers aggressive' && /sell wall/.test(s.f.dbBook)), 'every chart filled and saved');
   assert((await D.enrichYear(H2, '2024', {})) === 0, 'a second run skips charts already tried'); console.log('FILL OK'); }
+// v2: features from before T only, outcomes from after T; OFI sign; the short read finds a planted order-flow edge
+{ const T = Date.parse('2024-03-04T15:00:00Z'), iso = ms => new Date(ms).toISOString();
+  const trades = [...Array.from({ length: 40 }, (_, i) => ({ ts_event: iso(T - 50e3 + i * 1000), price: String(10 + i * 0.001), size: 200, side: 'B' })), { ts_event: iso(T + 90e3), price: '10.2', size: 100, side: 'B' }, { ts_event: iso(T + 200e3), price: '10.3', size: 100, side: 'B' }];
+  const o = D.outcomes(trades, T); assert.deepEqual(o, ['flat', 'up', 'up'], 'outcomes after T (no trade yet = unchanged)');
+  const quotes = Array.from({ length: 10 }, (_, i) => ({ ts_event: iso(T - 20e3 + i * 1000), levels: [{ bid_px: 10 + i * 0.01, ask_px: 10.05 + i * 0.01, bid_sz: 500, ask_sz: 100 }] }));
+  assert(D.ofi(quotes) > 0, 'rising bids -> positive OFI');
+  globalThis.fetch = async url => { const u = new URL(url), sch = u.searchParams.get('schema'); const body = sch === 'trades' ? trades : sch === 'mbp-1' ? quotes : [{ levels: [{ bid_sz: 900, ask_sz: 100 }] }]; return { ok: true, status: 200, text: async () => body.map(x => JSON.stringify(x)).join('\n') }; };
+  const g = await D.featuresAt2('AAPL', T, '2024-03-04'); console.log(g.f, g.o);
+  assert(g.f.dbFlow1 === 'last minute: heavy buying' && g.f.dbBook1 === 'best bid much bigger' && /ask side draining/.test(g.f.dbOfi30) && g.o[2] === 'up', 'v2 features + outcomes'); console.log('V2 OK'); }

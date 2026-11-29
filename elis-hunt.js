@@ -89,7 +89,7 @@ const cache = new Map();
 export function loadYear(y) {
   const fp = fileFor(y); if (cache.has(fp)) return cache.get(fp);
   let raw = []; try { raw = JSON.parse(zlib.gunzipSync(fs.readFileSync(fp))); } catch {}
-  const s = raw.map(x => ({ f: Object.fromEntries(KEYS.map((k, i) => [k, x.v[i]])), t: x.t, sw: x.sw, T: x.T, sym: x.sym, r: x.r, m: x.m })); for (const k of [...cache.keys()]) if (k.endsWith(`-${y}.json.gz`)) cache.delete(k); cache.set(fp, s); return s;
+  const s = raw.map(x => ({ f: Object.fromEntries(KEYS.map((k, i) => [k, x.v[i]])), t: x.t, sw: x.sw, T: x.T, sym: x.sym, o: x.o, r: x.r, m: x.m })); for (const k of [...cache.keys()]) if (k.endsWith(`-${y}.json.gz`)) cache.delete(k); cache.set(fp, s); return s;
 }
 // ======================= FORMULA BUILDER (Owner 2026-11-23) =======================
 // No randomness. Every variable value gets a weight learned from its own track record (shrunk by how many times it was seen) and

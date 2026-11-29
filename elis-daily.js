@@ -99,3 +99,27 @@ export function earlyText(r = lastEarly()) {
     + `best "${best.target}" top ${best.k}: ${best.with}% with Databento vs ${best.without}% without (${best.calls} calls). Biggest gain: "${gain.target}" top ${gain.k}: ${gain.with}% vs ${gain.without}%.`
     + (r.onlyRows?.length ? (o => ` Only charts that have Databento data: best "${o.target}" top ${o.k}: ${o.with}% with vs ${o.without}% without (${o.calls} calls); every such chart ${o.all}% vs ${o.allWithout}%.`)([...r.onlyRows].filter(x => x.with != null).sort((a, b) => b.with - a.with)[0]) : '');
 }
+
+// SHORT-RANGE READ (2026-11-29): order flow predicts the next minutes. Charts that have Databento v2: call up/down for the next 1 / 2 / 5 min,
+// learn the first half of the days, grade the second half; daily top picks; with vs without the 11 Databento variables.
+export const SHORT = { 'next 1 min': s => s.o?.[0], 'next 2 min': s => s.o?.[1], 'next 5 min': s => s.o?.[2] };
+export const DB_ALL = ['dbFlow', 'dbBigFlow', 'dbBook', 'dbFlow1', 'dbFlow15', 'dbAccel', 'dbOfi30', 'dbOfi120', 'dbBook1', 'dbIntensity', 'dbDiverge'];
+const SHORTF = path.join(DIR, 'databento-short.json');
+export const lastShort = () => { try { return JSON.parse(fs.readFileSync(SHORTF, 'utf8')); } catch { return null; } };
+export async function shortAB({ log = () => {} } = {}) {
+  const ys = H.years().filter(y => H.versionOf(y) >= 6); const byDay = new Map(); let n = 0;
+  for (const y of ys) for (const s of H.loadYear(y)) { if (!s.T || !s.o) continue; n++; const d = dayOf(s.T); (byDay.get(d) || byDay.set(d, []).get(d)).push(s); }
+  const days = [...byDay.entries()].sort((a, c) => (a[0] < c[0] ? -1 : 1)); if (days.length < 120) return null;
+  const warm = Math.floor(days.length / 2), rows = [];
+  for (const [name, fn] of Object.entries(SHORT)) { const w = await walkDaily(days, fn, { warm }), wo = await walkDaily(days, fn, { warm, drop: DB_ALL });
+    rows.push({ target: name, k: 'every chart', with: w.all.last12m.acc, without: wo.all.last12m.acc, calls: w.all.last12m.calls });
+    for (const k of [1, 5, 20]) rows.push({ target: name, k, with: w[k].last24m.acc, without: wo[k].last24m.acc, calls: w[k].last24m.calls }); log(`short read: ${name} done`); }
+  const r = { at: new Date().toISOString(), years: ys, charts: n, days: days.length, graded: days.length - warm, rows }; try { fs.writeFileSync(SHORTF, JSON.stringify(r)); } catch {} return r;
+}
+export function shortText(r = lastShort()) {
+  if (!r) return 'Short-range order-flow read: waiting for charts with Databento v2';
+  const best = [...r.rows].filter(x => x.with != null && x.k !== 'every chart').sort((a, b) => b.with - a.with)[0];
+  return `Order-flow read, next 1-5 minutes (${r.charts} charts with Databento, learned ${r.days - r.graded} days, graded ${r.graded}): `
+    + r.rows.filter(x => x.k === 'every chart').map(x => `${x.target}: every chart ${x.with}% with order flow vs ${x.without}% without`).join('; ')
+    + (best ? `. Best daily picks: "${best.target}" top ${best.k}: ${best.with}% with vs ${best.without}% without (${best.calls} calls).` : '');
+}
