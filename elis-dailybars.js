@@ -142,6 +142,7 @@ async function ghRaw(p) {
 export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (fullStatus.running || !on()) return 'busy'; const raw = await ghRaw('elis/daily/req.json'); if (!raw) return 'no request';
   const req = JSON.parse(raw.toString()), st = loadState(); if (st.fullDone === req.id) return 'done';
+  if (req.kind === 'alpaca_bars') return alpacaBars(req, st, log);
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
@@ -197,4 +198,36 @@ export async function probeData() {
     } catch (e) { probeResult[k] = { error: e.message }; }
   }
   return probeResult;
+}
+
+// ===== Alpaca daily bars (free plan has SIP history back to 2016; Massive's plan starts Dec 2021) =====
+// req {id, kind:'alpaca_bars', syms:'ALL' | [...], from, to}; 'ALL' = every US-listed equity Alpaca knows, active and delisted.
+async function alpacaBars(req, st, log) {
+  const E = await import('./elis.js');
+  const pub = async (p, b) => { let r = ''; for (let t = 0; t < 4; t++) { r = await L.publish(p, b); if (r === 'ok') return r; fullStatus.lastError = `${p}: ${r}`; await pause(3000 * (t + 1)); } return r; };
+  let syms = req.syms;
+  if (syms === 'ALL') {
+    const all = [];
+    for (const status of ['active', 'inactive']) { const a = await E.api(E.BASE, `/v2/assets?asset_class=us_equity&status=${status}`); for (const x of a) if (['NYSE', 'NASDAQ', 'ARCA', 'AMEX', 'BATS', 'NYSEARCA'].includes(x.exchange) && /^[A-Z]{1,5}$/.test(x.symbol)) all.push(x.symbol); }
+    syms = [...new Set(all)].sort();
+  }
+  Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: syms.length, errors: 0 });
+  try {
+    const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks; fullStatus.done = chunks.length * 150;
+    for (let c0 = chunks.length * 150; c0 < syms.length; c0 += 150) {
+      const group = syms.slice(c0, c0 + 150), out = Object.fromEntries(group.map(s => [s, []])); let pt = '', pages = 0;
+      do {
+        let j = null;
+        for (let t = 0; t < 4 && !j; t++) { try { j = await E.api(E.DATA, `/v2/stocks/bars?symbols=${group.join(',')}&timeframe=1Day&start=${req.from}&end=${req.to}&adjustment=split&feed=sip&limit=10000${pt ? '&page_token=' + pt : ''}`); } catch (e) { fullStatus.lastError = e.message; await pause(3000 * (t + 1)); } }
+        if (!j) { fullStatus.errors++; break; }
+        for (const [s, bars] of Object.entries(j.bars || {})) for (const b of bars) (out[s] ||= []).push([new Date(Date.parse(b.t) + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, b.v]);
+        pt = j.next_page_token || '';
+      } while (pt && pages++ < 400);
+      const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+      for (let i = 0; i < parts; i++) { const r = await pub(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error(`publish c${k} part ${i}: ${r}`); }
+      chunks.push(parts); saveState(st); fullStatus.done = Math.min(syms.length, c0 + 150); log(`alpaca bars ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
+    }
+    const r = await pub(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, syms: syms.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
