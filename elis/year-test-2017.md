@@ -1,11 +1,11 @@
 # Elis year test 2017
 
 Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 2017). Stop 0.4 x daily range, out after 30 min, costs included; $3,000 at 1% risk, max 3 trades/day:
-- midday, stock strong against the market -> go with the stock: 72 trades, 47% wins, avg 0.05R, total 3.5R -> $3,000 became $3,142 (+4.7%, max drawdown 3.9%)
-- midday, against the market, S&P flat at the open -> go with the stock: 64 trades, 48% wins, avg 0.08R, total 4.8R -> $3,000 became $3,185 (+6.2%, max drawdown 4.7%)
+- midday, stock strong against the market -> go with the stock: 73 trades, 47% wins, avg 0.04R, total 3.2R -> $3,000 became $3,142 (+4.7%, max drawdown 3.9%)
+- midday, against the market, S&P flat at the open -> go with the stock: 65 trades, 48% wins, avg 0.07R, total 4.6R -> $3,000 became $3,185 (+6.2%, max drawdown 4.7%)
 - midday, against the market, normal volume -> go with the stock: 41 trades, 39% wins, avg -0.11R, total -4.6R -> $3,000 became $2,860 (-4.7%, max drawdown 7.3%)
-- afternoon, far from VWAP in the move direction -> go with the stock: 326 trades, 39% wins, avg -0.16R, total -50.9R -> $3,000 became $1,890 (-37%, max drawdown 37%)
-- strong move alone (control) -> go with the stock: 2951 trades, 42% wins, avg -0.1R, total -287.1R -> $3,000 became $1,575 (-47.5%, max drawdown 56.2%)
+- afternoon, far from VWAP in the move direction -> go with the stock: 327 trades, 39% wins, avg -0.16R, total -51.3R -> $3,000 became $1,883 (-37.2%, max drawdown 37.2%)
+- strong move alone (control) -> go with the stock: 2945 trades, 42% wins, avg -0.1R, total -284.6R -> $3,000 became $1,600 (-46.7%, max drawdown 55.2%)
 
 ```json
 {
@@ -13,10 +13,10 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
  "sessions": 251,
  "results": {
   "midday, stock strong against the market -> go with the stock": {
-   "trades": 72,
+   "trades": 73,
    "winPct": 47,
-   "avgR": 0.05,
-   "totalR": 3.5,
+   "avgR": 0.04,
+   "totalR": 3.2,
    "money3k": {
     "start": 3000,
     "end": 3142,
@@ -25,10 +25,10 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    }
   },
   "midday, against the market, S&P flat at the open -> go with the stock": {
-   "trades": 64,
+   "trades": 65,
    "winPct": 48,
-   "avgR": 0.08,
-   "totalR": 4.8,
+   "avgR": 0.07,
+   "totalR": 4.6,
    "money3k": {
     "start": 3000,
     "end": 3185,
@@ -49,33 +49,33 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    }
   },
   "afternoon, far from VWAP in the move direction -> go with the stock": {
-   "trades": 326,
+   "trades": 327,
    "winPct": 39,
    "avgR": -0.16,
-   "totalR": -50.9,
+   "totalR": -51.3,
    "money3k": {
     "start": 3000,
-    "end": 1890,
-    "returnPct": -37,
-    "maxDrawdownPct": 37
+    "end": 1883,
+    "returnPct": -37.2,
+    "maxDrawdownPct": 37.2
    }
   },
   "strong move alone (control) -> go with the stock": {
-   "trades": 2951,
+   "trades": 2945,
    "winPct": 42,
    "avgR": -0.1,
-   "totalR": -287.1,
+   "totalR": -284.6,
    "money3k": {
     "start": 3000,
-    "end": 1575,
-    "returnPct": -47.5,
-    "maxDrawdownPct": 56.2
+    "end": 1600,
+    "returnPct": -46.7,
+    "maxDrawdownPct": 55.2
    }
   }
  },
- "trades": 3454,
+ "trades": 3451,
  "why": {
-  "n": 2951,
+  "n": 2945,
   "overall": -0.1,
   "findings": [
    {
@@ -83,71 +83,71 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
     "value": "1.2x+ range",
     "n": 337,
     "avgR": -0.24,
-    "winPct": 33,
-    "z": -2.95,
+    "winPct": 34,
+    "z": -2.96,
     "better": false
    },
    {
     "dim": "candle read",
     "value": "candle-against",
-    "n": 379,
+    "n": 377,
     "avgR": 0.01,
     "winPct": 47,
-    "z": 2.35,
+    "z": 2.33,
     "better": true
    },
    {
     "dim": "candle read",
     "value": "candle-mild",
-    "n": 368,
+    "n": 370,
     "avgR": -0.2,
     "winPct": 37,
-    "z": -2.22,
+    "z": -2.24,
     "better": false
    },
    {
-    "dim": "latest candle pattern",
-    "value": "strong bear candle",
-    "n": 101,
-    "avgR": -0.28,
-    "winPct": 33,
-    "z": -2.07,
+    "dim": "month",
+    "value": "2017-11",
+    "n": 297,
+    "avgR": -0.2,
+    "winPct": 40,
+    "z": -2.01,
     "better": false
    }
   ],
   "tables": {
    "market trend": {
     "market downtrend": {
-     "n": 487,
+     "n": 484,
      "avgR": -0.08,
      "winPct": 43
     },
     "market uptrend": {
-     "n": 2464,
+     "n": 2461,
      "avgR": -0.1,
      "winPct": 42
     }
    },
    "market volatility": {
     "calm market (<12%)": {
-     "n": 2951,
+     "n": 2945,
      "avgR": -0.1,
      "winPct": 42
     }
    },
    "S&P gap at the open": {
     "S&P gapped up": {
-     "n": 552,
+     "n": 551,
      "avgR": -0.11,
      "winPct": 41
     },
     "S&P flat": {
-     "n": 2069,
+     "n": 2066,
      "avgR": -0.08,
      "winPct": 43
     },
     "S&P gapped down": {
-     "n": 282,
+     "n": 280,
      "avgR": -0.14,
      "winPct": 40
     },
@@ -169,7 +169,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 45
     },
     "first hour": {
-     "n": 2269,
+     "n": 2263,
      "avgR": -0.11,
      "winPct": 42
     },
@@ -191,19 +191,19 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "side": {
     "short": {
-     "n": 1494,
+     "n": 1490,
      "avgR": -0.07,
      "winPct": 44
     },
     "long": {
-     "n": 1457,
+     "n": 1455,
      "avgR": -0.13,
      "winPct": 41
     }
    },
    "moving against the market": {
     "no": {
-     "n": 2796,
+     "n": 2790,
      "avgR": -0.1,
      "winPct": 42
     },
@@ -215,13 +215,13 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "volume on the signal candle": {
     "normal": {
-     "n": 1229,
-     "avgR": -0.1,
+     "n": 1224,
+     "avgR": -0.11,
      "winPct": 42
     },
     "fading": {
-     "n": 1284,
-     "avgR": -0.11,
+     "n": 1283,
+     "avgR": -0.1,
      "winPct": 42
     },
     "surging": {
@@ -237,12 +237,12 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "price vs VWAP": {
     "with the move, far": {
-     "n": 1347,
+     "n": 1343,
      "avgR": -0.12,
      "winPct": 41
     },
     "with the move": {
-     "n": 1558,
+     "n": 1556,
      "avgR": -0.08,
      "winPct": 44
     },
@@ -254,78 +254,78 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "size of the 30-min move": {
     "0.8-1.2x range": {
-     "n": 818,
+     "n": 816,
      "avgR": -0.09,
      "winPct": 43
     },
     "0.6-0.8x range": {
-     "n": 1796,
+     "n": 1792,
      "avgR": -0.07,
      "winPct": 44
     },
     "1.2x+ range": {
      "n": 337,
      "avgR": -0.24,
-     "winPct": 33
+     "winPct": 34
     }
    },
    "stock opening gap": {
     "no gap": {
-     "n": 918,
+     "n": 1017,
      "avgR": -0.09,
      "winPct": 43
     },
     "gap up 4%+": {
-     "n": 533,
-     "avgR": -0.08,
-     "winPct": 45
+     "n": 371,
+     "avgR": -0.09,
+     "winPct": 43
     },
     "gap down 1-4%": {
-     "n": 515,
+     "n": 565,
      "avgR": -0.08,
      "winPct": 45
     },
     "gap up 1-4%": {
-     "n": 587,
-     "avgR": -0.1,
-     "winPct": 40
+     "n": 641,
+     "avgR": -0.08,
+     "winPct": 41
     },
     "gap down 4%+": {
-     "n": 398,
-     "avgR": -0.16,
-     "winPct": 40
+     "n": 351,
+     "avgR": -0.18,
+     "winPct": 38
     }
    },
    "opening volume surge": {
     "8x+": {
-     "n": 728,
+     "n": 727,
      "avgR": -0.15,
      "winPct": 40
     },
     "4-8x": {
      "n": 1118,
-     "avgR": -0.07,
+     "avgR": -0.06,
      "winPct": 44
     },
     "2-4x": {
-     "n": 1066,
+     "n": 1060,
      "avgR": -0.09,
      "winPct": 43
     },
     "1-2x normal": {
-     "n": 39,
-     "avgR": -0.17,
+     "n": 40,
+     "avgR": -0.19,
      "winPct": 28
     }
    },
    "stock volatility": {
     "calm stock": {
-     "n": 2213,
+     "n": 2205,
      "avgR": -0.1,
      "winPct": 42
     },
     "normal stock": {
-     "n": 666,
+     "n": 668,
      "avgR": -0.1,
      "winPct": 42
     },
@@ -342,107 +342,107 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "news in the last hour": {
     "none": {
-     "n": 2951,
+     "n": 2945,
      "avgR": -0.1,
      "winPct": 42
     }
    },
    "type of last-hour news": {
     "none": {
-     "n": 2951,
+     "n": 2945,
      "avgR": -0.1,
      "winPct": 42
     }
    },
    "overnight news": {
     "none": {
-     "n": 2951,
+     "n": 2945,
      "avgR": -0.1,
      "winPct": 42
     }
    },
    "type of overnight news": {
     "none": {
-     "n": 2951,
+     "n": 2945,
      "avgR": -0.1,
      "winPct": 42
     }
    },
    "sector": {
     "sector with the move": {
-     "n": 1277,
+     "n": 1272,
      "avgR": -0.09,
      "winPct": 44
     },
     "sector flat": {
-     "n": 1145,
+     "n": 1147,
      "avgR": -0.09,
-     "winPct": 41
+     "winPct": 42
     },
     "no sector": {
      "n": 168,
-     "avgR": -0.05,
+     "avgR": -0.06,
      "winPct": 45
     },
     "sector against the move": {
-     "n": 361,
+     "n": 358,
      "avgR": -0.17,
      "winPct": 40
     }
    },
    "candle read": {
     "candle-with": {
-     "n": 1363,
+     "n": 1358,
      "avgR": -0.08,
      "winPct": 43
     },
     "candle-mild": {
-     "n": 368,
+     "n": 370,
      "avgR": -0.2,
      "winPct": 37
     },
     "candle-none": {
-     "n": 841,
-     "avgR": -0.12,
+     "n": 840,
+     "avgR": -0.13,
      "winPct": 42
     },
     "candle-against": {
-     "n": 379,
+     "n": 377,
      "avgR": 0.01,
      "winPct": 47
     }
    },
    "chart structure": {
     "trend-with": {
-     "n": 1567,
+     "n": 1564,
      "avgR": -0.1,
      "winPct": 42
     },
     "range": {
-     "n": 1282,
+     "n": 1278,
      "avgR": -0.1,
      "winPct": 43
     },
     "trend-against": {
-     "n": 102,
-     "avgR": -0.03,
-     "winPct": 43
+     "n": 103,
+     "avgR": -0.02,
+     "winPct": 44
     }
    },
    "latest candle pattern": {
     "three black crows": {
-     "n": 528,
+     "n": 524,
      "avgR": -0.08,
-     "winPct": 43
+     "winPct": 44
     },
     "three white soldiers": {
-     "n": 524,
+     "n": 523,
      "avgR": -0.08,
      "winPct": 42
     },
     "strong bull candle": {
-     "n": 123,
-     "avgR": -0.11,
+     "n": 124,
+     "avgR": -0.12,
      "winPct": 41
     },
     "bear flag": {
@@ -451,7 +451,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 32
     },
     "inside bar": {
-     "n": 303,
+     "n": 302,
      "avgR": -0.08,
      "winPct": 44
     },
@@ -471,7 +471,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 45
     },
     "none": {
-     "n": 531,
+     "n": 532,
      "avgR": -0.12,
      "winPct": 44
     },
@@ -481,14 +481,14 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 35
     },
     "strong bear candle": {
-     "n": 101,
-     "avgR": -0.28,
+     "n": 102,
+     "avgR": -0.26,
      "winPct": 33
     },
     "dark cloud cover": {
-     "n": 14,
-     "avgR": -0.13,
-     "winPct": 57
+     "n": 13,
+     "avgR": -0.16,
+     "winPct": 54
     },
     "spinning top": {
      "n": 88,
@@ -509,11 +509,6 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "n": 83,
      "avgR": 0.05,
      "winPct": 57
-    },
-    "bullish harami": {
-     "n": 14,
-     "avgR": -0.05,
-     "winPct": 50
     },
     "doji": {
      "n": 29,
@@ -546,14 +541,19 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 50
     },
     "gravestone doji": {
-     "n": 24,
-     "avgR": -0.36,
-     "winPct": 33
+     "n": 23,
+     "avgR": -0.41,
+     "winPct": 30
     },
     "bullish marubozu": {
      "n": 25,
      "avgR": -0.26,
      "winPct": 36
+    },
+    "bullish harami": {
+     "n": 13,
+     "avgR": -0.05,
+     "winPct": 46
     },
     "hammer": {
      "n": 22,
@@ -578,12 +578,12 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "month": {
     "2017-01": {
-     "n": 243,
+     "n": 240,
      "avgR": -0.12,
-     "winPct": 41
+     "winPct": 40
     },
     "2017-02": {
-     "n": 260,
+     "n": 261,
      "avgR": -0.08,
      "winPct": 40
     },
@@ -598,8 +598,8 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 43
     },
     "2017-05": {
-     "n": 294,
-     "avgR": -0.06,
+     "n": 293,
+     "avgR": -0.07,
      "winPct": 42
     },
     "2017-06": {
@@ -609,17 +609,17 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
     },
     "2017-07": {
      "n": 228,
-     "avgR": -0.16,
+     "avgR": -0.15,
      "winPct": 37
     },
     "2017-08": {
-     "n": 275,
+     "n": 272,
      "avgR": -0.1,
      "winPct": 43
     },
     "2017-09": {
-     "n": 228,
-     "avgR": 0.02,
+     "n": 227,
+     "avgR": 0.01,
      "winPct": 50
     },
     "2017-10": {
@@ -633,24 +633,24 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 40
     },
     "2017-12": {
-     "n": 170,
-     "avgR": -0.12,
+     "n": 171,
+     "avgR": -0.11,
      "winPct": 44
     }
    }
   },
-  "text": "Overall -0.1R avg over 2951 trades.\nMade money when:\n  + candle read = candle-against: +0.01R avg, 47% wins, 379 trades\nLost most when:\n  - size of the 30-min move = 1.2x+ range: -0.24R avg, 33% wins, 337 trades\n  - candle read = candle-mild: -0.2R avg, 37% wins, 368 trades\n  - latest candle pattern = strong bear candle: -0.28R avg, 33% wins, 101 trades"
+  "text": "Overall -0.1R avg over 2945 trades.\nMade money when:\n  + candle read = candle-against: +0.01R avg, 47% wins, 377 trades\nLost most when:\n  - size of the 30-min move = 1.2x+ range: -0.24R avg, 34% wins, 337 trades\n  - candle read = candle-mild: -0.2R avg, 37% wins, 370 trades\n  - month = 2017-11: -0.2R avg, 40% wins, 297 trades"
  },
  "whyFormula": {
-  "n": 72,
-  "overall": 0.05,
+  "n": 73,
+  "overall": 0.04,
   "findings": [],
   "tables": {
    "market trend": {
     "market uptrend": {
-     "n": 59,
-     "avgR": 0.03,
-     "winPct": 44
+     "n": 60,
+     "avgR": 0.02,
+     "winPct": 43
     },
     "market downtrend": {
      "n": 13,
@@ -660,16 +660,16 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "market volatility": {
     "calm market (<12%)": {
-     "n": 72,
-     "avgR": 0.05,
+     "n": 73,
+     "avgR": 0.04,
      "winPct": 47
     }
    },
    "S&P gap at the open": {
     "S&P flat": {
-     "n": 50,
-     "avgR": 0.12,
-     "winPct": 46
+     "n": 51,
+     "avgR": 0.11,
+     "winPct": 45
     },
     "S&P gapped up": {
      "n": 10,
@@ -699,16 +699,16 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 47
     },
     "11:30-1:00": {
-     "n": 42,
-     "avgR": 0.1,
-     "winPct": 48
+     "n": 43,
+     "avgR": 0.09,
+     "winPct": 47
     }
    },
    "side": {
     "short": {
-     "n": 41,
+     "n": 42,
      "avgR": -0.01,
-     "winPct": 51
+     "winPct": 50
     },
     "long": {
      "n": 31,
@@ -718,8 +718,8 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "moving against the market": {
     "yes": {
-     "n": 72,
-     "avgR": 0.05,
+     "n": 73,
+     "avgR": 0.04,
      "winPct": 47
     }
    },
@@ -730,9 +730,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 47
     },
     "fading": {
-     "n": 17,
-     "avgR": 0.18,
-     "winPct": 59
+     "n": 18,
+     "avgR": 0.15,
+     "winPct": 56
     },
     "normal": {
      "n": 34,
@@ -752,9 +752,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 44
     },
     "with the move": {
-     "n": 14,
-     "avgR": -0.01,
-     "winPct": 50
+     "n": 15,
+     "avgR": -0.03,
+     "winPct": 47
     },
     "against the move": {
      "n": 9,
@@ -774,9 +774,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 55
     },
     "0.6-0.8x range": {
-     "n": 44,
-     "avgR": -0.07,
-     "winPct": 48
+     "n": 45,
+     "avgR": -0.08,
+     "winPct": 47
     },
     "1.2x+ range": {
      "n": 8,
@@ -786,9 +786,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "stock opening gap": {
     "gap down 1-4%": {
-     "n": 14,
-     "avgR": 0.15,
-     "winPct": 57
+     "n": 16,
+     "avgR": 0.33,
+     "winPct": 56
     },
     "gap up 1-4%": {
      "n": 16,
@@ -806,16 +806,16 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 38
     },
     "gap up 4%+": {
-     "n": 9,
-     "avgR": 0.33,
-     "winPct": 56
+     "n": 8,
+     "avgR": -0.07,
+     "winPct": 50
     }
    },
    "opening volume surge": {
     "4-8x": {
-     "n": 29,
-     "avgR": -0.11,
-     "winPct": 41
+     "n": 30,
+     "avgR": -0.12,
+     "winPct": 40
     },
     "8x+": {
      "n": 27,
@@ -835,9 +835,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 43
     },
     "normal stock": {
-     "n": 14,
-     "avgR": 0.13,
-     "winPct": 57
+     "n": 15,
+     "avgR": 0.11,
+     "winPct": 53
     },
     "jumpy stock": {
      "n": 2,
@@ -847,29 +847,29 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "news in the last hour": {
     "none": {
-     "n": 72,
-     "avgR": 0.05,
+     "n": 73,
+     "avgR": 0.04,
      "winPct": 47
     }
    },
    "type of last-hour news": {
     "none": {
-     "n": 72,
-     "avgR": 0.05,
+     "n": 73,
+     "avgR": 0.04,
      "winPct": 47
     }
    },
    "overnight news": {
     "none": {
-     "n": 72,
-     "avgR": 0.05,
+     "n": 73,
+     "avgR": 0.04,
      "winPct": 47
     }
    },
    "type of overnight news": {
     "none": {
-     "n": 72,
-     "avgR": 0.05,
+     "n": 73,
+     "avgR": 0.04,
      "winPct": 47
     }
    },
@@ -880,9 +880,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 52
     },
     "sector against the move": {
-     "n": 33,
-     "avgR": 0.22,
-     "winPct": 52
+     "n": 34,
+     "avgR": 0.21,
+     "winPct": 50
     },
     "no sector": {
      "n": 8,
@@ -897,9 +897,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "candle read": {
     "candle-none": {
-     "n": 17,
-     "avgR": -0.01,
-     "winPct": 41
+     "n": 18,
+     "avgR": -0.02,
+     "winPct": 39
     },
     "candle-with": {
      "n": 35,
@@ -919,7 +919,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "chart structure": {
     "trend-with": {
-     "n": 47,
+     "n": 48,
      "avgR": -0.03,
      "winPct": 40
     },
@@ -936,9 +936,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    },
    "latest candle pattern": {
     "none": {
-     "n": 12,
-     "avgR": -0.05,
-     "winPct": 42
+     "n": 13,
+     "avgR": -0.06,
+     "winPct": 38
     },
     "three white soldiers": {
      "n": 11,
@@ -1038,9 +1038,9 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
      "winPct": 67
     },
     "2017-02": {
-     "n": 9,
-     "avgR": 0.57,
-     "winPct": 33
+     "n": 10,
+     "avgR": 0.49,
+     "winPct": 30
     },
     "2017-03": {
      "n": 7,
@@ -1094,7 +1094,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
     }
    }
   },
-  "text": "Overall +0.05R avg over 72 trades.\nNo group made money with enough trades to trust.\nNo group stood out as worse than the rest."
+  "text": "Overall +0.04R avg over 73 trades.\nNo group made money with enough trades to trust.\nNo group stood out as worse than the rest."
  },
  "sample": [
   {
@@ -1120,7 +1120,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    "structure": "range",
    "pattern": "strong bull candle",
    "rvol": 14.031146503925873,
-   "gap": 118.6375262375349,
+   "gap": 9.318763118767448,
    "atrPct": 5.338780665078547,
    "spyGap": 0.022423358436896024,
    "spyTrend": "market uptrend",
@@ -1178,7 +1178,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    "structure": "range",
    "pattern": "bear flag",
    "rvol": 3.5421038285374857,
-   "gap": 305.93836286497816,
+   "gap": 1.4783266220086189,
    "atrPct": 1.2868243671288586,
    "spyGap": 0.022423358436896024,
    "spyTrend": "market uptrend",
@@ -1207,7 +1207,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    "structure": "range",
    "pattern": "three white soldiers",
    "rvol": 3.5421038285374857,
-   "gap": 305.93836286497816,
+   "gap": 1.4783266220086189,
    "atrPct": 1.2868243671288586,
    "spyGap": 0.022423358436896024,
    "spyTrend": "market uptrend",
@@ -1555,7 +1555,7 @@ Out-of-sample year 2017 (251 sessions, formulas found on 2024-2025, never on 201
    "structure": "trend-with",
    "pattern": "none",
    "rvol": 2.2980513073507645,
-   "gap": 100.02919580191696,
+   "gap": -0.000004902063999168149,
    "atrPct": 2.058996594927666,
    "spyGap": 0.2576027350751353,
    "spyTrend": "market uptrend",
