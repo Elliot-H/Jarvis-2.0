@@ -152,10 +152,12 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
           const rows = [], kind = req.kind || 'bars', T = encodeURIComponent(s);
           let url = kind === 'short_interest' ? `/stocks/v1/short-interest?ticker=${T}&settlement_date.gte=${req.from}&settlement_date.lte=${req.to}&limit=50000&sort=settlement_date.asc`
             : kind === 'short_volume' ? `/stocks/v1/short-volume?ticker=${T}&date.gte=${req.from}&date.lte=${req.to}&limit=50000&sort=date.asc`
+            : kind === 'float' ? `/stocks/vX/float?ticker=${T}&limit=5000`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
           while (url && pages++ < 20) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
             for (const b of j.results || []) rows.push(kind === 'short_interest' ? [b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]
               : kind === 'short_volume' ? [b.date, b.short_volume, b.total_volume, b.short_volume_ratio]
+              : kind === 'float' ? [b.effective_date, b.free_float, b.free_float_percent]
               : [new Date(b.t + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]);
             url = j.next_url || ''; }
           out[s] = rows; fullStatus.done++;
