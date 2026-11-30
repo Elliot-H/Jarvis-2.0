@@ -131,6 +131,8 @@ export const allDone = () => { const st = loadState(); return !!st.types && YEAR
 // The day files keep only liquid stocks (>= $5, >= $5M traded); a pick that crashes out of that list would vanish from the study
 // and flatter it. Request file elis/daily/req.json {id, syms:[...], from, to} on elis-reports; result elis/daily/full-<id>.partK
 // (gzip JSON {SYM: [[date, o, h, l, c, v], ...]}) + full-<id>.json manifest.
+// headlines that mark an earnings report (results, quarter numbers, beats/misses)
+const EARN_RE = /\b(earnings|quarterly results|q[1-4] (results|revenue|eps|loss|profit)|(first|second|third|fourth)[- ]quarter (results|earnings|revenue|loss|profit)|eps (beat|miss|tops|misses)|reports? (q[1-4]|quarterly))\b/i;
 export const fullStatus = { id: '', running: false, done: 0, total: 0, errors: 0, lastError: '' };
 async function ghRaw(p) {
   const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO || 'Elliot-H/Jarvis-2.0'}/contents/${p}?ref=elis-reports`, { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw' }, signal: AbortSignal.timeout(60000) });
@@ -153,14 +155,18 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
           let url = kind === 'short_interest' ? `/stocks/v1/short-interest?ticker=${T}&settlement_date.gte=${req.from}&settlement_date.lte=${req.to}&limit=50000&sort=settlement_date.asc`
             : kind === 'short_volume' ? `/stocks/v1/short-volume?ticker=${T}&date.gte=${req.from}&date.lte=${req.to}&limit=50000&sort=date.asc`
             : kind === 'float' ? `/stocks/vX/float?ticker=${T}&limit=5000`
+            : kind === 'details' ? `/v3/reference/tickers/${T}`
+            : kind === 'earn_news' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
           while (url && pages++ < 20) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
+            if (kind === 'details' && j.results && !Array.isArray(j.results)) { const b = j.results; rows.push([b.sic_code || null, b.sic_description || null, b.type || null, b.list_date || null]); url = ''; continue; }
             for (const b of j.results || []) rows.push(kind === 'short_interest' ? [b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]
               : kind === 'short_volume' ? [b.date, b.short_volume, b.total_volume, b.short_volume_ratio]
               : kind === 'float' ? [b.effective_date, b.free_float, b.free_float_percent]
+              : kind === 'earn_news' ? (EARN_RE.test(b.title || '') ? [b.published_utc, (b.title || '').slice(0, 90)] : null)
               : [new Date(b.t + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]);
             url = j.next_url || ''; }
-          out[s] = rows; fullStatus.done++;
+          out[s] = rows.filter(Boolean); fullStatus.done++;
         }));
       }
       const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
