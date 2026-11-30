@@ -882,3 +882,8 @@ Honest results (tools/honest.py; model retrained on honest labels, delisted = ex
 - A all, 20d, stop 15%, top1: 72.2/72.4/82.8% right, +7/+36/+1% (2024/25/26 from $3k).
 - M moving stocks, 20d, stop 25%, top3: 50.6/60.7/53.0% right, +17/+70/+15%.
 - 10-day holds and shorts are worse. Live model (elis-swing20-model.json) retrained with tools/final_honest.py (through 2026-11-03).
+
+## PRIME rule live (2026-11-29 night)
+tools/research.py (walk-forward up/big/reg models + 21-day price paths of the top candidates) and tools/rules.py (~1,400 buy/exit rules; chosen on 2024-2025, 2026 blind).
+Chosen: combo score (rank up + rank big within the top-40 candidates of each model), moving stocks, up >= 0.5, 1 pick/day, +8% take profit, -35% stop, 20 days max:
+70.2/74.4/70.5% right, +25/+48/+29% (2026 blind). Live: elis-swing20.js VERS.P, OCO exits, models elis-swing20-{up,big,reg}.json (tools/final3.py). Server pick verified identical to Python (2026-11-27 -> OMDA).

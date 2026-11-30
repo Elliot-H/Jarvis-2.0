@@ -16,16 +16,21 @@ import * as L from './elis-learn.js';
 import zlib from 'node:zlib';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'swing20-state.json');
-const MODEL_FILE = new URL('./elis-swing20-model.json', import.meta.url);
+const MODEL_FILE = n => new URL(`./elis-swing20-${n}.json`, import.meta.url);
 const TOPN = 1500, LOAD = TOPN + 400, HOLD = 20;
 // A: 1 pick/day, 15% stop, half the account over 20 overlapping lots; M: 3 picks/day, 25% stop, the other half over 60 lots
-export const VERS = { A: { K: 1, stop: 0.15, slots: 40 }, M: { K: 3, stop: 0.25, slots: 120 } };
+// PRIME (Owner 2026-11-29 "print the accuracy and money"): rule chosen on 2024-2025 among ~1,400 buy/exit rules, then run blind on 2026
+// (honest data incl. crashes): 70.2 / 74.4 / 70.5% of trades right, +25 / +48 / +29% a year from $3,000.
+//   candidates = top 40 by each model (up, big, reg); score = rank of "up" + rank of "big" among them; only stocks still moving
+//   (20-day volatility >= 2%, day range >= 1.5%) with up >= 50%; buy the best one at the open; sell at +8% (limit) or -35% (stop),
+//   else at the close of the 20th trading day. 1/20 of the account per pick.
+export const VERS = { P: { K: 1, stop: 0.35, tp: 0.08, slots: 20 } };
 export const on = () => process.env.ELIS_SWING20 !== '0' && E.enabled() && DB.on();
 export const status = { building: false, built: '', rows: 0, error: '', lastTick: '' };
 
-let MODEL = null;
-export function model() { if (!MODEL) MODEL = JSON.parse(fs.readFileSync(MODEL_FILE, 'utf8')); return MODEL; }
-export function setModel(m) { MODEL = m; }
+const MODELS = {};
+export function model(n = 'up') { return (MODELS[n] ||= JSON.parse(fs.readFileSync(MODEL_FILE(n), 'utf8'))); }
+export function setModel(m, n = 'up') { MODELS[n] = m; }
 
 // LightGBM tree walk. Node: [feature, threshold, defaultLeft, missingType(0 None, 1 Zero, 2 NaN), left, right]; leaf: number
 function walk(n, x) {
@@ -37,7 +42,7 @@ function walk(n, x) {
   }
   return n;
 }
-export function predict(x, m = model()) { let s = 0; for (const t of m.trees) s += walk(t, x); return 1 / (1 + Math.exp(-s)); }
+export function predict(x, m = model()) { let s = 0; for (const t of m.trees) s += walk(t, x); return m.kind === 'lightgbm-regression' ? s : 1 / (1 + Math.exp(-s)); }
 
 // ---------- features (mirror of tools/daily.py) ----------
 const f32 = Math.fround, NaNv = NaN;
@@ -119,10 +124,12 @@ export function featuresLastDay(days, types, seeds = {}) {
 }
 
 export function pick(rows) {
-  const scored = rows.map(r => ({ ...r, p: predict(r.x) })).filter(r => r.p >= 0.5).sort((a, b) => b.p - a.p);
-  const strip = r => r && { s: r.s, p: Math.round(r.p * 1000) / 1000, c: r.c };
-  const A = scored.slice(0, VERS.A.K).map(strip), M = scored.filter(r => r.vol20 >= 0.02 && r.range >= 0.015).slice(0, VERS.M.K).map(strip);
-  return { A, M, top: scored.slice(0, 10).map(strip), scored: scored.length };
+  const sc = rows.map(r => ({ ...r, up: predict(r.x, model('up')), big: predict(r.x, model('big')), reg: predict(r.x, model('reg')) }));
+  const cand = [...new Set(['up', 'big', 'reg'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
+  const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
+  const ok = cand.filter(c => c.up >= 0.5 && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
+  const strip = r => r && { s: r.s, p: Math.round(r.up * 1000) / 1000, big: Math.round(r.big * 1000) / 1000, reg: Math.round(r.reg * 1000) / 1000, combo: Math.round(r.combo * 1000) / 1000, c: r.c };
+  return { P: ok.slice(0, VERS.P.K).map(strip), top: ok.slice(0, 10).map(strip), scored: rows.length };
 }
 
 // ---------- rolling history pack (binary; last KEEP rows per stock + event state before them) ----------
@@ -267,7 +274,7 @@ export async function enter(S, date, v, pk) {
   const exits = await nextTradingDays(pk.signal, HOLD); lot.exitDay = exits.at(-1);
   const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: pk.s, qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: cid(v, date, pk.s, 'buy') }) });
   Object.assign(lot, { status: 'pending', entryId: o.id }); S.lots.push(lot);
-  await E.tellOut(`swing20 ${v} BUY ${pk.s}`, `${v === 'A' ? 'Accuracy' : 'Money'} version: ${qty} sh at the open, model ${Math.round(pk.p * 100)}% sure of higher in 20 days. Stop -${VERS[v].stop * 100}%, sell ${lot.exitDay} close.`);
+  await E.tellOut(`swing20 BUY ${pk.s}`, `${qty} sh at the open (up ${Math.round(pk.p * 100)}%, big-move ${Math.round(pk.big * 100)}%). Sell at +${VERS[v].tp * 100}% or stop -${VERS[v].stop * 100}%, else ${lot.exitDay} close.`);
 }
 export async function manage(S, date, nowMin, closingSoon) {
   for (const l of S.lots) {
@@ -276,10 +283,25 @@ export async function manage(S, date, nowMin, closingSoon) {
         const o = await E.api(E.BASE, `/v2/orders/${l.entryId}`);
         if (o.status === 'filled') {
           l.fill = +o.filled_avg_price; l.qty = +o.filled_qty; l.status = 'open';
-          const st = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: (l.fill * (1 - VERS[l.v].stop)).toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop') }) });
-          l.stopId = st.id; l.stopPx = +(l.fill * (1 - VERS[l.v].stop)).toFixed(2);
+          l.stopPx = +(l.fill * (1 - VERS[l.v].stop)).toFixed(2); l.tpPx = VERS[l.v].tp ? +(l.fill * (1 + VERS[l.v].tp)).toFixed(2) : null;
+          if (l.tpPx) {
+            try { const oc = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'limit', time_in_force: 'gtc', order_class: 'oco', take_profit: { limit_price: l.tpPx.toFixed(2) }, stop_loss: { stop_price: l.stopPx.toFixed(2) }, client_order_id: cid(l.v, l.entryDay, l.sym, 'oco') }) }); l.ocoId = oc.id; }
+            catch (e) { E.noteOut(`swing20 ${l.sym}: OCO refused (${e.message}), plain stop instead`); }
+          }
+          if (!l.ocoId) { const st = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: l.stopPx.toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop') }) }); l.stopId = st.id; }
         } else if (['canceled', 'expired', 'rejected'].includes(o.status)) { l.status = 'skipped'; l.why = 'entry ' + o.status; }
       } else if (l.status === 'open') {
+        if (l.ocoId && !l.exitId) {
+          const oc = await E.api(E.BASE, `/v2/orders/${l.ocoId}?nested=true`), hit = [oc, ...(oc.legs || [])].find(x => x.status === 'filled');
+          if (hit) { l.exitPx = +hit.filled_avg_price; l.status = 'closed'; l.why = hit.id === oc.id ? `take profit +${VERS[l.v].tp * 100}%` : `stop -${VERS[l.v].stop * 100}%`; }
+          else if ([oc, ...(oc.legs || [])].every(x => ['canceled', 'expired', 'rejected'].includes(x.status))) { l.ocoId = null; const ns = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: l.stopPx.toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop' + Date.now().toString(36).slice(-4)) }) }); l.stopId = ns.id; }
+          else if (date > l.exitDay || (date === l.exitDay && (nowMin >= 15 * 60 + 50 || closingSoon))) {
+            for (const x of [oc, ...(oc.legs || [])]) await E.api(E.BASE, `/v2/orders/${x.id}`, { method: 'DELETE' }).catch(() => {});
+            const x = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'market', time_in_force: 'day', client_order_id: cid(l.v, l.entryDay, l.sym, 'exit') }) }); l.exitId = x.id;
+          }
+          if (l.status === 'closed') { l.pnl = Math.round((l.exitPx - l.fill) * l.qty * 100) / 100; l.closedDay = date; await E.tellOut(`swing20 SOLD ${l.sym}`, `${l.why}: ${l.pnl >= 0 ? '+' : ''}$${l.pnl} (${(((l.exitPx / l.fill) - 1) * 100).toFixed(1)}%).`); }
+          continue;
+        }
         const st = l.stopId ? await E.api(E.BASE, `/v2/orders/${l.stopId}`) : null;
         if (st && st.status === 'filled') { l.exitPx = +st.filled_avg_price; l.status = 'closed'; l.why = `stop -${VERS[l.v].stop * 100}%`; }
         else if (st && ['canceled', 'expired', 'rejected'].includes(st.status) && !l.exitId) {
@@ -290,14 +312,14 @@ export async function manage(S, date, nowMin, closingSoon) {
         } else if (l.exitId) {
           const x = await E.api(E.BASE, `/v2/orders/${l.exitId}`); if (x.status === 'filled') { l.exitPx = +x.filled_avg_price; l.status = 'closed'; l.why = '20-day exit'; }
         }
-        if (l.status === 'closed') { l.pnl = Math.round((l.exitPx - l.fill) * l.qty * 100) / 100; l.closedDay = date; await E.tellOut(`swing20 ${l.v} SOLD ${l.sym}`, `${l.why}: ${l.pnl >= 0 ? '+' : ''}$${l.pnl} (${(((l.exitPx / l.fill) - 1) * 100).toFixed(1)}%).`); }
+        if (l.status === 'closed') { l.pnl = Math.round((l.exitPx - l.fill) * l.qty * 100) / 100; l.closedDay = date; await E.tellOut(`swing20 SOLD ${l.sym}`, `${l.why}: ${l.pnl >= 0 ? '+' : ''}$${l.pnl} (${(((l.exitPx / l.fill) - 1) * 100).toFixed(1)}%).`); }
       }
     } catch (e) { E.noteOut(`swing20 ${l.sym}: ${e.message}`); }
   }
 }
 export function scoreboard(S = load()) {
   const out = {};
-  for (const v of ['A', 'M']) { const c = S.lots.filter(l => l.v === v && l.status === 'closed'); out[v] = { open: S.lots.filter(l => l.v === v && l.status === 'open').map(l => l.sym), closed: c.length, right: c.filter(l => l.pnl > 0).length, pnl: Math.round(c.reduce((a, l) => a + (l.pnl || 0), 0) * 100) / 100 }; }
+  for (const v of Object.keys(VERS)) { const c = S.lots.filter(l => l.v === v && l.status === 'closed'); out[v] = { open: S.lots.filter(l => l.v === v && l.status === 'open').map(l => l.sym), closed: c.length, right: c.filter(l => l.pnl > 0).length, rightPct: c.length ? Math.round(c.filter(l => l.pnl > 0).length / c.length * 1000) / 10 : null, pnl: Math.round(c.reduce((a, l) => a + (l.pnl || 0), 0) * 100) / 100 }; }
   return out;
 }
 let busy = false, timer = null;
@@ -313,14 +335,14 @@ async function tick() {
       status.building = true;
       try { const prev = (await tradingDays(new Date(Date.parse(date) - 86400e3).toISOString().slice(0, 10), 1))[0];
         const { rows, days } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows);
-        for (const k of ['A', 'M']) for (const x of pk[k]) x.signal = prev;
+        for (const k of Object.keys(VERS)) for (const x of pk[k]) x.signal = prev;
         S.picks[date] = { signal: prev, days, candidates: rows.length, ...pk, at: new Date().toISOString() }; status.built = date; status.rows = rows.length; status.error = ''; save(S);
-        await E.tellOut('swing20 picks', `From ${prev} close: Accuracy ${pk.A.map(x => `${x.s} (${Math.round(x.p * 100)}%)`).join(', ') || 'none'} · Money ${pk.M.map(x => `${x.s} (${Math.round(x.p * 100)}%)`).join(', ') || 'none'}. Buying at the open.`);
+        await E.tellOut('swing20 picks', `From ${prev} close: ${pk.P.map(x => `${x.s} (up ${Math.round(x.p * 100)}%, big-move ${Math.round(x.big * 100)}%)`).join(', ') || 'no pick today'}. Buying at the open; +8% take profit, -35% stop, 20 days max.`);
       } catch (e) { status.error = e.message; E.noteOut('swing20 build: ' + e.message); } finally { status.building = false; }
     }
     if (!c.is_open) return;
     const P = S.picks[date];
-    if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true; for (const v of ['A', 'M']) for (const pk of [].concat(P[v] || [])) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); }
+    if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true; for (const v of Object.keys(VERS)) for (const pk of [].concat(P[v] || [])) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); }
     await manage(S, date, now.min, Date.parse(c.next_close) - Date.now() < 5 * 60e3);
     save(S);
   } catch (e) { status.error = e.message; } finally { busy = false; }
@@ -329,6 +351,6 @@ export function start() {
   if (!on() || timer) return false;
   timer = setInterval(() => tick(), 60e3); setTimeout(() => tick(), 20e3);
   // one dry run at startup: proves the pack loads and picks can be made (no orders)
-  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, A: pk.A, M: pk.M, top: pk.top.slice(0, 5), model: model().trainedThrough }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
+  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model().trainedThrough }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
   return true;
 }

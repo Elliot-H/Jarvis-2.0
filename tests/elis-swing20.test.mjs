@@ -26,8 +26,36 @@ const m = new Map(ref.map(x => [x.s, x]));
 for (const g of got) { const e = m.get(g.s); assert(e, g.s); g.x.forEach((v, j) => assert(Object.is(v, e.x[j]) || Math.abs(v - e.x[j]) < 1e-9, `${g.s} ${SW.model().features[j]}: ${v} vs ${e.x[j]}`)); }
 assert(!got.some(g => types[g.s] !== 'CS'), 'common stocks only');
 // pick: A = most sure, M = most sure among stocks still moving
-const pk = SW.pick(got); assert(pk.A.length === Math.min(1, pk.scored) && pk.M.length <= 3 && pk.top.length === Math.min(10, pk.scored), 'picks'); assert(pk.top.every((t, i, a) => !i || a[i - 1].p >= t.p), 'sorted by certainty');
+const pk = SW.pick(got); assert(pk.P.length <= 1 && pk.top.length <= 10 && pk.P.every(x => x.p >= 0.5), 'picks'); assert(pk.top.every((t, i, a) => !i || a[i - 1].combo >= t.combo), 'sorted by score');
 // tree walk: NaN goes the default way
 SW.setModel({ features: SW.model().features, trees: [[0, 0.5, 1, 2, 1, -1]] });
+assert.equal(SW.predict([0.4], { kind: 'lightgbm-regression', trees: [[0, 0.5, 1, 2, 0.3, -0.2], 0.1] }), 0.4, 'regression model sums leaves');
 assert(SW.predict([NaN]) > 0.7 && SW.predict([0.4]) > 0.7 && SW.predict([0.6]) < 0.3, 'tree walk');
-console.log('SWING20 TEST PASSED', { candidates: got.length, A: pk.A.map(x => x.s), M: pk.M.map(x => x.s) });
+console.log('SWING20 TEST PASSED', { candidates: got.length, P: pk.P.map(x => x.s) });
+
+// broker flow with a fake Alpaca: buy -> OCO (+8% / -35%) -> take profit; second lot -> time exit on day 20
+process.env.ALPACA_API_KEY = 'k'; process.env.ALPACA_SECRET_KEY = 's';
+const orders = {}; let seq = 0;
+globalThis.fetch = async (url, o = {}) => { const p = new URL(url).pathname, j = x => new Response(JSON.stringify(x));
+  if (p === '/v2/account') return j({ equity: '100000', buying_power: '200000' });
+  if (p.startsWith('/v2/positions/')) return new Response('{"message":"none"}', { status: 404 });
+  if (p === '/v2/calendar') { const out = []; for (let t = Date.parse('2026-11-27'); out.length < 40; t += 86400e3) { const d = new Date(t); if (d.getUTCDay() % 6) out.push({ date: d.toISOString().slice(0, 10) }); } return j(out); }
+  if (p === '/v2/orders' && o.method === 'POST') { const b = JSON.parse(o.body), id = 'o' + ++seq; orders[id] = { ...b, id, status: 'new', legs: b.order_class === 'oco' ? [{ id: id + 'L', status: 'new' }] : undefined }; if (b.order_class === 'oco') orders[id + 'L'] = orders[id].legs[0]; return j(orders[id]); }
+  if (p.startsWith('/v2/orders/') && o.method === 'DELETE') { orders[p.split('/')[3]].status = 'canceled'; return new Response('', { status: 204 }); }
+  if (p.startsWith('/v2/orders/')) return j(orders[p.split('/')[3]]);
+  return j({}); };
+const St = { picks: {}, lots: [] };
+await SW.enter(St, '2026-11-30', 'P', { s: 'AAA', p: 0.6, big: 0.55, c: 50, signal: '2026-11-27' });
+await SW.enter(St, '2026-12-01', 'P', { s: 'BBB', p: 0.6, big: 0.55, c: 20, signal: '2026-11-30' });
+assert.equal(St.lots[0].qty, 100, '1/20 of $100k at $50');
+for (const id of ['o1', 'o2']) Object.assign(orders[id], { status: 'filled', filled_avg_price: id === 'o1' ? '50' : '20', filled_qty: orders[id].qty });
+await SW.manage(St, '2026-12-01', 600, false);
+const oc = orders[St.lots[0].ocoId]; assert(oc.order_class === 'oco' && oc.take_profit.limit_price === '54.00' && oc.stop_loss.stop_price === '32.50', 'OCO +8% / -35%');
+Object.assign(oc, { status: 'filled', filled_avg_price: '54' });
+await SW.manage(St, '2026-12-03', 700, false);
+assert(St.lots[0].status === 'closed' && St.lots[0].pnl === 400 && /take profit/.test(St.lots[0].why), 'take profit closes the lot');
+await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 51, false);
+assert(St.lots[1].exitId && orders[St.lots[1].ocoId].status === 'canceled', 'day-20 exit cancels the OCO and sells');
+Object.assign(orders[St.lots[1].exitId], { status: 'filled', filled_avg_price: '21' }); await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 52, false);
+assert(St.lots[1].status === 'closed' && St.lots[1].pnl === Math.round(St.lots[1].qty * 100) / 100, 'time exit P/L');
+console.log('SWING20 BROKER TEST PASSED', SW.scoreboard(St));
