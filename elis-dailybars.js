@@ -106,7 +106,23 @@ export async function run({ log = () => {}, par = 6 } = {}) {
       if (!st.done.includes(y)) st.done.push(y); status.done = st.done; status.firstYear = st.done.slice().sort()[0]; saveState(st);
       log(`daily bars ${y}: published ${days.length} trading days${refused ? `, ${refused} days refused by the plan` : ''}`);
     }
+    log('ticker types: ' + await typesNow({ log }));
     return 'ok';
   } finally { status.running = false; }
 }
-export const allDone = () => { const st = loadState(); return YEARS().every(y => st.done.includes(y) || st.noData.includes(y)); };
+// common-stock list (type CS, active and delisted) so funds and leveraged ETFs can be left out of the study
+async function tickerTypes(log) {
+  const out = {};
+  for (const active of ['true', 'false']) {
+    let url = `/v3/reference/tickers?${new URLSearchParams({ market: 'stocks', active, limit: '1000' })}`, pages = 0;
+    while (url && pages++ < 200) { const j = await get(url); if (!j || j.refused) break; for (const t of j.results || []) out[t.ticker] = t.type || '?'; url = j.next_url || ''; }
+  }
+  log(`ticker types: ${Object.keys(out).length} tickers`); return out;
+}
+export async function typesNow({ log = () => {} } = {}) {
+  const st = loadState(); if (st.types) return 'done';
+  const t = await tickerTypes(log); if (Object.keys(t).length < 1000) return 'too few';
+  const r = await L.publish('elis/daily/tickers.json', JSON.stringify(t)); if (r !== 'ok') return r;
+  st.types = new Date().toISOString(); saveState(st); return 'ok';
+}
+export const allDone = () => { const st = loadState(); return !!st.types && YEARS().every(y => st.done.includes(y) || st.noData.includes(y)); };
