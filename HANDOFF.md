@@ -887,3 +887,7 @@ Honest results (tools/honest.py; model retrained on honest labels, delisted = ex
 tools/research.py (walk-forward up/big/reg models + 21-day price paths of the top candidates) and tools/rules.py (~1,400 buy/exit rules; chosen on 2024-2025, 2026 blind).
 Chosen: combo score (rank up + rank big within the top-40 candidates of each model), moving stocks, up >= 0.5, 1 pick/day, +8% take profit, -35% stop, 20 days max:
 70.2/74.4/70.5% right, +25/+48/+29% (2026 blind). Live: elis-swing20.js VERS.P, OCO exits, models elis-swing20-{up,big,reg}.json (tools/final3.py). Server pick verified identical to Python (2026-11-27 -> OMDA).
+
+## Prime add-on tests (2026-11-29, tools/improve.py; chosen on 2024-25, 2026 blind)
+None beat plain Prime: market filters (breadth, 5/20-day market trend), event timing, 52-week-high, dip/run-up, news-today, higher score cut-offs all equal or worse.
+"Size by score" looked like 2x profit but is just ~1.8x bigger bets (same result as equal size x 1.83, more drawdown). Not adopted.
