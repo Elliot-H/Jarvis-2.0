@@ -320,7 +320,7 @@ export async function build(signalDay, { log = () => {} } = {}) {
   const rows = featuresFromPack(pack); log(`swing20 ${signalDay}: pack +${added} day(s), ${pack.stocks.size} stocks, ${rows.length} candidates`);
   let shadow = null;
   try { const si = await siRecent(signalDay); const last = pack.dates.length - 1, vols = new Map(); for (const [s2, a] of pack.stocks) if (a[a.length - W] === last) vols.set(s2, a[a.length - W + 5]);
-    shadow = { si: pickSI(siFeatures(rows.map(r => ({ ...r, v: vols.get(r.s) })), si, signalDay)), siRows: si.length, sample: si.filter(r => ['FRVO', 'SHAZ', 'LVS'].includes(r[0])).slice(-30) }; } catch (e) { shadow = { error: e.message }; }
+    shadow = { si: pickSI(siFeatures(rows.map(r => ({ ...r, v: vols.get(r.s) })), si, signalDay)), siRows: si.length }; } catch (e) { shadow = { error: e.message }; }
   if (added) savePack(pack).catch(e => E.noteOut('swing20 pack save: ' + e.message));
   return { rows, days: pack.dates.length, shadow, pack };
 }
