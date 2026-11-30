@@ -1,1 +1,1 @@
-{"id": "old1", "kind": "bars", "syms": ["AAPL", "MSFT", "LVS", "F", "AMD"], "from": "2015-01-01", "to": "2021-12-31"}
+{"id": "ap1", "kind": "alpaca_bars", "syms": "ALL", "from": "2016-01-01", "to": "2021-12-31"}
