@@ -159,7 +159,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
             : kind === 'details' ? `/v3/reference/tickers/${T}`
             : kind === 'earn_news' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
-          while (url && pages++ < 20) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
+          while (url && pages++ < (kind === 'earn_news' ? 300 : 20)) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
             if (kind === 'details' && j.results && !Array.isArray(j.results)) { const b = j.results; rows.push([b.sic_code || null, b.sic_description || null, b.type || null, b.list_date || null]); url = ''; continue; }
             for (const b of j.results || []) rows.push(kind === 'short_interest' ? [b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]
               : kind === 'short_volume' ? [b.date, b.short_volume, b.total_volume, b.short_volume_ratio]
