@@ -905,3 +905,7 @@ Data probe: /elis-report massiveData lists which extra Massive endpoints this pl
 ## Short-volume test (2026-11-29 23:00, tools/research_sv.py)
 Massive short volume exists only from 2024-02. Adding short ratio / 5d / 20d / change / rank / volume share to the models made Prime-80 worse:
 2025 84.6% -> 80.7% right (+22% -> +6%), 2026 82.3% -> 79.2% (+17% -> +15%). Not adopted (too little training history; retry in 2027).
+
+## First live Prime buy + retrain test (2026-11-30)
+- 09:31 bought LVS 3 sh @ 39.18 (book $3,000), OCO +4% 40.74 / -35% 25.46, exit 2026-12-28. All working.
+- tools/retrain.py: quarterly retraining is worse than yearly in every year (2024 81.9 vs 82.4%, 2025 80.8 vs 84.6%, 2026 78.7 vs 82.3%). Keep a yearly retrain (next: early January 2027 with tools/final3.py).
