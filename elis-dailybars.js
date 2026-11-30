@@ -27,6 +27,7 @@ export async function get(url) {
       status.calls++; const u = new URL(url.startsWith('http') ? url : BASE() + url); if (!u.searchParams.get('apiKey')) u.searchParams.set('apiKey', KEY());
       const r = await fetch(u, { signal: AbortSignal.timeout(60000) }); const t = await r.text();
       if (r.status === 429) { await pause(Math.min(60e3, 3000 * 2 ** i)); if (i < 8) continue; }
+      if (r.status === 404) return { results: null, notFound: true };
       if (r.status === 401 || r.status === 403) { status.lastError = `${r.status} ${t.slice(0, 160)}`; return { refused: true, text: t }; }
       if (!r.ok) { status.errors++; status.lastError = `${r.status} ${t.slice(0, 160)}`; if (i >= 3) return null; await pause(2000 * (i + 1)); continue; }
       return JSON.parse(t);
