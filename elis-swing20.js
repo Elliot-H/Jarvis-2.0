@@ -238,9 +238,18 @@ export function pickSI(rows) {
   return ok.slice(0, 1).map(r => ({ s: r.s, p: Math.round(r.up * 1000) / 1000, big: Math.round(r.big * 1000) / 1000, c: r.c }));
 }
 async function siRecent(asOf) {
-  const from = new Date(Date.parse(asOf) - 220 * DAY).toISOString().slice(0, 10), out = [];
-  let url = `/stocks/v1/short-interest?settlement_date.gte=${from}&limit=50000&sort=settlement_date.asc`, pages = 0;
-  while (url && pages++ < 40) { const j = await DB.get(url); if (!j || j.refused) break; for (const b of j.results || []) out.push([b.ticker, b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]); url = j.next_url || ''; }
+  // one query per settlement date (FINRA: the 15th and the last business day of each month); a single bulk query skipped rows
+  const from = Date.parse(asOf) - 220 * DAY, dates = [];
+  for (let t = from; t <= Date.parse(asOf); t += DAY) { const d = new Date(t); if (d.getUTCDay() % 6) dates.push(d.toISOString().slice(0, 10)); }
+  const out = [], seen = new Set();
+  // find which weekdays are settlement dates by probing mid-month and month-end windows
+  const want = dates.filter(d => { const day = +d.slice(8); return (day >= 12 && day <= 16) || day >= 25 || day <= 2; });
+  for (let i = 0; i < want.length; i += 6) {
+    await Promise.all(want.slice(i, i + 6).map(async d => {
+      let url = `/stocks/v1/short-interest?settlement_date=${d}&limit=50000`, pages = 0;
+      while (url && pages++ < 10) { const j = await DB.get(url); if (!j || j.refused) break; for (const b of j.results || []) { const k = b.ticker + '|' + b.settlement_date; if (!seen.has(k)) { seen.add(k); out.push([b.ticker, b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]); } } url = j.next_url || ''; }
+    }));
+  }
   return out;
 }
 // score open shadow picks from the pack's daily bars (entry next open, +tp / -stop / 20 rows, same as the study)
