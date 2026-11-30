@@ -211,6 +211,59 @@ export function decodePack(buf) {
   return { dates: h.dates, stocks, seeds: h.seeds };
 }
 
+
+// ---------- SHADOW: the short-interest version, picked and scored daily, no orders (Owner 2026-11-30) ----------
+// Study (tools/research_si.py): 2024 84.3% / +19%, 2025 84.6% / +29%, but 2026 (held out) 79.7% / +5% vs the live rule's 82.3% / +17%.
+// Logged side by side with the live rule (both scored the same way from daily bars) until live results settle which is better.
+const DAY = 86400e3;
+export function siFeatures(rows, si, asOf) {
+  // si: [[sym, settlement, short_interest, avg_daily_volume, days_to_cover], ...]; a report counts 12 days after settlement
+  const by = new Map(); for (const r of si) (by.get(r[0]) || by.set(r[0], []).get(r[0])).push(r);
+  const t = Date.parse(asOf), out = new Map();
+  for (const [s, a] of by) {
+    const u = [...new Map(a.map(r => [r[1], r])).values()].sort((x, y) => (x[1] < y[1] ? -1 : 1)), clip = v => (Number.isNaN(v) ? NaNv : Math.max(-1, Math.min(5, v)));
+    let k = -1; for (let i = 0; i < u.length; i++) if (Date.parse(u[i][1]) + 12 * DAY <= t) k = i;
+    if (k < 0) continue; const r = u[k];
+    out.set(s, { dtc: r[4], chg: k >= 1 ? clip(r[2] / u[k - 1][2] - 1) : NaNv, chg3: k >= 3 ? clip(r[2] / u[k - 3][2] - 1) : NaNv, si: r[2], age: Math.round((t - (Date.parse(r[1]) + 12 * DAY)) / DAY) });
+  }
+  const X = rows.map(r => { const v = out.get(r.s); return v ? [v.dtc, v.chg, v.chg3, v.si / r.v, v.age] : [NaNv, NaNv, NaNv, NaNv, NaNv]; });
+  const rk = pctRank(X.map(x => x[0]));
+  return rows.map((r, i) => ({ ...r, x: r.x.concat([...X[i], rk[i]].map(v => (v == null ? NaNv : f32(v)))) }));
+}
+export function pickSI(rows) {
+  const sc = rows.map(r => ({ ...r, up: predict(r.x, model('up_si')), big: predict(r.x, model('big_si')) }));
+  const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
+  const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
+  const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
+  return ok.slice(0, 1).map(r => ({ s: r.s, p: Math.round(r.up * 1000) / 1000, big: Math.round(r.big * 1000) / 1000, c: r.c }));
+}
+async function siRecent(asOf) {
+  const from = new Date(Date.parse(asOf) - 220 * DAY).toISOString().slice(0, 10), out = [];
+  let url = `/stocks/v1/short-interest?settlement_date.gte=${from}&limit=50000&sort=settlement_date.asc`, pages = 0;
+  while (url && pages++ < 40) { const j = await DB.get(url); if (!j || j.refused) break; for (const b of j.results || []) out.push([b.ticker, b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]); url = j.next_url || ''; }
+  return out;
+}
+// score open shadow picks from the pack's daily bars (entry next open, +tp / -stop / 20 rows, same as the study)
+export function scoreShadow(S, pack) {
+  for (const z of S.shadow || []) {
+    if (z.status === 'closed') continue;
+    const a = pack.stocks.get(z.s); if (!a) continue;
+    const rows = []; for (let k = 0; k < a.length; k += W) { const d = pack.dates[a[k]]; if (d > z.signal) rows.push([d, a[k + 1], a[k + 2], a[k + 3], a[k + 4]]); }
+    if (!rows.length) continue;
+    const ent = rows[0][1], tp = ent * (1 + VERS.P.tp), sl = ent * (1 - VERS.P.stop); z.entry = ent; z.entryDay = rows[0][0];
+    for (let k = 0; k < Math.min(rows.length, 20); k++) { const [d, o, h, l, c] = rows[k]; let ex = null;
+      if (k && o <= sl) ex = o; else if (k && o >= tp) ex = o; else if (l <= sl) ex = sl; else if (h >= tp) ex = tp; else if (k === 19) ex = c;
+      if (ex != null) { z.status = 'closed'; z.exit = ex; z.exitDay = d; z.ret = Math.round((ex / ent - 1 - 0.002) * 10000) / 100; break; }
+      z.last = c; z.status = 'open'; }
+  }
+}
+export function shadowBoard(S = load()) {
+  const out = {};
+  for (const v of ['P', 'SI']) { const z = (S.shadow || []).filter(x => x.v === v), c = z.filter(x => x.status === 'closed'), r = c.filter(x => x.ret > 0).length;
+    out[v] = { picks: z.length, closed: c.length, right: r, rightPct: c.length ? Math.round(r / c.length * 1000) / 10 : null, avgRet: c.length ? Math.round(c.reduce((a, x) => a + x.ret, 0) / c.length * 100) / 100 : null, recent: z.slice(-5).map(x => `${x.signal} ${x.s} ${x.status}${x.ret != null ? ' ' + x.ret + '%' : ''}`) }; }
+  return out;
+}
+
 // ---------- data ----------
 let typesCache = { at: 0, v: null };
 async function types() {
@@ -256,8 +309,11 @@ export async function build(signalDay, { log = () => {} } = {}) {
       rollPack(pack, { d, b, n: await DB.newsDay(d) }, T); added++; }
   }
   const rows = featuresFromPack(pack); log(`swing20 ${signalDay}: pack +${added} day(s), ${pack.stocks.size} stocks, ${rows.length} candidates`);
+  let shadow = null;
+  try { const si = await siRecent(signalDay); const last = pack.dates.length - 1, vols = new Map(); for (const [s2, a] of pack.stocks) if (a[a.length - W] === last) vols.set(s2, a[a.length - W + 5]);
+    shadow = { si: pickSI(siFeatures(rows.map(r => ({ ...r, v: vols.get(r.s) })), si, signalDay)), siRows: si.length }; } catch (e) { shadow = { error: e.message }; }
   if (added) savePack(pack).catch(e => E.noteOut('swing20 pack save: ' + e.message));
-  return { rows, days: pack.dates.length };
+  return { rows, days: pack.dates.length, shadow, pack };
 }
 
 // ---------- state + trading ----------
@@ -363,7 +419,9 @@ async function tick() {
     if (!S.picks[date] && !status.building && now.min >= 7 * 60 && now.min < 9 * 60 + 25) {
       status.building = true;
       try { const prev = (await tradingDays(new Date(Date.parse(date) - 86400e3).toISOString().slice(0, 10), 1))[0];
-        const { rows, days } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows);
+        const { rows, days, shadow, pack } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows);
+        S.shadow ||= []; for (const [v, list] of [['P', pk.P], ['SI', shadow?.si || []]]) for (const x of list) if (!S.shadow.some(z => z.v === v && z.signal === prev)) S.shadow.push({ v, signal: prev, s: x.s, p: x.p, status: 'waiting' });
+        scoreShadow(S, pack); if (shadow?.error) E.noteOut('swing20 shadow: ' + shadow.error);
         for (const k of Object.keys(VERS)) for (const x of pk[k]) x.signal = prev;
         S.picks[date] = { signal: prev, days, candidates: rows.length, ...pk, at: new Date().toISOString() }; status.built = date; status.rows = rows.length; status.error = ''; save(S);
         await E.tellOut('swing20 picks', `From ${prev} close: ${pk.P.map(x => `${x.s} (up ${Math.round(x.p * 100)}%, big-move ${Math.round(x.big * 100)}%)`).join(', ') || 'no pick today'}. Buying at the open; +4% take profit, -35% stop, 20 days max.`);

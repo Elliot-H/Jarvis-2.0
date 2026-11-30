@@ -60,3 +60,9 @@ Object.assign(orders[St.lots[1].exitId], { status: 'filled', filled_avg_price: '
 assert(St.lots[1].status === 'closed' && St.lots[1].pnl === Math.round(St.lots[1].qty * 100) / 100, 'time exit P/L');
 console.log('SWING20 BROKER TEST PASSED', SW.scoreboard(St));
 assert.equal(SW.book(St).equity, 3000 + 6 + St.lots[1].pnl, 'book equity'); console.log('BOOK', SW.book(St));
+// shadow scoring from pack bars: entry next open, +4% take profit
+{ const pk = SW.emptyPack(); const mk = (d, o, h, l, c) => ({ d, b: { ZZ: [o, h, l, c, 5e6, null, null] }, n: {} }), T = { ZZ: 'CS' };
+  [mk('2026-01-02', 10, 10, 10, 10), mk('2026-01-05', 10, 10.2, 9.9, 10.1), mk('2026-01-06', 10.1, 10.5, 10, 10.4)].forEach(d => SW.rollPack(pk, d, T));
+  const S2 = { shadow: [{ v: 'SI', signal: '2026-01-02', s: 'ZZ', status: 'waiting' }] }; SW.scoreShadow(S2, pk);
+  assert(S2.shadow[0].status === 'closed' && Math.abs(S2.shadow[0].exit - 10.4) < 1e-6 && S2.shadow[0].ret === 3.8, 'shadow take profit at +4% from next open');
+  console.log('SHADOW TEST PASSED', SW.shadowBoard(S2).SI); }

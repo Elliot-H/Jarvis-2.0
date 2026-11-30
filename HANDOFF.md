@@ -913,3 +913,6 @@ Massive short volume exists only from 2024-02. Adding short ratio / 5d / 20d / c
 ## Short interest + float (2026-11-30, tools/research_si.py)
 - Short interest (Massive, 2020-2026, counted 12 days after settlement): Prime-80 2024 82.4 -> 84.3% (+15 -> +19%), 2025 84.6 -> 84.6% (+22 -> +29%), 2026 82.3 -> 79.7% (+17 -> +5%). Fails the held-out year: not adopted.
 - Float: Massive has only today's snapshot (one row per stock, none for delisted), so it can't be tested without look-ahead. Not used.
+
+## Shadow: short-interest version (2026-11-30)
+elis-swing20.js picks the SI version daily (models elis-swing20-{up,big}_si.json, tools/final_si.py; features verified vs Python, model diff 1e-16) alongside the live P pick, no orders. Both scored the same way from pack bars (next open, +4% / -35% / 20 rows) in state.shadow; /elis-report swing20.shadow shows right% and avg return per version. Switch the live rule if SI wins over a few months.
