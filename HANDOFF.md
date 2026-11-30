@@ -916,3 +916,9 @@ Massive short volume exists only from 2024-02. Adding short ratio / 5d / 20d / c
 
 ## Shadow: short-interest version (2026-11-30)
 elis-swing20.js picks the SI version daily (models elis-swing20-{up,big}_si.json, tools/final_si.py; features verified vs Python, model diff 1e-16) alongside the live P pick, no orders. Both scored the same way from pack bars (next open, +4% / -35% / 20 rows) in state.shadow; /elis-report swing20.shadow shows right% and avg return per version. Switch the live rule if SI wins over a few months.
+
+## More tests (2026-11-30 afternoon), none adopted; Prime-80 stays
+- tools/ensemble.py: second LightGBM (small extra-trees) averaged with the current: 2024 73.9% / +1%, 2025 82.3% / +21%, 2026 82.1% / +20% (current 82.4/84.6/82.3%, +15/+22/+17%).
+- tools/research_earn.py: earnings days from Massive news headlines (data request kind earn_news, en1: 217k headlines, 15k earnings days on 2,951 stocks; weak coverage). As features: 79.5/83.7/81.1%, +12/+17/+10%. Skipping picks with a report due in the hold: 80.9/83.0/82.3%.
+- tools/sector.py: industry (SIC 2-digit, request kind details, dt2) cap of 1/2/3 open picks per industry: same accuracy, fewer trades, less profit, slightly smaller drawdowns.
+- Massive client: 404 no longer retried (delisted tickers).
