@@ -293,7 +293,8 @@ export function start(opts = {}) {
   if (opts.push) push = opts.push;
   if (opts.hud) hud = opts.hud;
   if (!enabled() || timer) return false;
-  if (!strategyOn('sweep')) { setInterval(() => sendHud(), 60e3); setTimeout(() => sendHud(true), 12e3); timer = 'hud-only'; return true; }
+  // Owner 2026-11-29: the Jarvis ELIS panel shows only the Prime swing book (elis-swing20.js); the QQQ sweep day trade runs only with ELIS_DAYTRADE=1
+  if (!strategyOn('sweep') || env.ELIS_DAYTRADE !== '1') { timer = 'off'; return true; }
   if (!LIVE && /^AK/.test(KEY())) { console.warn('[elis] ALPACA keys are LIVE keys but Elis is paper-only: set ELIS_KEY_ID/ELIS_SECRET to paper keys.'); return false; }
   timer = setInterval(() => tick(), 15e3); setTimeout(() => tick(), 10e3);
   setInterval(() => sendHud(), 60e3); setTimeout(() => sendHud(true), 12e3);

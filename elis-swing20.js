@@ -264,15 +264,27 @@ export async function build(signalDay, { log = () => {} } = {}) {
 function load() { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { picks: {}, lots: [] }; } }
 function save(s) { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(SF + '.tmp', JSON.stringify(s)); fs.renameSync(SF + '.tmp', SF); } catch (e) { E.noteOut('swing20 save failed: ' + e.message); } }
 export const state = () => load();
+// Owner 2026-11-29: Elis is shown and sized as his own $3,000 portfolio (not the whole paper account).
+export const BOOK_START = Number(process.env.ELIS_BOOK_START || 3000);
+const PX = {};
+async function lastPrice(sym) { try { const j = await E.api(E.DATA, `/v2/stocks/${sym}/trades/latest?feed=iex`); const p = +j?.trade?.p; if (p > 0) PX[sym] = p; } catch {} return PX[sym]; }
+export function book(S = load()) {
+  const closed = S.lots.filter(l => l.status === 'closed'), open = S.lots.filter(l => l.status === 'open' || l.status === 'pending');
+  const realized = closed.reduce((a, l) => a + (l.pnl || 0), 0), tied = open.reduce((a, l) => a + l.qty * (l.fill || l.refPx || 0), 0);
+  const unreal = open.filter(l => l.status === 'open').reduce((a, l) => a + l.qty * ((PX[l.sym] || l.fill) - l.fill), 0);
+  const equity = BOOK_START + realized + unreal, cash = BOOK_START + realized - tied, right = closed.filter(l => l.pnl > 0).length;
+  return { start: BOOK_START, startDay: S.bookStart || null, equity: Math.round(equity * 100) / 100, cash: Math.round(cash * 100) / 100, realized: Math.round(realized * 100) / 100, unrealized: Math.round(unreal * 100) / 100,
+    closed: closed.length, right, rightPct: closed.length ? Math.round(right / closed.length * 1000) / 10 : null, open: open.map(l => ({ sym: l.sym, qty: l.qty, fill: l.fill || null, px: PX[l.sym] || null, tp: l.tpPx || null, stop: l.stopPx || null, exitDay: l.exitDay })) };
+}
 const cid = (v, day, sym, what) => `elisd-${v}-${day.replace(/-/g, '')}-${sym}${what ? '-' + what : ''}`.slice(0, 48);
 
 export async function enter(S, date, v, pk) {
   if (!pk) return;
   if (S.lots.some(l => l.v === v && l.entryDay === date && l.sym === pk.s)) return;
-  const a = await E.api(E.BASE, '/v2/account'), eq = +a.equity, bp = +a.buying_power;
-  const qty = Math.floor(Math.min(eq / VERS[v].slots, bp * 0.9) / pk.c);
-  const lot = { v, sym: pk.s, p: pk.p, signal: pk.signal, entryDay: date, qty, status: 'skipped', why: '' };
-  if (qty < 1) { lot.why = 'size under 1 share'; S.lots.push(lot); return; }
+  const a = await E.api(E.BASE, '/v2/account'), bp = +a.buying_power, B = book(S);
+  const qty = Math.floor(Math.min(B.equity / VERS[v].slots, B.cash, bp * 0.9) / pk.c);
+  const lot = { v, sym: pk.s, p: pk.p, signal: pk.signal, entryDay: date, qty, refPx: pk.c, status: 'skipped', why: '' };
+  if (qty < 1) { lot.why = `size under 1 share (book cash $${B.cash})`; S.lots.push(lot); return; }
   try { const pos = await E.api(E.BASE, `/v2/positions/${pk.s}`); if (pos && !S.lots.some(l => l.sym === pk.s && l.status === 'open')) { lot.why = 'held by another strategy'; S.lots.push(lot); return; } } catch (e) { if (e.status !== 404) throw e; }
   const exits = await nextTradingDays(pk.signal, HOLD); lot.exitDay = exits.at(-1);
   const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: pk.s, qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: cid(v, date, pk.s, 'buy') }) });
@@ -325,14 +337,28 @@ export function scoreboard(S = load()) {
   for (const v of Object.keys(VERS)) { const c = S.lots.filter(l => l.v === v && l.status === 'closed'); out[v] = { open: S.lots.filter(l => l.v === v && l.status === 'open').map(l => l.sym), closed: c.length, right: c.filter(l => l.pnl > 0).length, rightPct: c.length ? Math.round(c.filter(l => l.pnl > 0).length / c.length * 1000) / 10 : null, pnl: Math.round(c.reduce((a, l) => a + (l.pnl || 0), 0) * 100) / 100 }; }
   return out;
 }
+async function sendHud(S) {
+  try {
+    for (const l of S.lots) if (l.status === 'open') await lastPrice(l.sym);
+    const B = book(S), date = E.et().date; S.bookStart ||= date; S.daily ||= {}; S.daily[date] = B.equity;
+    const days = Object.keys(S.daily).sort(), prev = days.filter(d => d < date).at(-1), today = B.equity - (prev ? S.daily[prev] : BOOK_START);
+    const msg = { type: 'elis', mode: E.mode(), book: true, start: BOOK_START, equity: B.equity, today: Math.round(today * 100) / 100, lifetime: Math.round((B.equity - BOOK_START) * 100) / 100,
+      right: B.right, closed: B.closed, rightPct: B.rightPct, open: B.open.map(o => o.sym), cash: B.cash, rule: `+${VERS.P.tp * 100}% / -${VERS.P.stop * 100}% / 20d`,
+      series: days.map(d => ({ d, cum: Math.round((S.daily[d] - BOOK_START) * 100) / 100 })) };
+    lastMsg = msg; E.hudSend(msg);
+  } catch (e) { E.noteOut('swing20 hud: ' + e.message); }
+}
+let lastMsg = null;
+export const lastHud = () => lastMsg;
 let busy = false, timer = null;
 async function tick() {
   if (busy) return; busy = true;
   try {
     const c = await E.api(E.BASE, '/v2/clock'), now = E.et(), date = now.date; status.lastTick = new Date().toISOString();
     const opensToday = c.is_open || E.et(Date.parse(c.next_open)).date === date;
-    if (!opensToday) return;
     const S = load();
+    await sendHud(S); save(S);
+    if (!opensToday) return;
     // morning: build today's picks from the previous trading day's close (all news through midnight is in by then)
     if (!S.picks[date] && !status.building && now.min >= 7 * 60 && now.min < 9 * 60 + 25) {
       status.building = true;

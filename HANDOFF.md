@@ -896,3 +896,8 @@ None beat plain Prime: market filters (breadth, 5/20-day market trend), event ti
 Owner: reach 80% accuracy first, then raise the investment %. Same Prime picks, up >= 0.6, take profit +4% (stop -35%, 20 days): chosen on 2024-25 (>= 78% both), 2026 blind 82.3% right; +15/+22/+17%, max drawdown ~5%.
 Bet size: ELIS_SWING20_SLOTS (default 20 = 1/20 per pick); halve it to double the size once live results hold.
 Data probe: /elis-report massiveData lists which extra Massive endpoints this plan has (earnings, financials, short interest, options...).
+
+## Elis = $3,000 Prime book only (2026-11-29 22:35, Owner)
+- Jarvis ELIS panel shows only the Prime swing book: portfolio value, today, since start, right x/y, holdings, rule. Accuracy-hunt panel removed.
+- Sizing uses the virtual book (ELIS_BOOK_START, default $3,000): each pick = book equity / 20, limited by book cash. Daily equity snapshots in swing20-state.json (daily).
+- Day trading (QQQ sweep, Wave) is off unless ELIS_DAYTRADE=1; the old intraday accuracy hunt (WALK.forever) only with ELIS_HUNT=1. Data jobs (Massive bars/news/full history) keep running in learnTick.

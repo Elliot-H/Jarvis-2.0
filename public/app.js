@@ -216,7 +216,7 @@
       case 'batch_pick': showBatch(); break;   // "analyze these uploads" with nothing queued: open the batch screen (picking files needs a tap)
       case 'holdings': renderHoldings(m); break;
       case 'elis': renderElis(m); break;
-      case 'elisHunt': renderHunt(m); break;
+      case 'elisHunt': break;
       case 'watchlist': renderWatchlist(m); break;
       case 'connections': renderConns(m.connections); break;
       case 'meta': break;
@@ -364,11 +364,12 @@
       const line = pts.map((v, i) => x(i) + ',' + y(v)).join(' '), col = pts.at(-1) >= 0 ? '#4dff9a' : '#ff6b6b';
       svg = `<svg class="elis-g" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(120,200,255,.25)" stroke-dasharray="3 3"/><polygon fill="${col}22" points="0,${y(0)} ${line} ${W},${y(0)}"/><polyline fill="none" stroke="${col}" stroke-width="1.6" points="${line}"/></svg>`;
     }
-    $('#elisMode').textContent = (m.halted ? 'OFF · ' : '') + (m.mode || '').toLowerCase();
+    $('#elisMode').textContent = (m.mode || '').toLowerCase();
+    const hb = $('#elisHunt'); if (hb) hb.innerHTML = '';
     box.innerHTML = svg +
-      `<div class="elis-n"><span>ELIS TODAY <b class="${cl(m.elisToday)}">${sg(m.elisToday || 0)}</b></span><span>LIFETIME <b class="${cl(m.elisLifetime)}">${sg(m.elisLifetime || 0)}</b></span></div>` +
-      `<div class="elis-n"><span>ACCOUNT <b>${usd(m.equity || 0)}</b></span><span>TODAY <b class="${cl(m.accountToday)}">${sg(m.accountToday || 0)}</b></span></div>` +
-      `<div class="elis-s"><small>${esc(m.today || '')} · ${m.tradeDays || 0} trade day${m.tradeDays === 1 ? '' : 's'} · ${m.learnBusy ? 'learning…' : 'brain v' + (m.learnVersion || 0)}</small></div>`;
+      `<div class="elis-n"><span>PORTFOLIO <b class="${cl(m.lifetime)}">${usd(m.equity || 0)}</b></span><span>TODAY <b class="${cl(m.today)}">${sg(m.today || 0)}</b></span></div>` +
+      `<div class="elis-n"><span>SINCE START <b class="${cl(m.lifetime)}">${sg(m.lifetime || 0)}</b></span><span>RIGHT <b>${m.closed ? `${m.right}/${m.closed} · ${m.rightPct}%` : '--'}</b></span></div>` +
+      `<div class="elis-s"><small>started ${usd(m.start || 3000)} · ${(m.open || []).length ? 'holding ' + esc((m.open || []).join(', ')) : 'no open positions'} · ${esc(m.rule || '')}</small></div>`;
     fr.style.display = '';
   }
   function renderHunt(m) {   // rolling accuracy of Elis's endless test loop (goal 70%)

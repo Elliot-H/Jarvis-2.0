@@ -47,15 +47,16 @@ globalThis.fetch = async (url, o = {}) => { const p = new URL(url).pathname, j =
 const St = { picks: {}, lots: [] };
 await SW.enter(St, '2026-11-30', 'P', { s: 'AAA', p: 0.6, big: 0.55, c: 50, signal: '2026-11-27' });
 await SW.enter(St, '2026-12-01', 'P', { s: 'BBB', p: 0.6, big: 0.55, c: 20, signal: '2026-11-30' });
-assert.equal(St.lots[0].qty, 100, '1/20 of $100k at $50');
+assert.equal(St.lots[0].qty, 3, '1/20 of the $3,000 book at $50');
 for (const id of ['o1', 'o2']) Object.assign(orders[id], { status: 'filled', filled_avg_price: id === 'o1' ? '50' : '20', filled_qty: orders[id].qty });
 await SW.manage(St, '2026-12-01', 600, false);
 const oc = orders[St.lots[0].ocoId]; assert(oc.order_class === 'oco' && oc.take_profit.limit_price === '52.00' && oc.stop_loss.stop_price === '32.50', 'OCO +4% / -35%');
 Object.assign(oc, { status: 'filled', filled_avg_price: '52' });
 await SW.manage(St, '2026-12-03', 700, false);
-assert(St.lots[0].status === 'closed' && St.lots[0].pnl === 200 && /take profit/.test(St.lots[0].why), 'take profit closes the lot');
+assert(St.lots[0].status === 'closed' && St.lots[0].pnl === 6 && /take profit/.test(St.lots[0].why), 'take profit closes the lot');
 await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 51, false);
 assert(St.lots[1].exitId && orders[St.lots[1].ocoId].status === 'canceled', 'day-20 exit cancels the OCO and sells');
 Object.assign(orders[St.lots[1].exitId], { status: 'filled', filled_avg_price: '21' }); await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 52, false);
 assert(St.lots[1].status === 'closed' && St.lots[1].pnl === Math.round(St.lots[1].qty * 100) / 100, 'time exit P/L');
 console.log('SWING20 BROKER TEST PASSED', SW.scoreboard(St));
+assert.equal(SW.book(St).equity, 3000 + 6 + St.lots[1].pnl, 'book equity'); console.log('BOOK', SW.book(St));

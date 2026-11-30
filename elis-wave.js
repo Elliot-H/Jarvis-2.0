@@ -553,16 +553,17 @@ export async function openValues() {   // open Wave positions marked to market, 
 }
 let openCache = [];
 export function start() {
-  if (!E.enabled() || !E.strategyOn('wave') || timer) return false;
-  timer = setInterval(() => tick(), 15e3); setTimeout(() => tick(), 15e3);
-  setInterval(() => openValues().then(v => { openCache = v; }).catch(() => {}), 60e3);
-  E.setExtraOpen(() => openCache);
-  E.setHudExtra(() => ({ learnVersion: L.version(), learnBusy: learnBusy }));
+  if (!E.enabled() || timer) return false;
+  // Owner 2026-11-29: Elis trades the Prime swing rule only; the day-trading Wave stays off unless ELIS_DAYTRADE=1 (its data/learning jobs keep running)
+  if (E.strategyOn('wave') && process.env.ELIS_DAYTRADE === '1') {
+    timer = setInterval(() => tick(), 15e3); setTimeout(() => tick(), 15e3);
+    setInterval(() => openValues().then(v => { openCache = v; }).catch(() => {}), 60e3);
+    E.setExtraOpen(() => openCache);
+  } else timer = 'learn-only';
   if (process.env.ELIS_LEARN !== '0') { setInterval(() => learnTick(), 2 * 60e3); setTimeout(() => learnTick(), 90e3);   // no waiting between studies
     DBN.setOnCap(m => E.tellOut('Databento', m));
-    setInterval(() => E.hudSend({ type: 'elisHunt', ...WALK.live() }), 10e3);   // rolling accuracy on the Jarvis panel
     try { const gone = HUNT.cleanup(); if (gone.length) note(`disk cleanup: removed ${gone.length} superseded/empty files`); } catch {}
-    if (process.env.ELIS_HUNT !== '0') setTimeout(() => WALK.forever({ paused: marketHours, log: m => note(m), tell: (a, b) => E.tellOut(a, b) }), 120e3); }   // the endless hunt
+    if (process.env.ELIS_HUNT === '1') setTimeout(() => WALK.forever({ paused: marketHours, log: m => note(m), tell: (a, b) => E.tellOut(a, b) }), 120e3); }   // the endless hunt
   note(`online: picks ${W.picks}, risk ${W.riskPct}%/trade, entries until ${Math.floor(W.entryEnd / 60)}:${String(W.entryEnd % 60).padStart(2, '0')}, exit ${Math.floor(W.exitAt / 60)}:${String(W.exitAt % 60).padStart(2, '0')}`);
   return true;
 }
