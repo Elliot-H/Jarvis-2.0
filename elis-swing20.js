@@ -17,7 +17,9 @@ import zlib from 'node:zlib';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'swing20-state.json');
 const MODEL_FILE = new URL('./elis-swing20-model.json', import.meta.url);
-const TOPN = 1500, LOAD = TOPN + 400, HOLD = 20, STOP = 0.15, SLOTS = 40;
+const TOPN = 1500, LOAD = TOPN + 400, HOLD = 20;
+// A: 1 pick/day, 15% stop, half the account over 20 overlapping lots; M: 3 picks/day, 25% stop, the other half over 60 lots
+export const VERS = { A: { K: 1, stop: 0.15, slots: 40 }, M: { K: 3, stop: 0.25, slots: 120 } };
 export const on = () => process.env.ELIS_SWING20 !== '0' && E.enabled() && DB.on();
 export const status = { building: false, built: '', rows: 0, error: '', lastTick: '' };
 
@@ -118,9 +120,9 @@ export function featuresLastDay(days, types, seeds = {}) {
 
 export function pick(rows) {
   const scored = rows.map(r => ({ ...r, p: predict(r.x) })).filter(r => r.p >= 0.5).sort((a, b) => b.p - a.p);
-  const A = scored[0] || null, M = scored.find(r => r.vol20 >= 0.02 && r.range >= 0.015) || null;
   const strip = r => r && { s: r.s, p: Math.round(r.p * 1000) / 1000, c: r.c };
-  return { A: strip(A), M: strip(M), top: scored.slice(0, 10).map(strip), scored: scored.length };
+  const A = scored.slice(0, VERS.A.K).map(strip), M = scored.filter(r => r.vol20 >= 0.02 && r.range >= 0.015).slice(0, VERS.M.K).map(strip);
+  return { A, M, top: scored.slice(0, 10).map(strip), scored: scored.length };
 }
 
 // ---------- rolling history pack (binary; last KEEP rows per stock + event state before them) ----------
@@ -256,16 +258,16 @@ const cid = (v, day, sym, what) => `elisd-${v}-${day.replace(/-/g, '')}-${sym}${
 
 export async function enter(S, date, v, pk) {
   if (!pk) return;
-  if (S.lots.some(l => l.v === v && l.entryDay === date)) return;
+  if (S.lots.some(l => l.v === v && l.entryDay === date && l.sym === pk.s)) return;
   const a = await E.api(E.BASE, '/v2/account'), eq = +a.equity, bp = +a.buying_power;
-  const qty = Math.floor(Math.min(eq / SLOTS, bp * 0.9) / pk.c);
+  const qty = Math.floor(Math.min(eq / VERS[v].slots, bp * 0.9) / pk.c);
   const lot = { v, sym: pk.s, p: pk.p, signal: pk.signal, entryDay: date, qty, status: 'skipped', why: '' };
   if (qty < 1) { lot.why = 'size under 1 share'; S.lots.push(lot); return; }
   try { const pos = await E.api(E.BASE, `/v2/positions/${pk.s}`); if (pos && !S.lots.some(l => l.sym === pk.s && l.status === 'open')) { lot.why = 'held by another strategy'; S.lots.push(lot); return; } } catch (e) { if (e.status !== 404) throw e; }
   const exits = await nextTradingDays(pk.signal, HOLD); lot.exitDay = exits.at(-1);
   const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: pk.s, qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: cid(v, date, pk.s, 'buy') }) });
   Object.assign(lot, { status: 'pending', entryId: o.id }); S.lots.push(lot);
-  await E.tellOut(`swing20 ${v} BUY ${pk.s}`, `${v === 'A' ? 'Accuracy' : 'Money'} version: ${qty} sh at the open, model ${Math.round(pk.p * 100)}% sure of higher in 20 days. Stop -15%, sell ${lot.exitDay} close.`);
+  await E.tellOut(`swing20 ${v} BUY ${pk.s}`, `${v === 'A' ? 'Accuracy' : 'Money'} version: ${qty} sh at the open, model ${Math.round(pk.p * 100)}% sure of higher in 20 days. Stop -${VERS[v].stop * 100}%, sell ${lot.exitDay} close.`);
 }
 export async function manage(S, date, nowMin, closingSoon) {
   for (const l of S.lots) {
@@ -274,12 +276,12 @@ export async function manage(S, date, nowMin, closingSoon) {
         const o = await E.api(E.BASE, `/v2/orders/${l.entryId}`);
         if (o.status === 'filled') {
           l.fill = +o.filled_avg_price; l.qty = +o.filled_qty; l.status = 'open';
-          const st = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: (l.fill * (1 - STOP)).toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop') }) });
-          l.stopId = st.id; l.stopPx = +(l.fill * (1 - STOP)).toFixed(2);
+          const st = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: (l.fill * (1 - VERS[l.v].stop)).toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop') }) });
+          l.stopId = st.id; l.stopPx = +(l.fill * (1 - VERS[l.v].stop)).toFixed(2);
         } else if (['canceled', 'expired', 'rejected'].includes(o.status)) { l.status = 'skipped'; l.why = 'entry ' + o.status; }
       } else if (l.status === 'open') {
         const st = l.stopId ? await E.api(E.BASE, `/v2/orders/${l.stopId}`) : null;
-        if (st && st.status === 'filled') { l.exitPx = +st.filled_avg_price; l.status = 'closed'; l.why = 'stop -15%'; }
+        if (st && st.status === 'filled') { l.exitPx = +st.filled_avg_price; l.status = 'closed'; l.why = `stop -${VERS[l.v].stop * 100}%`; }
         else if (st && ['canceled', 'expired', 'rejected'].includes(st.status) && !l.exitId) {
           const ns = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: l.stopPx.toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop' + Date.now().toString(36).slice(-4)) }) }); l.stopId = ns.id;
         } else if ((date > l.exitDay || (date === l.exitDay && (nowMin >= 15 * 60 + 50 || closingSoon))) && !l.exitId) {
@@ -311,14 +313,14 @@ async function tick() {
       status.building = true;
       try { const prev = (await tradingDays(new Date(Date.parse(date) - 86400e3).toISOString().slice(0, 10), 1))[0];
         const { rows, days } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows);
-        for (const k of ['A', 'M']) if (pk[k]) pk[k].signal = prev;
+        for (const k of ['A', 'M']) for (const x of pk[k]) x.signal = prev;
         S.picks[date] = { signal: prev, days, candidates: rows.length, ...pk, at: new Date().toISOString() }; status.built = date; status.rows = rows.length; status.error = ''; save(S);
-        await E.tellOut('swing20 picks', `From ${prev} close: Accuracy ${pk.A ? `${pk.A.s} (${Math.round(pk.A.p * 100)}%)` : 'none'} · Money ${pk.M ? `${pk.M.s} (${Math.round(pk.M.p * 100)}%)` : 'none'}. Buying at the open.`);
+        await E.tellOut('swing20 picks', `From ${prev} close: Accuracy ${pk.A.map(x => `${x.s} (${Math.round(x.p * 100)}%)`).join(', ') || 'none'} · Money ${pk.M.map(x => `${x.s} (${Math.round(x.p * 100)}%)`).join(', ') || 'none'}. Buying at the open.`);
       } catch (e) { status.error = e.message; E.noteOut('swing20 build: ' + e.message); } finally { status.building = false; }
     }
     if (!c.is_open) return;
     const P = S.picks[date];
-    if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true; for (const v of ['A', 'M']) await enter(S, date, v, P[v]).catch(e => E.noteOut(`swing20 enter ${v}: ${e.message}`)); }
+    if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true; for (const v of ['A', 'M']) for (const pk of [].concat(P[v] || [])) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); }
     await manage(S, date, now.min, Date.parse(c.next_close) - Date.now() < 5 * 60e3);
     save(S);
   } catch (e) { status.error = e.message; } finally { busy = false; }
@@ -327,6 +329,6 @@ export function start() {
   if (!on() || timer) return false;
   timer = setInterval(() => tick(), 60e3); setTimeout(() => tick(), 20e3);
   // one dry run at startup: proves the pack loads and picks can be made (no orders)
-  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, A: pk.A, M: pk.M, top: pk.top.slice(0, 5) }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
+  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, A: pk.A, M: pk.M, top: pk.top.slice(0, 5), model: model().trainedThrough }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
   return true;
 }

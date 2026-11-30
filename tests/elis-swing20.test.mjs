@@ -26,8 +26,8 @@ const m = new Map(ref.map(x => [x.s, x]));
 for (const g of got) { const e = m.get(g.s); assert(e, g.s); g.x.forEach((v, j) => assert(Object.is(v, e.x[j]) || Math.abs(v - e.x[j]) < 1e-9, `${g.s} ${SW.model().features[j]}: ${v} vs ${e.x[j]}`)); }
 assert(!got.some(g => types[g.s] !== 'CS'), 'common stocks only');
 // pick: A = most sure, M = most sure among stocks still moving
-const pk = SW.pick(got); assert(pk.A && pk.top.length, 'a pick'); assert(pk.top.every((t, i, a) => !i || a[i - 1].p >= t.p), 'sorted by certainty');
+const pk = SW.pick(got); assert(pk.A.length === Math.min(1, pk.scored) && pk.M.length <= 3 && pk.top.length === Math.min(10, pk.scored), 'picks'); assert(pk.top.every((t, i, a) => !i || a[i - 1].p >= t.p), 'sorted by certainty');
 // tree walk: NaN goes the default way
 SW.setModel({ features: SW.model().features, trees: [[0, 0.5, 1, 2, 1, -1]] });
 assert(SW.predict([NaN]) > 0.7 && SW.predict([0.4]) > 0.7 && SW.predict([0.6]) < 0.3, 'tree walk');
-console.log('SWING20 TEST PASSED', { candidates: got.length, A: pk.A?.s, M: pk.M?.s });
+console.log('SWING20 TEST PASSED', { candidates: got.length, A: pk.A.map(x => x.s), M: pk.M.map(x => x.s) });

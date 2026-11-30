@@ -874,3 +874,11 @@ Next: strip pinned deal stocks (20-day vol collapse after a takeover gap) to mea
 - Model: elis-swing20-model.json, LightGBM 300 trees on 1.53M rows through 2026-10-29. Retrain: `python3 tools/daily.py 1500 final` (needs elis/daily export) then copy swing20-model.json.
 - Features on the server come from a binary rolling pack (elis/swing20/pack.json -> pack-DATE.partK, 262 rows/stock + event seeds), extended each morning from Massive and re-published. Verified identical to Python (max prediction diff 1e-16) incl. day-by-day rolling; tests/elis-swing20.test.mjs.
 - Server path: 0.6 s, < 200 MB heap.
+
+## Honest re-test (2026-11-29 late)
+The day files keep only stocks >= $5 / >= $5M traded, so a pick that crashed out of that list vanished and flattered every profit number (+599% etc. were wrong).
+Fix: elis-dailybars.fullNow pulls each stock's full unfiltered daily history from Massive on request (elis/daily/req.json -> full-<id>-cK.partN; v1 = 6,428 stocks 2022-2026; v1 dates in summer time are one day early, fixed in code and corrected in tools/honest.py).
+Honest results (tools/honest.py; model retrained on honest labels, delisted = exit at last close):
+- A all, 20d, stop 15%, top1: 72.2/72.4/82.8% right, +7/+36/+1% (2024/25/26 from $3k).
+- M moving stocks, 20d, stop 25%, top3: 50.6/60.7/53.0% right, +17/+70/+15%.
+- 10-day holds and shorts are worse. Live model (elis-swing20-model.json) retrained with tools/final_honest.py (through 2026-11-03).
