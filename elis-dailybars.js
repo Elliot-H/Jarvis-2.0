@@ -150,7 +150,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
       for (let i = 0; i < group.length; i += par) {
         await Promise.all(group.slice(i, i + par).map(async s => {
           const rows = []; let url = `/v2/aggs/ticker/${encodeURIComponent(s)}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
-          while (url && pages++ < 5) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; } for (const b of j.results || []) rows.push([new Date(b.t - 5 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]); url = j.next_url || ''; }
+          while (url && pages++ < 5) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; } for (const b of j.results || []) rows.push([new Date(b.t + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]); url = j.next_url || ''; }
           out[s] = rows; fullStatus.done++;
         }));
       }
