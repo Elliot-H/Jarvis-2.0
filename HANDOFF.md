@@ -860,3 +860,11 @@ Massive history filled 2023-2026 (863,552 headlines, 0 errors), samples re-expor
 - Best lift: direction 60 min, daily top 5 picks 53.2% with news vs 51.0% without (best year 56.2%). Nowhere near 65%.
 - $3k 2026 sim (rule chosen on 2023-2025: 60 min, 5/day, cert >= 0.15): $3,048 (+1.6%), 127 trades, 50.4% wins, max drawdown 9%.
 Conclusion: news history adds at most ~2 points on the top picks. Not the missing 70% factor.
+
+## Multi-day study (2026-11-29, Massive daily bars 2022-2026, plan has no earlier history)
+Server: elis-dailybars.js publishes elis/daily/YEAR.partK + manifest + tickers.json (Massive types). Local model: tools/daily.py, tools/sim20long.py (LightGBM, train on years before, test year blind).
+- Must filter to common stocks (type CS) and vol20 >= 1.2%: otherwise T-bill ETFs (SGOV/BIL) and leveraged ETFs fake 90%+.
+- Intraday-like targets (1-day, 5-day, swing 3/5%) stay 50-55%.
+- 20-day "up" on the day's top pick: 62.7 / 72.4 / 79.8% (2024/2025/2026). Long-only, 15% stop, 1/20 of account per day ladder from $3k: 2024 +31% (65.7% right), 2025 +137% (69.8%), 2026 +1.9% (88.6%).
+- Catch: the 2026 high-accuracy picks are mostly pending-takeover stocks pinned to the deal price (ACLX, CRNX, APLS, RAPT, HZO...): ~89% wins of ~0.3%. Merger-arb, small edge, breaks on a failed deal.
+Next: strip pinned deal stocks (20-day vol collapse after a takeover gap) to measure the underlying edge; then paper-trade the 20-day ladder.
