@@ -901,3 +901,7 @@ Data probe: /elis-report massiveData lists which extra Massive endpoints this pl
 - Jarvis ELIS panel shows only the Prime swing book: portfolio value, today, since start, right x/y, holdings, rule. Accuracy-hunt panel removed.
 - Sizing uses the virtual book (ELIS_BOOK_START, default $3,000): each pick = book equity / 20, limited by book cash. Daily equity snapshots in swing20-state.json (daily).
 - Day trading (QQQ sweep, Wave) is off unless ELIS_DAYTRADE=1; the old intraday accuracy hunt (WALK.forever) only with ELIS_HUNT=1. Data jobs (Massive bars/news/full history) keep running in learnTick.
+
+## Short-volume test (2026-11-29 23:00, tools/research_sv.py)
+Massive short volume exists only from 2024-02. Adding short ratio / 5d / 20d / change / rank / volume share to the models made Prime-80 worse:
+2025 84.6% -> 80.7% right (+22% -> +6%), 2026 82.3% -> 79.2% (+17% -> +15%). Not adopted (too little training history; retry in 2027).
