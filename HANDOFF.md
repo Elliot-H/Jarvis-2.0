@@ -927,3 +927,4 @@ elis-swing20.js picks the SI version daily (models elis-swing20-{up,big}_si.json
 tp = clip(1 x vol20, 2%, 12%) instead of a flat 4%: 83.7/87.4/84.2% right (2026 blind) vs 82.4/84.6/82.3%; profit +12.7/+24.3/+17.3% vs +14.7/+22.0/+17.1%.
 Limit buys below the open: fewer fills, no clear gain. Bigger multiples (1.5x-3x) raise profit but drop accuracy below 80%.
 Live: VERS.P.tpVol, tpFor(); lots store tpPct (the open LVS lot keeps its 4%). Shadow uses the same target.
+- Re-check with the new target: stop 35% still best (20/25/50% equal or worse); 2-3 picks a day lower accuracy and profit (81.9-85.4%). Keep 1 pick/day.
