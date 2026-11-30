@@ -48,7 +48,10 @@ function walk(n, x) {
   }
   return n;
 }
-export function predict(x, m = model()) { let s = 0; for (const t of m.trees) s += walk(t, x); return m.kind === 'lightgbm-regression' ? s : 1 / (1 + Math.exp(-s)); }
+export function predict(x, m = model()) {
+  if (m.ensemble) { let p = 0; for (const trees of m.ensemble) { let s = 0; for (const t of trees) s += walk(t, x); p += 1 / (1 + Math.exp(-s)); } return p / m.ensemble.length; }
+  let s = 0; for (const t of m.trees) s += walk(t, x); return m.kind === 'lightgbm-regression' ? s : 1 / (1 + Math.exp(-s));
+}
 
 // ---------- features (mirror of tools/daily.py) ----------
 const f32 = Math.fround, NaNv = NaN;
@@ -130,8 +133,9 @@ export function featuresLastDay(days, types, seeds = {}) {
 }
 
 export function pick(rows) {
-  const sc = rows.map(r => ({ ...r, up: predict(r.x, model('up')), big: predict(r.x, model('big')), reg: predict(r.x, model('reg')) }));
-  const cand = [...new Set(['up', 'big', 'reg'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
+  // 2026-11-30: average of 5 seeds (a single model's picks swung 74-84% right in 2024 by seed alone; the average is steady)
+  const sc = rows.map(r => ({ ...r, up: predict(r.x, model('up5')), big: predict(r.x, model('big5')), reg: 0 }));
+  const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
   const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
   const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
   const strip = r => r && { s: r.s, p: Math.round(r.up * 1000) / 1000, big: Math.round(r.big * 1000) / 1000, reg: Math.round(r.reg * 1000) / 1000, combo: Math.round(r.combo * 1000) / 1000, c: r.c, vol20: Math.round(r.vol20 * 10000) / 10000 };
@@ -450,6 +454,6 @@ export function start() {
   if (!on() || timer) return false;
   timer = setInterval(() => tick(), 60e3); setTimeout(() => tick(), 20e3);
   // one dry run at startup: proves the pack loads and picks can be made (no orders)
-  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model().trainedThrough, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
+  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model('up5').trainedThrough, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
   return true;
 }

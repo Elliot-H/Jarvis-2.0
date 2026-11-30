@@ -928,3 +928,9 @@ tp = clip(1 x vol20, 2%, 12%) instead of a flat 4%: 83.7/87.4/84.2% right (2026 
 Limit buys below the open: fewer fills, no clear gain. Bigger multiples (1.5x-3x) raise profit but drop accuracy below 80%.
 Live: VERS.P.tpVol, tpFor(); lots store tpPct (the open LVS lot keeps its 4%). Shadow uses the same target.
 - Re-check with the new target: stop 35% still best (20/25/50% equal or worse); 2-3 picks a day lower accuracy and profit (81.9-85.4%). Keep 1 pick/day.
+
+## Robustness (2026-11-30 evening) - IMPORTANT for bet sizing
+- tools/seeds.py: the same rule retrained with 5 random seeds: 2024 73.9-83.7% right (-10% to +13%), 2025 84.4-88.6% (+16 to +26%), 2026 79.0-84.2% (+6 to +17%). Seed 7 (the live model) was the luckiest every year.
+- tools/avgseeds.py: averaging 5 seeds steadies it: 2024 79.1-80.6% (+7 to +11%), 2025 86.9-89.0% (+21 to +27%), 2026 79.9-80.7% (+8 to +9%). ADOPTED live: elis-swing20-{up5,big5}.json (tools/final5.py), candidates = top 40 by up and big (reg dropped). Server pick verified vs Python (GOOGL for 2026-11-27).
+- Realistic expectation: ~80-87% right, +7% to +27% a year at 1/20 per pick.
+- Also tested, not adopted: market mood input (worse: 2025 73.6%), hold 10/15 days (lower accuracy), 2016-2021 history from Alpaca (request ap1; tools/daily_long.py + research_long.py; similar accuracy, much less profit). Massive plan history starts Dec 2021.

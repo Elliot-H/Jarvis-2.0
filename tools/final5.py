@@ -1,0 +1,18 @@
+import pandas as pd, numpy as np, lightgbm as lgb, json
+SRC = open('honest.py').read().split("P = dict(")[0]; exec(SRC)
+ret20 = (J.c20 / J.o1 - 1); labs = {'up': lab, 'big': (ret20 > 0.05).astype(float).where(ret20.notna())}
+P = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=2, objective='binary')
+def node(n):
+    if 'leaf_value' in n: return n['leaf_value']
+    return [n['split_feature'], n['threshold'], 1 if n['default_left'] else 0, {'None': 0, 'Zero': 1, 'NaN': 2}[n['missing_type']], node(n['left_child']), node(n['right_child'])]
+last = D.d.max(); sel = D.d == last; chk = pd.DataFrame({'s': D.s[sel].values, 'vol20': X.vol20[sel].values, 'range': X.range[sel].values})
+for name, l in labs.items():
+    tr = l.notna(); subs = []; ps = []
+    for sd in [1, 2, 3, 4, 5]:
+        m = lgb.train({**P, 'seed': sd}, lgb.Dataset(X[tr], l[tr]), 300); subs.append([node(t['tree_structure']) for t in m.dump_model()['tree_info']]); ps.append(m.predict(X[sel]))
+    json.dump(dict(kind='lightgbm-binary-avg', target=name + ' (average of 5 seeds)', features=list(X.columns), trainedThrough=str(D.d[tr].max()), rows=int(tr.sum()), ensemble=subs), open(f'swing20-{name}5.json', 'w'), separators=(',', ':'))
+    chk[name] = np.mean(ps, axis=0); print(name, 'done', flush=True)
+c = pd.concat([chk.sort_values(k, ascending=False).head(40) for k in ['up', 'big']]).drop_duplicates('s')
+c['combo'] = c.up.rank(pct=True) + c.big.rank(pct=True)
+print('PICK', last, c[(c.up >= .6) & (c.vol20 >= .02) & (c.range >= .015)].sort_values('combo', ascending=False)[['s', 'up', 'big', 'combo']].head(3).round(4).values.tolist())
+chk.to_csv('swing20-check5.csv', index=False)
