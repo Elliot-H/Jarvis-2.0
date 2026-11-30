@@ -45,8 +45,9 @@ globalThis.fetch = async (url, o = {}) => { const p = new URL(url).pathname, j =
   if (p.startsWith('/v2/orders/')) return j(orders[p.split('/')[3]]);
   return j({}); };
 const St = { picks: {}, lots: [] };
-await SW.enter(St, '2026-11-30', 'P', { s: 'AAA', p: 0.6, big: 0.55, c: 50, signal: '2026-11-27' });
-await SW.enter(St, '2026-12-01', 'P', { s: 'BBB', p: 0.6, big: 0.55, c: 20, signal: '2026-11-30' });
+await SW.enter(St, '2026-11-30', 'P', { s: 'AAA', p: 0.6, big: 0.55, c: 50, vol20: 0.04, signal: '2026-11-27' });
+await SW.enter(St, '2026-12-01', 'P', { s: 'BBB', p: 0.6, big: 0.55, c: 20, vol20: 0.5, signal: '2026-11-30' });
+assert.equal(St.lots[1].tpPct, 0.12, 'take profit capped at 12%'); assert.equal(SW.tpFor('P', 0.01), 0.02, 'take profit floor 2%');
 assert.equal(St.lots[0].qty, 3, '1/20 of the $3,000 book at $50');
 for (const id of ['o1', 'o2']) Object.assign(orders[id], { status: 'filled', filled_avg_price: id === 'o1' ? '50' : '20', filled_qty: orders[id].qty });
 await SW.manage(St, '2026-12-01', 600, false);

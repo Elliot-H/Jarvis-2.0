@@ -922,3 +922,8 @@ elis-swing20.js picks the SI version daily (models elis-swing20-{up,big}_si.json
 - tools/research_earn.py: earnings days from Massive news headlines (data request kind earn_news, en1: 217k headlines, 15k earnings days on 2,951 stocks; weak coverage). As features: 79.5/83.7/81.1%, +12/+17/+10%. Skipping picks with a report due in the hold: 80.9/83.0/82.3%.
 - tools/sector.py: industry (SIC 2-digit, request kind details, dt2) cap of 1/2/3 open picks per industry: same accuracy, fewer trades, less profit, slightly smaller drawdowns.
 - Massive client: 404 no longer retried (delisted tickers).
+
+## Take profit = daily swing (2026-11-30, tools/tweaks.py) - ADOPTED
+tp = clip(1 x vol20, 2%, 12%) instead of a flat 4%: 83.7/87.4/84.2% right (2026 blind) vs 82.4/84.6/82.3%; profit +12.7/+24.3/+17.3% vs +14.7/+22.0/+17.1%.
+Limit buys below the open: fewer fills, no clear gain. Bigger multiples (1.5x-3x) raise profit but drop accuracy below 80%.
+Live: VERS.P.tpVol, tpFor(); lots store tpPct (the open LVS lot keeps its 4%). Shadow uses the same target.
