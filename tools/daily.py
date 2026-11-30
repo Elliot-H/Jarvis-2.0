@@ -95,6 +95,18 @@ df['y'] = df.d.str[:4]
 keep = f['ret20'].notna() & (f['vol20'] >= 0.012) & (df.groupby('d')['v'].rank(ascending=False) <= TOPN).values
 X = f[keep]; D = df.loc[keep, ['d', 's', 'y']]; TT = T[keep]
 print('rows', len(X), 'features', len(FEATS), flush=True)
+if 'final' in sys.argv:
+    lab = TT['up20']; tr = lab.notna()
+    m = lgb.train(P_FINAL := dict(objective='binary', learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=2, seed=7), lgb.Dataset(X[tr], lab[tr]), num_boost_round=300)
+    dm = m.dump_model()
+    def node(n):
+        if 'leaf_value' in n: return n['leaf_value']
+        return [n['split_feature'], n['threshold'], 1 if n['default_left'] else 0, {'None': 0, 'Zero': 1, 'NaN': 2}[n['missing_type']], node(n['left_child']), node(n['right_child'])]
+    model = dict(kind='lightgbm-binary', target='up20 (close in 20 trading days above today close)', features=FEATS, trainedThrough=str(D.d[tr].max()), rows=int(tr.sum()), trees=[node(t['tree_structure']) for t in dm['tree_info']])
+    json.dump(model, open(f'{OUT}/swing20-model.json', 'w'), separators=(',', ':'))
+    last = D.d.max(); sel = D.d == last
+    chk = X[sel].copy(); chk['s'] = D.s[sel].values; chk['p'] = m.predict(X[sel]); chk.to_csv(f'{OUT}/swing20-check.csv', index=False)
+    print('final model', model['trainedThrough'], model['rows'], 'check day', last, int(sel.sum()), flush=True); sys.exit(0)
 if 'dump' in sys.argv: pd.to_pickle((X, D, TT, df[['d','s','o','h','l','c','v']]), f'{OUT}/daily-built.pkl'); sys.exit(0)
 P = dict(objective='binary', learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=2)
 years = sorted(D.y.unique()); res = {}
