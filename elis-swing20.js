@@ -24,7 +24,10 @@ const TOPN = 1500, LOAD = TOPN + 400, HOLD = 20;
 //   candidates = top 40 by each model (up, big, reg); score = rank of "up" + rank of "big" among them; only stocks still moving
 //   (20-day volatility >= 2%, day range >= 1.5%) with up >= 50%; buy the best one at the open; sell at +8% (limit) or -35% (stop),
 //   else at the close of the 20th trading day. 1/20 of the account per pick.
-export const VERS = { P: { K: 1, stop: 0.35, tp: 0.08, slots: 20 } };
+// PRIME-80 (Owner 2026-11-29 "get to 80% accuracy first, then raise the investment %"): same picks, up >= 60%, +4% take profit.
+//   chosen on 2024-2025 (>= 78% right both years), 2026 blind: 82.4 / 84.6 / 82.3% right, +15 / +22 / +17%, worst drawdown ~5%.
+//   ELIS_SWING20_SLOTS sets the bet size (20 = 1/20 of the account per pick); lower it to raise the investment % once live results confirm.
+export const VERS = { P: { K: 1, stop: 0.35, tp: 0.04, minUp: 0.6, slots: Number(process.env.ELIS_SWING20_SLOTS || 20) } };
 export const on = () => process.env.ELIS_SWING20 !== '0' && E.enabled() && DB.on();
 export const status = { building: false, built: '', rows: 0, error: '', lastTick: '' };
 
@@ -127,7 +130,7 @@ export function pick(rows) {
   const sc = rows.map(r => ({ ...r, up: predict(r.x, model('up')), big: predict(r.x, model('big')), reg: predict(r.x, model('reg')) }));
   const cand = [...new Set(['up', 'big', 'reg'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
   const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
-  const ok = cand.filter(c => c.up >= 0.5 && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
+  const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
   const strip = r => r && { s: r.s, p: Math.round(r.up * 1000) / 1000, big: Math.round(r.big * 1000) / 1000, reg: Math.round(r.reg * 1000) / 1000, combo: Math.round(r.combo * 1000) / 1000, c: r.c };
   return { P: ok.slice(0, VERS.P.K).map(strip), top: ok.slice(0, 10).map(strip), scored: rows.length };
 }
@@ -337,7 +340,7 @@ async function tick() {
         const { rows, days } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows);
         for (const k of Object.keys(VERS)) for (const x of pk[k]) x.signal = prev;
         S.picks[date] = { signal: prev, days, candidates: rows.length, ...pk, at: new Date().toISOString() }; status.built = date; status.rows = rows.length; status.error = ''; save(S);
-        await E.tellOut('swing20 picks', `From ${prev} close: ${pk.P.map(x => `${x.s} (up ${Math.round(x.p * 100)}%, big-move ${Math.round(x.big * 100)}%)`).join(', ') || 'no pick today'}. Buying at the open; +8% take profit, -35% stop, 20 days max.`);
+        await E.tellOut('swing20 picks', `From ${prev} close: ${pk.P.map(x => `${x.s} (up ${Math.round(x.p * 100)}%, big-move ${Math.round(x.big * 100)}%)`).join(', ') || 'no pick today'}. Buying at the open; +4% take profit, -35% stop, 20 days max.`);
       } catch (e) { status.error = e.message; E.noteOut('swing20 build: ' + e.message); } finally { status.building = false; }
     }
     if (!c.is_open) return;

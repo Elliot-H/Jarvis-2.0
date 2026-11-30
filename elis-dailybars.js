@@ -162,3 +162,23 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
     st.fullDone = req.id; saveState(st); log(`full history ${req.id}: published ${chunks.length} chunks`); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
+
+// ===== which extra Massive data this plan has (earnings, financials, short interest, options, dividends...) =====
+export const probeResult = {};
+export async function probeData() {
+  const tries = {
+    earnings_benzinga: '/benzinga/v1/earnings?ticker=AAPL&limit=5', financials: '/vX/reference/financials?ticker=AAPL&limit=2',
+    short_interest: '/stocks/v1/short-interest?ticker=AAPL&limit=5', short_volume: '/stocks/v1/short-volume?ticker=AAPL&limit=5',
+    dividends: '/v3/reference/dividends?ticker=AAPL&limit=5', splits: '/v3/reference/splits?ticker=AAPL&limit=5',
+    analyst_ratings: '/benzinga/v1/ratings?ticker=AAPL&limit=5', guidance: '/benzinga/v1/guidance?ticker=AAPL&limit=5',
+    options_contracts: '/v3/reference/options/contracts?underlying_ticker=AAPL&limit=5', options_snapshot: '/v3/snapshot/options/AAPL?limit=5',
+    ticker_events: '/vX/reference/tickers/AAPL/events', related: '/v1/related-companies/AAPL', ipos: '/vX/reference/ipos?limit=5',
+    float: '/stocks/vX/float?ticker=AAPL', indicators_rsi: '/v1/indicators/rsi/AAPL?timespan=day&limit=5',
+  };
+  for (const [k, p] of Object.entries(tries)) {
+    try { const u = new URL(BASE() + p); u.searchParams.set('apiKey', KEY()); const r = await fetch(u, { signal: AbortSignal.timeout(30000) }); const t = await r.text(); let n = null; try { const j = JSON.parse(t); n = Array.isArray(j.results) ? j.results.length : j.results ? 1 : 0; } catch {}
+      probeResult[k] = { status: r.status, items: n, sample: t.slice(0, 160) };
+    } catch (e) { probeResult[k] = { error: e.message }; }
+  }
+  return probeResult;
+}

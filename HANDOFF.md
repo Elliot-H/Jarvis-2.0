@@ -891,3 +891,8 @@ Chosen: combo score (rank up + rank big within the top-40 candidates of each mod
 ## Prime add-on tests (2026-11-29, tools/improve.py; chosen on 2024-25, 2026 blind)
 None beat plain Prime: market filters (breadth, 5/20-day market trend), event timing, 52-week-high, dip/run-up, news-today, higher score cut-offs all equal or worse.
 "Size by score" looked like 2x profit but is just ~1.8x bigger bets (same result as equal size x 1.83, more drawdown). Not adopted.
+
+## PRIME-80 live (2026-11-29 22:00)
+Owner: reach 80% accuracy first, then raise the investment %. Same Prime picks, up >= 0.6, take profit +4% (stop -35%, 20 days): chosen on 2024-25 (>= 78% both), 2026 blind 82.3% right; +15/+22/+17%, max drawdown ~5%.
+Bet size: ELIS_SWING20_SLOTS (default 20 = 1/20 per pick); halve it to double the size once live results hold.
+Data probe: /elis-report massiveData lists which extra Massive endpoints this plan has (earnings, financials, short interest, options...).

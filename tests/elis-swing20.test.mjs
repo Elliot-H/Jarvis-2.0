@@ -26,7 +26,7 @@ const m = new Map(ref.map(x => [x.s, x]));
 for (const g of got) { const e = m.get(g.s); assert(e, g.s); g.x.forEach((v, j) => assert(Object.is(v, e.x[j]) || Math.abs(v - e.x[j]) < 1e-9, `${g.s} ${SW.model().features[j]}: ${v} vs ${e.x[j]}`)); }
 assert(!got.some(g => types[g.s] !== 'CS'), 'common stocks only');
 // pick: A = most sure, M = most sure among stocks still moving
-const pk = SW.pick(got); assert(pk.P.length <= 1 && pk.top.length <= 10 && pk.P.every(x => x.p >= 0.5), 'picks'); assert(pk.top.every((t, i, a) => !i || a[i - 1].combo >= t.combo), 'sorted by score');
+const pk = SW.pick(got); assert(pk.P.length <= 1 && pk.top.length <= 10 && pk.P.every(x => x.p >= 0.6), 'picks'); assert(pk.top.every((t, i, a) => !i || a[i - 1].combo >= t.combo), 'sorted by score');
 // tree walk: NaN goes the default way
 SW.setModel({ features: SW.model().features, trees: [[0, 0.5, 1, 2, 1, -1]] });
 assert.equal(SW.predict([0.4], { kind: 'lightgbm-regression', trees: [[0, 0.5, 1, 2, 0.3, -0.2], 0.1] }), 0.4, 'regression model sums leaves');
@@ -50,10 +50,10 @@ await SW.enter(St, '2026-12-01', 'P', { s: 'BBB', p: 0.6, big: 0.55, c: 20, sign
 assert.equal(St.lots[0].qty, 100, '1/20 of $100k at $50');
 for (const id of ['o1', 'o2']) Object.assign(orders[id], { status: 'filled', filled_avg_price: id === 'o1' ? '50' : '20', filled_qty: orders[id].qty });
 await SW.manage(St, '2026-12-01', 600, false);
-const oc = orders[St.lots[0].ocoId]; assert(oc.order_class === 'oco' && oc.take_profit.limit_price === '54.00' && oc.stop_loss.stop_price === '32.50', 'OCO +8% / -35%');
-Object.assign(oc, { status: 'filled', filled_avg_price: '54' });
+const oc = orders[St.lots[0].ocoId]; assert(oc.order_class === 'oco' && oc.take_profit.limit_price === '52.00' && oc.stop_loss.stop_price === '32.50', 'OCO +4% / -35%');
+Object.assign(oc, { status: 'filled', filled_avg_price: '52' });
 await SW.manage(St, '2026-12-03', 700, false);
-assert(St.lots[0].status === 'closed' && St.lots[0].pnl === 400 && /take profit/.test(St.lots[0].why), 'take profit closes the lot');
+assert(St.lots[0].status === 'closed' && St.lots[0].pnl === 200 && /take profit/.test(St.lots[0].why), 'take profit closes the lot');
 await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 51, false);
 assert(St.lots[1].exitId && orders[St.lots[1].ocoId].status === 'canceled', 'day-20 exit cancels the OCO and sells');
 Object.assign(orders[St.lots[1].exitId], { status: 'filled', filled_avg_price: '21' }); await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 52, false);
