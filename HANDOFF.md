@@ -868,3 +868,9 @@ Server: elis-dailybars.js publishes elis/daily/YEAR.partK + manifest + tickers.j
 - 20-day "up" on the day's top pick: 62.7 / 72.4 / 79.8% (2024/2025/2026). Long-only, 15% stop, 1/20 of account per day ladder from $3k: 2024 +31% (65.7% right), 2025 +137% (69.8%), 2026 +1.9% (88.6%).
 - Catch: the 2026 high-accuracy picks are mostly pending-takeover stocks pinned to the deal price (ACLX, CRNX, APLS, RAPT, HZO...): ~89% wins of ~0.3%. Merger-arb, small edge, breaks on a failed deal.
 Next: strip pinned deal stocks (20-day vol collapse after a takeover gap) to measure the underlying edge; then paper-trade the 20-day ladder.
+
+## Swing20 live on paper (2026-11-29, "best as of now")
+`elis-swing20.js` trades the multi-day study: picks built 7:00 ET from the previous close, buys 9:31, -15% GTC stop, sells at the 20th trading day's close; versions A (accuracy) and M (money); 1/40 account each; tags elisd-A/M- (invisible to the day-trading panel, Wave skips symbols it holds).
+- Model: elis-swing20-model.json, LightGBM 300 trees on 1.53M rows through 2026-10-29. Retrain: `python3 tools/daily.py 1500 final` (needs elis/daily export) then copy swing20-model.json.
+- Features on the server come from a binary rolling pack (elis/swing20/pack.json -> pack-DATE.partK, 262 rows/stock + event seeds), extended each morning from Massive and re-published. Verified identical to Python (max prediction diff 1e-16) incl. day-by-day rolling; tests/elis-swing20.test.mjs.
+- Server path: 0.6 s, < 200 MB heap.

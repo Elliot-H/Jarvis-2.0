@@ -21,7 +21,7 @@ export const status = { running: false, year: '', day: '', days: 0, calls: 0, er
 function loadState() { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { done: [], noData: [], manifest: { years: {} } }; } }
 function saveState(s) { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(SF, JSON.stringify(s)); } catch {} }
 
-async function get(url) {
+export async function get(url) {
   for (let i = 0; ; i++) {
     try {
       status.calls++; const u = new URL(url.startsWith('http') ? url : BASE() + url); if (!u.searchParams.get('apiKey')) u.searchParams.set('apiKey', KEY());
@@ -43,7 +43,7 @@ function etParts(ms) {
   return { date: et.toISOString().slice(0, 10), bucket: mins < 570 ? 0 : mins < 960 ? 1 : 2 };
 }
 
-async function newsDay(date) {
+export async function newsDay(date) {
   // every headline published on this ET calendar day (UTC window padded, bucketed by ET date)
   const out = {}; let url = `/v2/reference/news?${new URLSearchParams({ 'published_utc.gte': `${date}T04:00:00Z`, 'published_utc.lt': new Date(Date.parse(date) + 86400e3 + 5 * 3600e3).toISOString().slice(0, 19) + 'Z', order: 'asc', sort: 'published_utc', limit: '1000' })}`, pages = 0;
   while (url && pages++ < 40) {
@@ -60,7 +60,7 @@ async function newsDay(date) {
   return out;
 }
 
-async function barsDay(date) {
+export async function barsDay(date) {
   const j = await get(`/v2/aggs/grouped/locale/us/market/stocks/${date}?adjusted=true&include_otc=false`);
   if (!j) return null; if (j.refused) return { refused: true };
   const b = {};
@@ -111,7 +111,7 @@ export async function run({ log = () => {}, par = 6 } = {}) {
   } finally { status.running = false; }
 }
 // common-stock list (type CS, active and delisted) so funds and leveraged ETFs can be left out of the study
-async function tickerTypes(log) {
+export async function tickerTypes(log) {
   const out = {};
   for (const active of ['true', 'false']) {
     let url = `/v3/reference/tickers?${new URLSearchParams({ market: 'stocks', active, limit: '1000' })}`, pages = 0;
