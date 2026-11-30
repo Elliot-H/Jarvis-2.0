@@ -438,6 +438,6 @@ export function start() {
   if (!on() || timer) return false;
   timer = setInterval(() => tick(), 60e3); setTimeout(() => tick(), 20e3);
   // one dry run at startup: proves the pack loads and picks can be made (no orders)
-  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model().trainedThrough }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
+  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model().trainedThrough, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
   return true;
 }
