@@ -142,8 +142,10 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
-    const chunks = [];
-    for (let c0 = 0; c0 < req.syms.length; c0 += 150) {
+    const pub = async (p, b) => { let r = ''; for (let t = 0; t < 4; t++) { r = await L.publish(p, b); if (r === 'ok') return r; fullStatus.lastError = `${p}: ${r}`; await pause(3000 * (t + 1)); } return r; };
+    // resume: chunks already published for this request are kept
+    const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks; fullStatus.done = chunks.length * 150;
+    for (let c0 = chunks.length * 150; c0 < req.syms.length; c0 += 150) {
       const out = {}, group = req.syms.slice(c0, c0 + 150);
       for (let i = 0; i < group.length; i += par) {
         await Promise.all(group.slice(i, i + par).map(async s => {
@@ -153,10 +155,10 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
         }));
       }
       const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
-      for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error(`publish c${k} part ${i}: ${r}`); }
-      chunks.push(parts); log(`full history ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
+      for (let i = 0; i < parts; i++) { const r = await pub(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error(`publish c${k} part ${i}: ${r}`); }
+      chunks.push(parts); saveState(st); log(`full history ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
     }
-    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, syms: req.syms.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    const r = await pub(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, syms: req.syms.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.fullDone = req.id; saveState(st); log(`full history ${req.id}: published ${chunks.length} chunks`); return 'ok';
-  } finally { fullStatus.running = false; }
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
