@@ -303,7 +303,7 @@ export function start(opts = {}) {
 }
 
 export function status() {
-  return { running: !!timer && !S.halted, mode: mode(), enabled: enabled(), symbol: CFG.symbol, halted: S.halted, day: S.day, levels: S.levels, tradedToday: S.traded, openOrder: S.orderId, todaysTrade: S.trade || null, lastError: S.lastError, lastCheckSecondsAgo: S.lastTick ? Math.round((Date.now() - S.lastTick) / 1000) : null, recentTrades: S.history.slice(0, 10), log: S.log.slice(0, 12), rules: `QQQ, sweep of Asia/London/pre-market high or low 9:30-11:00 ET, then first 1-min fair value gap reversal; stop past the sweep, target ${CFG.rr}R; ${CFG.riskPct}% risk; flat 15:55; daily loss stop ${CFG.dailyLossPct}%; off at ${CFG.maxDrawdownPct}% drawdown.` };
+  return { running: !!timer && timer !== 'off' && !S.halted, mode: mode(), enabled: enabled(), symbol: CFG.symbol, halted: S.halted, day: S.day, levels: S.levels, tradedToday: S.traded, openOrder: S.orderId, todaysTrade: S.trade || null, lastError: S.lastError, lastCheckSecondsAgo: S.lastTick ? Math.round((Date.now() - S.lastTick) / 1000) : null, recentTrades: S.history.slice(0, 10), log: S.log.slice(0, 12), rules: `QQQ, sweep of Asia/London/pre-market high or low 9:30-11:00 ET, then first 1-min fair value gap reversal; stop past the sweep, target ${CFG.rr}R; ${CFG.riskPct}% risk; flat 15:55; daily loss stop ${CFG.dailyLossPct}%; off at ${CFG.maxDrawdownPct}% drawdown.` };
 }
 
 // Backtest on Alpaca history (same strategy code). days = trading sessions to test.
