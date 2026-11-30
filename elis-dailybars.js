@@ -126,3 +126,37 @@ export async function typesNow({ log = () => {} } = {}) {
   st.types = new Date().toISOString(); saveState(st); return 'ok';
 }
 export const allDone = () => { const st = loadState(); return !!st.types && YEARS().every(y => st.done.includes(y) || st.noData.includes(y)); };
+
+// ===== full price history per symbol (unfiltered), so study exits see crashes below $5 / volume drops =====
+// The day files keep only liquid stocks (>= $5, >= $5M traded); a pick that crashes out of that list would vanish from the study
+// and flatter it. Request file elis/daily/req.json {id, syms:[...], from, to} on elis-reports; result elis/daily/full-<id>.partK
+// (gzip JSON {SYM: [[date, o, h, l, c, v], ...]}) + full-<id>.json manifest.
+export const fullStatus = { id: '', running: false, done: 0, total: 0, errors: 0, lastError: '' };
+async function ghRaw(p) {
+  const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO || 'Elliot-H/Jarvis-2.0'}/contents/${p}?ref=elis-reports`, { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw' }, signal: AbortSignal.timeout(60000) });
+  if (r.status === 404) return null; if (!r.ok) throw new Error(`github ${r.status} ${p}`); return Buffer.from(await r.arrayBuffer());
+}
+export async function fullNow({ log = () => {}, par = 8 } = {}) {
+  if (fullStatus.running || !on()) return 'busy'; const raw = await ghRaw('elis/daily/req.json'); if (!raw) return 'no request';
+  const req = JSON.parse(raw.toString()), st = loadState(); if (st.fullDone === req.id) return 'done';
+  Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
+  try {
+    // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
+    const chunks = [];
+    for (let c0 = 0; c0 < req.syms.length; c0 += 150) {
+      const out = {}, group = req.syms.slice(c0, c0 + 150);
+      for (let i = 0; i < group.length; i += par) {
+        await Promise.all(group.slice(i, i + par).map(async s => {
+          const rows = []; let url = `/v2/aggs/ticker/${encodeURIComponent(s)}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
+          while (url && pages++ < 5) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; } for (const b of j.results || []) rows.push([new Date(b.t - 5 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]); url = j.next_url || ''; }
+          out[s] = rows; fullStatus.done++;
+        }));
+      }
+      const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+      for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error(`publish c${k} part ${i}: ${r}`); }
+      chunks.push(parts); log(`full history ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, syms: req.syms.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`full history ${req.id}: published ${chunks.length} chunks`); return 'ok';
+  } finally { fullStatus.running = false; }
+}

@@ -457,7 +457,7 @@ export async function blindNow() {   // Owner: test against blind charts and giv
   } catch (e) { await E.tellOut('blind test error', e.message); return e.message; } finally { blindBusy = false; }
 }
 // multi-day study data: Massive full-market daily bars + daily news, published year by year for the off-server model
-let barsBusy = false;
+let barsBusy = false, fullCheckAt = 0;
 export async function barsNow() {
   if (barsBusy) return 'busy'; barsBusy = true;
   try { const r = await DBARS.run({ log: m => note(m) }); if (DBARS.allDone()) await E.tellOut('Elis: multi-day data is in', `Daily bars + news published for ${DBARS.status.done.sort().join(', ')}. Running the multi-day model now.`); return r; }
@@ -470,6 +470,7 @@ async function learnTick() {
   if (!exportBusy && !exportDone) { exportDone = true; void exportSamples(); }
   if (!newsBusy && !newsDone && !simBusy && NEWS.massiveOn()) void newsNow();
   if (!barsBusy && DBARS.on() && !DBARS.allDone()) void barsNow();
+  if (DBARS.on() && !DBARS.fullStatus.running && Date.now() - fullCheckAt > 10 * 60e3) { fullCheckAt = Date.now(); void DBARS.fullNow({ log: m => note(m) }).catch(e => note('full history: ' + e.message)); }
   if (newsBusy) return;   // news backfill first: older-year replays wait (they would compete for the same data lane)
   if (simBusy) return;
   if (!ipoBusy && !IPO.lastReport() && !marketHours()) void ipoNow();
