@@ -934,3 +934,6 @@ Live: VERS.P.tpVol, tpFor(); lots store tpPct (the open LVS lot keeps its 4%). S
 - tools/avgseeds.py: averaging 5 seeds steadies it: 2024 79.1-80.6% (+7 to +11%), 2025 86.9-89.0% (+21 to +27%), 2026 79.9-80.7% (+8 to +9%). ADOPTED live: elis-swing20-{up5,big5}.json (tools/final5.py), candidates = top 40 by up and big (reg dropped). Server pick verified vs Python (GOOGL for 2026-11-27).
 - Realistic expectation: ~80-87% right, +7% to +27% a year at 1/20 per pick.
 - Also tested, not adopted: market mood input (worse: 2025 73.6%), hold 10/15 days (lower accuracy), 2016-2021 history from Alpaca (request ap1; tools/daily_long.py + research_long.py; similar accuracy, much less profit). Massive plan history starts Dec 2021.
+
+## 2026-12-01: 1-share rule
+AVGO ($324) was skipped: 1/20 of the $3,000 book is $150. Now a pick gets 1 share when the slot is under one share but one share is <= 15% of the book (else skipped). Today's skipped AVGO is retried once before 11:00 ET.

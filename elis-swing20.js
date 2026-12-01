@@ -354,7 +354,9 @@ export async function enter(S, date, v, pk) {
   if (!pk) return;
   if (S.lots.some(l => l.v === v && l.entryDay === date && l.sym === pk.s)) return;
   const a = await E.api(E.BASE, '/v2/account'), bp = +a.buying_power, B = book(S);
-  const qty = Math.floor(Math.min(B.equity / VERS[v].slots, B.cash, bp * 0.9) / pk.c);
+  let qty = Math.floor(Math.min(B.equity / VERS[v].slots, B.cash, bp * 0.9) / pk.c);
+  // small book (Owner's $3,000): a pick priced above the 1/20 slot still gets 1 share if that is at most 15% of the book
+  if (qty < 1 && pk.c <= Math.min(B.cash, 0.15 * B.equity, bp * 0.9)) qty = 1;
   const lot = { v, sym: pk.s, p: pk.p, signal: pk.signal, entryDay: date, qty, refPx: pk.c, tpPct: tpFor(v, pk.vol20), status: 'skipped', why: '' };
   if (qty < 1) { lot.why = `size under 1 share (book cash $${B.cash})`; S.lots.push(lot); return; }
   try { const pos = await E.api(E.BASE, `/v2/positions/${pk.s}`); if (pos && !S.lots.some(l => l.sym === pk.s && l.status === 'open')) { lot.why = 'held by another strategy'; S.lots.push(lot); return; } } catch (e) { if (e.status !== 404) throw e; }
@@ -445,6 +447,8 @@ async function tick() {
     }
     if (!c.is_open) return;
     const P = S.picks[date];
+    // one retry for picks skipped as too small before the 1-share rule existed (2026-12-01)
+    if (P && P.entered && !P.sizeRetried && now.min < 11 * 60) { const sk = S.lots.filter(l => l.entryDay === date && l.status === 'skipped' && /^size under/.test(l.why || '')); if (sk.length) { S.lots = S.lots.filter(l => !sk.includes(l)); P.entered = false; P.sizeRetried = true; } }
     if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true; for (const v of Object.keys(VERS)) for (const pk of [].concat(P[v] || [])) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); }
     await manage(S, date, now.min, Date.parse(c.next_close) - Date.now() < 5 * 60e3);
     save(S);
