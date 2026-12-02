@@ -144,6 +144,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   const req = JSON.parse(raw.toString()), st = loadState(); if (st.fullDone === req.id) return 'done';
   if (req.kind === 'alpaca_bars') return alpacaBars(req, st, log);
   if (req.kind === 'alpaca_intraday') return alpacaIntraday(req, st, log);
+  if (req.kind === 'sec_earn') return secEarnings(req, st, log);
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
@@ -161,6 +162,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
             : kind === 'details' ? `/v3/reference/tickers/${T}`
             : kind === 'dividends' ? `/v3/reference/dividends?ticker=${T}&limit=1000&order=asc&sort=ex_dividend_date`
             : kind === 'related' ? `/v1/related-companies/${T}`
+            : kind === 'splits' ? `/v3/reference/splits?ticker=${T}&limit=1000&order=asc&sort=execution_date`
             : kind === 'earn_news' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
           while (url && pages++ < (kind === 'earn_news' ? 300 : 20)) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
@@ -170,6 +172,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
               : kind === 'float' ? [b.effective_date, b.free_float, b.free_float_percent]
               : kind === 'dividends' ? [b.ex_dividend_date, b.cash_amount, b.frequency, b.declaration_date]
               : kind === 'related' ? [b.ticker]
+              : kind === 'splits' ? [b.execution_date, b.split_from, b.split_to]
               : kind === 'earn_news' ? (EARN_RE.test(b.title || '') ? [b.published_utc, (b.title || '').slice(0, 90)] : null)
               : [new Date(b.t + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]);
             url = j.next_url || ''; }
@@ -265,5 +268,29 @@ async function alpacaIntraday(req, st, log) {
     for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c0.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
     const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks: [parts], items: req.items.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.fullDone = req.id; saveState(st); log(`alpaca intraday ${req.id}: ${req.items.length} done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
+
+// ===== SEC EDGAR earnings-release dates (8-K item 2.02), free; polite: identified User-Agent, <= 5 requests/second =====
+async function secEarnings(req, st, log) {
+  const UA = process.env.ELIS_SEC_CONTACT || 'Elis research Elliot-H@users.noreply.github.com';
+  const sec = async url => { for (let t = 0; t < 4; t++) { const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) }); if (r.ok) return r.json(); fullStatus.lastError = `${r.status} ${url}`; if (r.status === 404) return null; await pause(2000 * (t + 1)); } return null; };
+  Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: 0, errors: 0 });
+  try {
+    const map = await sec('https://www.sec.gov/files/company_tickers.json'); if (!map) throw new Error('SEC ticker map refused: ' + fullStatus.lastError);
+    const cik = {}; for (const v of Object.values(map)) cik[v.ticker] = String(v.cik_str).padStart(10, '0');
+    const syms = (req.syms || []).filter(s => cik[s]); fullStatus.total = syms.length; const out = {};
+    for (const s of syms) {
+      const j = await sec(`https://data.sec.gov/submissions/CIK${cik[s]}.json`); await pause(220);
+      if (!j) { fullStatus.errors++; fullStatus.done++; continue; }
+      const r = j.filings?.recent || {}, rows = [];
+      for (let i = 0; i < (r.form || []).length; i++) if (/^8-K/.test(r.form[i]) && /(^|,)2\.02/.test(r.items?.[i] || '')) rows.push([r.filingDate[i], r.acceptanceDateTime?.[i] || null]);
+      out[s] = rows; fullStatus.done++;
+      if (fullStatus.done % 500 === 0) log(`sec earnings: ${fullStatus.done}/${fullStatus.total}`);
+    }
+    const buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+    for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c0.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks: [parts], syms: Object.keys(out).length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`sec earnings ${req.id}: ${Object.keys(out).length} stocks`); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
