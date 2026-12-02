@@ -963,3 +963,5 @@ Inputs added: for ret5/ret20/ret60, the stock's industry average (SIC 2-digit, M
 Seeds 1-5: 81.9/87.1/80.0% right, +11.8/+21.3/+9.6 (live 80.6/86.9/79.9, +9.5/+17.9/+8.0). Seeds 11-15: 80.8/88.4/84.4%, +5.2/+25.2/+17.5 (live 79.1/89.0/80.7, +6.2/+23.1/+6.7).
 10-seed average: 2024 81.4% +8.5 vs 79.9% +7.9; 2025 87.8% +23.3 vs 88.0% +20.5; 2026 82.2% +13.6 vs 80.3% +7.4.
 Live: models elis-swing20-{up,big}5s.json; industry codes elis-reports elis/swing20/sic2.json (loaded weekly); withIndustry() in elis-swing20.js; falls back to up5/big5 if codes are missing. Server pick verified = Python (HL for 2026-11-27).
+- Entry timing (tools/entry.py, Alpaca 5-min bars, request in1, 1,973 pick-days): open 80.6/86.9/79.9% +9.5/+17.9/+8.1 (matches the study exactly); 9:45 80.2/85.7/80.8% +9.1/+15.2/+10.6; 10:00 worse; limit at prior close fills ~82% of picks, 80.3/86.9/81.0% +8.6/+16.9/+7.5. Keep buying at the open.
+- 2026-12-02 09:31: ASST 19 sh @ 15.23 (1/10 of the book), OCO 16.25 / 9.90, exit 12-30. Book ~$2,995 with LVS, AVGO, ASST open.
