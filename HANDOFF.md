@@ -949,3 +949,8 @@ AVGO ($324) was skipped: 1/20 of the $3,000 book is $150. Now a pick gets 1 shar
 - 127 leaves + lr 0.03 x 500 rounds: 2024 80.8% / 0% profit. 127 leaves + min leaf 1000: 2024 81.3%. Not adopted.
 - auto_models.py takes ELIS_SEEDS (comma list) and experiment number (argv or GITHUB_RUN_NUMBER).
 - The 6-hourly GitHub Actions workflow (.github/workflows/elis-research.yml, written, not committed) needs the Owner's OK: adding a scheduled job to his repo was blocked pending approval.
+
+## Drop-one / add inputs (2026-12-02 overnight, tools/auto_models.py + loop.sh, ELIS_EARLY stops when 2024 fails)
+- All 34 drop-one experiments: none beat live in every year (every input carries weight). Closest: drop news_tone (80.6/86.1/81.4%), drop tone5 (80.6/88.2/79.0%), drop vratio (83.9/88.8/78.3%, 2026 -1.5%).
+- Add bundle (ret3, ret10, hi20, updays5, vol5/vol20, rank of ret60; ELIS_ADD=1 ELIS_ADD_ONLY=1): 2024 77.2% -> dropped.
+- Conclusion: the live 34-input 5-seed model is at a local optimum for these knobs. Next real gains need new information or a different target.

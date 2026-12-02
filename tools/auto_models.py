@@ -5,10 +5,23 @@ import os, sys, json, datetime, subprocess
 import numpy as np, pandas as pd, lightgbm as lgb, pickle
 exec(open('honest.py').read().split("P = dict(")[0])
 X0 = X
+if os.environ.get('ELIS_ADD'):
+    # extra candidate inputs, built from the same universe rows (raw = full loaded panel, sorted by stock and date)
+    g_ = raw.groupby('s'); c_ = raw.c
+    add = pd.DataFrame(index=raw.index)
+    add['ret3'] = c_ / g_['c'].shift(3) - 1; add['ret10'] = c_ / g_['c'].shift(10) - 1
+    add['hi20'] = c_ / g_['h'].transform(lambda x: x.rolling(20).max())
+    add['updays5'] = (c_ > g_['c'].shift(1)).astype(float).groupby(raw.s).transform(lambda x: x.rolling(5).sum())
+    pct_ = g_['c'].pct_change(); add['vol5_20'] = pct_.groupby(raw.s).transform(lambda x: x.rolling(5).std()) / pct_.groupby(raw.s).transform(lambda x: x.rolling(20).std())
+    X0 = X0.join(add.loc[X0.index].astype('float32'))
+    X0['rk_ret60'] = X0.assign(d=D.d).groupby('d')['ret60'].rank(pct=True).astype('float32')
+    X = X0
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]
 k = int(os.environ.get('GITHUB_RUN_NUMBER', sys.argv[1] if len(sys.argv) > 1 else 0)) % len(EXPS); kind, val = EXPS[k]
+if os.environ.get('ELIS_ADD') and k == 999 % len(EXPS): pass
+if os.environ.get('ELIS_ADD_ONLY'): kind, val = 'add', 'ret3,ret10,hi20,updays5,vol5_20,rk_ret60'
 print('experiment', k, kind, val, flush=True)
 X = X0.drop(columns=[val]) if kind == 'drop' else X0
 P = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=4, objective='binary')
@@ -53,6 +66,9 @@ for y in ['2024', '2025', '2026']:
         q[name] = np.mean([lgb.train({**P, 'seed': sd}, lgb.Dataset(X[tr], l[tr]), rounds).predict(X[te]) for sd in SEEDS], axis=0)
     q['vol20'] = X0.vol20[te].values; q['range'] = X0.range[te].values
     res[y] = score(q)
+    if os.environ.get('ELIS_EARLY') and y == '2024':
+        b24 = score(cand0[cand0.y == '2024'][['d', 's', 'up', 'big', 'vol20', 'range']].copy())
+        if res[y][1] < b24[1] or res[y][2] < b24[2]: print('EARLY FAIL', kind, val, res[y], 'live', b24, flush=True); sys.exit(0)
     qb = cand0[cand0.y == y][['d', 's', 'up', 'big', 'vol20', 'range']]
     print(y, 'experiment', res[y], flush=True)
 # baseline from the live-model candidates (same scoring)
