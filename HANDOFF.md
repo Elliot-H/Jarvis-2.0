@@ -937,3 +937,8 @@ Live: VERS.P.tpVol, tpFor(); lots store tpPct (the open LVS lot keeps its 4%). S
 
 ## 2026-12-01: 1-share rule
 AVGO ($324) was skipped: 1/20 of the $3,000 book is $150. Now a pick gets 1 share when the slot is under one share but one share is <= 15% of the book (else skipped). Today's skipped AVGO is retried once before 11:00 ET.
+
+## 2026-12-01 evening: exits + sizing (tools/exits.py)
+- Time stops (sell if down X% after N days): smaller worst loss (-20% vs -35%) but less profit every year. Not adopted.
+- Let winners run past the target (floor + bigger target): more profit 2024-25, accuracy 73-80%, 2026 no better. Not adopted.
+- Sizing: picks hold ~7 days (median 3), ~6 open on average at 1/20 => ~70% cash idle. 1/10 per pick: +17/+31/+31% vs +7/+13/+12% (no deposits, whole shares), same accuracy, worst drop ~10%. ADOPTED: VERS.P.slots default 10 (ELIS_SWING20_SLOTS overrides). 15-20% not consistently better.

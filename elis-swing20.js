@@ -29,7 +29,9 @@ const TOPN = 1500, LOAD = TOPN + 400, HOLD = 20;
 //   ELIS_SWING20_SLOTS sets the bet size (20 = 1/20 of the account per pick); lower it to raise the investment % once live results confirm.
 // 2026-11-30 (tools/tweaks.py): take profit = the stock's own 20-day daily swing (clipped 2%..12%) instead of a flat 4%:
 //   83.7 / 87.4 / 84.2% right (2026 blind) vs 82.4 / 84.6 / 82.3%, profit +13 / +24 / +17% vs +15 / +22 / +17%.
-export const VERS = { P: { K: 1, stop: 0.35, tp: 0.04, tpVol: 1, tpMin: 0.02, tpMax: 0.12, minUp: 0.6, slots: Number(process.env.ELIS_SWING20_SLOTS || 20) } };
+export const VERS = { P: { K: 1, stop: 0.35, tp: 0.04, tpVol: 1, tpMin: 0.02, tpMax: 0.12, minUp: 0.6, slots: Number(process.env.ELIS_SWING20_SLOTS || 10) } };
+// 2026-12-01: 1/10 per pick (was 1/20). Picks hold ~7 days, so at 1/20 only ~6 positions (~30% of cash) were open on average.
+//   1/10 (tools/exits.py sizing check): +17 / +31 / +31% a year vs +7 / +13 / +12%, same accuracy, worst drop ~10% vs ~5%. 15-20% was not consistently better.
 export const tpFor = (v, vol20) => (VERS[v].tpVol && vol20 > 0 ? Math.min(VERS[v].tpMax, Math.max(VERS[v].tpMin, VERS[v].tpVol * vol20)) : VERS[v].tp);
 export const on = () => process.env.ELIS_SWING20 !== '0' && E.enabled() && DB.on();
 export const status = { building: false, built: '', rows: 0, error: '', lastTick: '' };

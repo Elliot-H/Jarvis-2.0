@@ -48,7 +48,7 @@ const St = { picks: {}, lots: [] };
 await SW.enter(St, '2026-11-30', 'P', { s: 'AAA', p: 0.6, big: 0.55, c: 50, vol20: 0.04, signal: '2026-11-27' });
 await SW.enter(St, '2026-12-01', 'P', { s: 'BBB', p: 0.6, big: 0.55, c: 20, vol20: 0.5, signal: '2026-11-30' });
 assert.equal(St.lots[1].tpPct, 0.12, 'take profit capped at 12%'); assert.equal(SW.tpFor('P', 0.01), 0.02, 'take profit floor 2%');
-assert.equal(St.lots[0].qty, 3, '1/20 of the $3,000 book at $50');
+assert.equal(St.lots[0].qty, 6, '1/10 of the $3,000 book at $50');
 { const T2 = { picks: {}, lots: [] }; await SW.enter(T2, '2026-12-01', 'P', { s: 'BIG', p: 0.6, big: 0.5, c: 324, vol20: 0.05, signal: '2026-11-30' }); assert.equal(T2.lots[0].qty, 1, '1 share when the slot is smaller than one share but <= 15% of the book');
   const T3 = { picks: {}, lots: [] }; await SW.enter(T3, '2026-12-01', 'P', { s: 'HUGE', p: 0.6, big: 0.5, c: 900, vol20: 0.05, signal: '2026-11-30' }); assert.equal(T3.lots[0].status, 'skipped', 'skip when one share is over 15% of the book'); }
 for (const id of ['o1', 'o2']) Object.assign(orders[id], { status: 'filled', filled_avg_price: id === 'o1' ? '50' : '20', filled_qty: orders[id].qty });
@@ -56,13 +56,13 @@ await SW.manage(St, '2026-12-01', 600, false);
 const oc = orders[St.lots[0].ocoId]; assert(oc.order_class === 'oco' && oc.take_profit.limit_price === '52.00' && oc.stop_loss.stop_price === '32.50', 'OCO +4% / -35%');
 Object.assign(oc, { status: 'filled', filled_avg_price: '52' });
 await SW.manage(St, '2026-12-03', 700, false);
-assert(St.lots[0].status === 'closed' && St.lots[0].pnl === 6 && /take profit/.test(St.lots[0].why), 'take profit closes the lot');
+assert(St.lots[0].status === 'closed' && St.lots[0].pnl === 12 && /take profit/.test(St.lots[0].why), 'take profit closes the lot');
 await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 51, false);
 assert(St.lots[1].exitId && orders[St.lots[1].ocoId].status === 'canceled', 'day-20 exit cancels the OCO and sells');
 Object.assign(orders[St.lots[1].exitId], { status: 'filled', filled_avg_price: '21' }); await SW.manage(St, St.lots[1].exitDay, 15 * 60 + 52, false);
 assert(St.lots[1].status === 'closed' && St.lots[1].pnl === Math.round(St.lots[1].qty * 100) / 100, 'time exit P/L');
 console.log('SWING20 BROKER TEST PASSED', SW.scoreboard(St));
-assert.equal(SW.book(St).equity, 3000 + 6 + St.lots[1].pnl, 'book equity'); console.log('BOOK', SW.book(St));
+assert.equal(SW.book(St).equity, 3000 + 12 + St.lots[1].pnl, 'book equity'); console.log('BOOK', SW.book(St));
 // shadow scoring from pack bars: entry next open, +4% take profit
 { const pk = SW.emptyPack(); const mk = (d, o, h, l, c) => ({ d, b: { ZZ: [o, h, l, c, 5e6, null, null] }, n: {} }), T = { ZZ: 'CS' };
   [mk('2026-01-02', 10, 10, 10, 10), mk('2026-01-05', 10, 10.2, 9.9, 10.1), mk('2026-01-06', 10.1, 10.5, 10, 10.4)].forEach(d => SW.rollPack(pk, d, T));
