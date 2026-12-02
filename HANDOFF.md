@@ -994,3 +994,8 @@ Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRec
 - tools/equalrisk.py (full account sim, $3,000, whole shares, cash limits) on the live model, both seed sets:
   1/20: 85-90% right, +10 to +23%/yr, worst drop 3-14%; 1/10 (live): 84-88%, +19 to +53%, worst drop 7-27% (2026 Feb-Mar: $3,105 -> $2,280);
   accuracy-first (swing <= 7%) at 0.10/0.12/0.15: lower worst-year profit at equal drawdown -> not adopted. Owner told the drawdown correction (was quoted ~10%); stays at 1/10 unless he says "1/20".
+
+## Drawdown brake ADOPTED (2026-12-02 evening, tools/ddcut.py)
+Book falls 8% from its high -> no new buys for 5 trading days (open trades keep exits); peak resets. Worst drop 26.6% -> 19.4% (seeds 1-5) and 19.0% -> 15.7% (seeds 11-15); worst-year profit 29.3 -> 25.7, 19.3 -> 18.4; accuracy 84.7 -> 86.2, 86.1 -> 85.3.
+Market-condition pauses / half size (mkt20 < -3%/-5%, breadth < 0.35): no drawdown gain on seeds 11-15 and large profit cost. Not adopted.
+Live: BRAKE (ELIS_SWING20_BRAKE, default 0.08), state S.peak / S.pauseLeft / S.brakeDay; picks skipped by the brake are marked P.skipped = 'brake'.

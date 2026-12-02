@@ -32,6 +32,7 @@ const TOPN = 1500, LOAD = TOPN + 400, HOLD = 20;
 export const VERS = { P: { K: 1, stop: 0.35, tp: 0.04, tpVol: 1, tpMin: 0.02, tpMax: 0.12, minUp: 0.6, slots: Number(process.env.ELIS_SWING20_SLOTS || 10) } };
 // 2026-12-01: 1/10 per pick (was 1/20). Picks hold ~7 days, so at 1/20 only ~6 positions (~30% of cash) were open on average.
 //   1/10 (tools/exits.py sizing check): +17 / +31 / +31% a year vs +7 / +13 / +12%, same accuracy, worst drop ~10% vs ~5%. 15-20% was not consistently better.
+export const BRAKE = Number(process.env.ELIS_SWING20_BRAKE || 0.08);
 export const tpFor = (v, vol20) => (VERS[v].tpVol && vol20 > 0 ? Math.min(VERS[v].tpMax, Math.max(VERS[v].tpMin, VERS[v].tpVol * vol20)) : VERS[v].tp);
 export const on = () => process.env.ELIS_SWING20 !== '0' && E.enabled() && DB.on();
 export const status = { building: false, built: '', rows: 0, error: '', lastTick: '' };
@@ -482,6 +483,12 @@ async function tick() {
     const P = S.picks[date];
     // one retry for picks skipped as too small before the 1-share rule existed (2026-12-01)
     if (P && P.entered && !P.sizeRetried && now.min < 11 * 60) { const sk = S.lots.filter(l => l.entryDay === date && l.status === 'skipped' && /^size under/.test(l.why || '')); if (sk.length) { S.lots = S.lots.filter(l => !sk.includes(l)); P.entered = false; P.sizeRetried = true; } }
+    // 2026-12-02 brake (tools/ddcut.py): when the book falls 8% from its high, no new buys for 5 trading days (open trades run on).
+    //   Worst drop 26.6% -> 19.4% and 19.0% -> 15.7% on the two seed sets, worst-year profit -1 to -4 points.
+    if (S.brakeDay !== date) { S.brakeDay = date; const B = book(S); S.peak = Math.max(S.peak || BOOK_START, B.equity);
+      if (S.pauseLeft > 0) S.pauseLeft--;
+      else if (B.equity < S.peak * (1 - BRAKE)) { S.pauseLeft = 5; S.peak = B.equity; await E.tellOut('swing20 brake', `Book down ${BRAKE * 100}% from its high ($${B.equity}): no new buys for 5 trading days; open trades keep their exits.`); } }
+    if (P && !P.entered && S.pauseLeft > 0 && now.min >= 9 * 60 + 31) { P.entered = true; P.skipped = 'brake'; }
     if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true; for (const v of Object.keys(VERS)) for (const pk of [].concat(P[v] || [])) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); }
     await manage(S, date, now.min, Date.parse(c.next_close) - Date.now() < 5 * 60e3);
     save(S);
