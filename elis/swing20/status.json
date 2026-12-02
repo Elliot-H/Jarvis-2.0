@@ -1,12 +1,12 @@
 {
- "at": "2026-12-02T17:14:35.440Z",
+ "at": "2026-12-02T17:45:35.327Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2987.78,
+  "equity": 2989.92,
   "cash": 2259.39,
   "realized": 0,
-  "unrealized": -12.22,
+  "unrealized": -10.08,
   "closed": 0,
   "right": 0,
   "rightPct": null,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 37.09,
+    "px": 36.98,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 339.91,
+    "px": 342.375,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
@@ -396,7 +396,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-02T17:14:34.832Z",
+  "lastTick": "2026-12-02T17:45:34.837Z",
   "dry": {
    "signal": "2026-12-01",
    "candidates": 1402,
