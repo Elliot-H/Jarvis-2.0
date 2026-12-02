@@ -107,7 +107,7 @@ if 'final' in sys.argv:
     last = D.d.max(); sel = D.d == last
     chk = X[sel].copy(); chk['s'] = D.s[sel].values; chk['p'] = m.predict(X[sel]); chk.to_csv(f'{OUT}/swing20-check.csv', index=False)
     print('final model', model['trainedThrough'], model['rows'], 'check day', last, int(sel.sum()), flush=True); sys.exit(0)
-if 'dump' in sys.argv: pd.to_pickle((X, D, TT, df[['d','s','o','h','l','c','v']]), f'{OUT}/daily-built.pkl'); sys.exit(0)
+if 'dump' in sys.argv: pd.to_pickle((X, D, TT, df[['d','s','o','h','l','c','v','npre','nin','npost','npos','nneg']]), f'{OUT}/daily-built.pkl'); sys.exit(0)
 P = dict(objective='binary', learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=2)
 years = sorted(D.y.unique()); res = {}
 for tgt in ['up1', 'up5', 'up20', 'beat5', 'beat20', 'sw3', 'sw5']:

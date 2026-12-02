@@ -29,6 +29,15 @@ if os.environ.get('ELIS_SECTOR'):
         X0['ind_' + r_] = m2.where(n2 >= 3).astype('float32'); X0['rel_' + r_] = (X0[r_] - m2).where(n2 >= 3).astype('float32')
     X = X0; kind, val = 'add', 'industry strength (ind_/rel_ ret5/20/60)'
     print('industry coded', round(float((ind_ != '?').mean()) * 100, 1), '%', flush=True)
+if os.environ.get('ELIS_NEWS2'):
+    g_ = raw.groupby('s'); nd = (raw.npre + raw.nin).astype(float); tone = (raw.npos - raw.nneg).astype(float)
+    add = pd.DataFrame(index=raw.index)
+    add['news20'] = nd.groupby(raw.s).transform(lambda x: x.rolling(20, min_periods=20).sum())
+    add['tone20'] = tone.groupby(raw.s).transform(lambda x: x.rolling(20, min_periods=20).sum())
+    add['pos20'] = raw.npos.astype(float).groupby(raw.s).transform(lambda x: x.rolling(20, min_periods=20).sum())
+    add['neg20'] = raw.nneg.astype(float).groupby(raw.s).transform(lambda x: x.rolling(20, min_periods=20).sum())
+    add['news_rel'] = nd / nd.groupby(raw.s).transform(lambda x: x.rolling(60, min_periods=60).mean()).replace(0, np.nan)
+    X0 = X0.join(add.loc[X0.index].astype('float32')); X = X0; kind, val = 'add', 'news sentiment 20d + news vs own average'
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]
