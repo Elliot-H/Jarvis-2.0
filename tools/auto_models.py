@@ -1,0 +1,62 @@
+"""Elis automatic model experiments (GitHub Actions, one experiment per run, rotating).
+Each experiment retrains the 5-seed models for 2024/2025/2026 walk-forward with one change (drop an input, or a model setting),
+runs the live PRIME rule on the picks, and compares with the live models (research5.pkl). Appends to models-history.jsonl."""
+import os, sys, json, datetime, subprocess
+import numpy as np, pandas as pd, lightgbm as lgb, pickle
+exec(open('honest.py').read().split("P = dict(")[0])
+X0 = X
+FEATS = list(X0.columns)
+EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}]]
+k = int(os.environ.get('GITHUB_RUN_NUMBER', sys.argv[1] if len(sys.argv) > 1 else 0)) % len(EXPS); kind, val = EXPS[k]
+print('experiment', k, kind, val, flush=True)
+X = X0.drop(columns=[val]) if kind == 'drop' else X0
+P = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=4, objective='binary')
+rounds = 300
+if kind == 'param': rounds = val.get('rounds', 300); P.update({a: b for a, b in val.items() if a != 'rounds'})
+ret20 = (J.c20 / J.o1 - 1); labs = {'up': lab, 'big': (ret20 > 0.05).astype(float).where(ret20.notna())}
+cand0, paths = pickle.load(open('research5.pkl', 'rb'))
+F = F.reset_index(drop=True); pos = pd.Series(np.arange(len(F)), index=F.set_index(['d', 's']).index)
+O, Hh, Lw, C, S = F.o.values, F.h.values, F.l.values, F.c.values, F.s.values
+def trade(p, tp, sl=.35):
+    ent = p[0, 0]
+    if np.isnan(ent): return np.nan
+    for j in range(20):
+        o, h, l, c = p[j]
+        if np.isnan(c): return (p[j - 1, 3] if j else ent) / ent - 1 - .002
+        if j and o <= ent * (1 - sl): return o / ent - 1 - .002
+        if j and o >= ent * (1 + tp): return o / ent - 1 - .002
+        if l <= ent * (1 - sl): return -sl - .002
+        if h >= ent * (1 + tp): return tp - .002
+    return p[19, 3] / ent - 1 - .002
+def score(q):
+    c = pd.concat([q.sort_values(['d', a], ascending=[True, False]).groupby('d').head(40) for a in ['up', 'big']]).drop_duplicates(['d', 's'])
+    c['combo'] = c.groupby('d')['up'].rank(pct=True) + c.groupby('d')['big'].rank(pct=True)
+    pk = c[(c.up >= .6) & (c.vol20 >= .02) & (c.range >= .015)].sort_values(['d', 'combo'], ascending=[True, False]).groupby('d').head(1); rs = []
+    for r in pk.itertuples():
+        i0 = pos.get((r.d, r.s))
+        if i0 is None: continue
+        p = np.full((21, 4), np.nan)
+        for j in range(1, 22):
+            if i0 + j < len(F) and S[i0 + j] == r.s: p[j - 1] = [O[i0 + j], Hh[i0 + j], Lw[i0 + j], C[i0 + j]]
+        x = trade(p, float(np.clip(r.vol20, .02, .12)))
+        if not np.isnan(x): rs.append(x)
+    rs = np.array(rs); eq = 1.0
+    for x in rs: eq *= 1 + 0.1 * x / 2.3
+    return int(len(rs)), round(float((rs > 0).mean() * 100), 1), round(float(eq - 1) * 100, 1)
+res, base = {}, {}
+for y in ['2024', '2025', '2026']:
+    cut = (pd.Timestamp(f'{y}-01-01') - pd.Timedelta(days=35)).strftime('%Y-%m-%d'); te = (D.y == y) & J.o1.notna()
+    q = D[te][['d', 's']].copy()
+    for name, l in labs.items():
+        tr = l.notna() & (D.d < cut)
+        q[name] = np.mean([lgb.train({**P, 'seed': sd}, lgb.Dataset(X[tr], l[tr]), rounds).predict(X[te]) for sd in [1, 2, 3, 4, 5]], axis=0)
+    q['vol20'] = X0.vol20[te].values; q['range'] = X0.range[te].values
+    res[y] = score(q)
+    qb = cand0[cand0.y == y][['d', 's', 'up', 'big', 'vol20', 'range']]
+    print(y, 'experiment', res[y], flush=True)
+# baseline from the live-model candidates (same scoring)
+for y in ['2024', '2025', '2026']:
+    qb = cand0[cand0.y == y][['d', 's', 'up', 'big', 'vol20', 'range']].copy(); base[y] = score(qb)
+better = all(res[y][1] >= base[y][1] and res[y][2] >= base[y][2] for y in res) and any(res[y][1] > base[y][1] or res[y][2] > base[y][2] for y in res)
+rec = dict(at=datetime.datetime.utcnow().isoformat() + 'Z', experiment=k, kind=kind, value=val, result=res, live=base, better=better)
+json.dump(rec, open('auto-model.json', 'w')); print(json.dumps(rec))

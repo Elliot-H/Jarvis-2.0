@@ -231,3 +231,14 @@ async function alpacaBars(req, st, log) {
     st.fullDone = req.id; saveState(st); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
+
+// ===== automatic research results (GitHub Actions job "Elis research" -> elis/research/*.json on elis-reports) =====
+let RES = { at: 0, v: null };
+export async function researchLatest() {
+  if (RES.v && Date.now() - RES.at < 3600e3) return RES.v;
+  try {
+    const rules = JSON.parse((await ghRaw('elis/research/latest.json'))?.toString() || 'null'), model = JSON.parse((await ghRaw('elis/research/model-latest.json'))?.toString() || 'null');
+    RES = { at: Date.now(), v: { rules: rules && { at: rules.at, tested: rules.tested, better: rules.better, live: rules.live?.result, top: (rules.top || []).slice(0, 3) }, model } };
+  } catch (e) { RES = { at: Date.now(), v: { error: e.message } }; }
+  return RES.v;
+}
