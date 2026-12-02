@@ -981,3 +981,4 @@ Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRec
 - On the industry+SI model (live): news sentiment 20d 85.3/84.8/86.1%, +15.3/+16.6/+19.3 (worst year = live within noise; not adopted); recency weighting 2-yr half-life 2024 83.9% / +11.6 (dropped).
 - tools/research5x.py rebuilds candidates with the live 46-input models (research5x.pkl; reproduces live 86.4/86.7/84.4% exactly). tools/auto_research_x.py: 1,457 rule variants, 0 better -> rule unchanged.
 - On the live model: short volume 2024+ (ELIS_SV=1) 2025 85.3% / +7.8 (dropped); dividends (ELIS_DIV=1; request dv1: ex-date, cash, declaration; days to declared ex-date, trailing yield) 2024 81.3% / +12.1 (dropped). Related companies requested (rl1) for a peer-momentum test.
+- Peer momentum (ELIS_PEER=1; Massive related companies rl1, 12.6k pairs, 66% of rows have peers): 2024 82.9% / +20.1, 2025 85.5% / +9.4 vs live 86.4/86.7%. Dropped.

@@ -78,6 +78,22 @@ if os.environ.get('ELIS_DIV'):
     X0['div_yield'] = (ttm / raw.c.reindex(D.index)).astype('float32')
     X = X0; kind, val = 'add', 'dividends (days to declared ex-date, trailing yield)'
     print('dividend rows', len(DV), 'payers share', round(float((X0.div_yield > 0).mean()) * 100, 1), '%', flush=True)
+if os.environ.get('ELIS_PEER'):
+    import gzip as gz3, json as js3
+    sh3 = lambda p: subprocess.run(['git', '-C', '/home/claude/jarvis-2.0', 'show', f'origin/elis-reports:{p}'], capture_output=True, check=True).stdout
+    m3 = js3.loads(sh3('elis/daily/full-rl1.json')); pr = []
+    for k3, n3 in enumerate(m3['chunks']):
+        for s3, rows3 in js3.loads(gz3.decompress(b''.join(sh3(f'elis/daily/full-rl1-c{k3}.part{i3}') for i3 in range(n3)))).items():
+            for r3 in rows3: pr.append((s3, r3[0]))
+    PR = pd.DataFrame(pr, columns=['s', 'peer']).drop_duplicates()
+    base_ = pd.DataFrame({'d': D.d.values, 's': D.s.values, 'r5': X0.ret5.values, 'r20': X0.ret20.values, 'i': D.index.values})
+    j3 = base_[['d', 's', 'i']].merge(PR, on='s').merge(base_[['d', 's', 'r5', 'r20']].rename(columns={'s': 'peer'}), on=['d', 'peer'])
+    agg = j3.groupby('i').agg(p5=('r5', 'mean'), p20=('r20', 'mean'), pn=('r5', 'count'))
+    agg = agg.reindex(D.index)
+    X0['peer_r5'] = agg.p5.astype('float32'); X0['peer_r20'] = agg.p20.astype('float32')
+    X0['rel_peer_r20'] = (X0.ret20 - agg.p20).astype('float32'); X0['peer_n'] = agg.pn.astype('float32')
+    X = X0; kind, val = 'add', 'peer momentum (related companies)'
+    print('peer pairs', len(PR), 'rows with peers', round(float(agg.pn.notna().mean()) * 100, 1), '%', flush=True)
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]
