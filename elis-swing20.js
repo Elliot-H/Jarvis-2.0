@@ -443,6 +443,13 @@ async function sendHud(S) {
 }
 let lastMsg = null;
 export const lastHud = () => lastMsg;
+// status snapshot on the elis-reports branch every 30 minutes (Claude's checks read it with git)
+let lastPub = 0;
+async function publishStatus(S) {
+  if (Date.now() - lastPub < 30 * 60e3) return; lastPub = Date.now();
+  try { const P = S.picks || {}, days = Object.keys(P).sort().slice(-3);
+    await L.publish('elis/swing20/status.json', JSON.stringify({ at: new Date().toISOString(), book: book(S), lots: S.lots.slice(-25), picks: Object.fromEntries(days.map(d => [d, P[d]])), shadow: shadowBoard(S), status, rules: VERS }, null, 1)); } catch (e) { E.noteOut('swing20 status publish: ' + e.message); }
+}
 let busy = false, timer = null;
 async function tick() {
   if (busy) return; busy = true;
@@ -450,7 +457,7 @@ async function tick() {
     const c = await E.api(E.BASE, '/v2/clock'), now = E.et(), date = now.date; status.lastTick = new Date().toISOString();
     const opensToday = c.is_open || E.et(Date.parse(c.next_open)).date === date;
     const S = load();
-    await sendHud(S); save(S);
+    await sendHud(S); save(S); void publishStatus(S);
     if (!opensToday) return;
     // morning: build today's picks from the previous trading day's close (all news through midnight is in by then)
     if (!S.picks[date] && !status.building && now.min >= 7 * 60 && now.min < 9 * 60 + 25) {
