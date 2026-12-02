@@ -23,7 +23,7 @@ k = int(os.environ.get('GITHUB_RUN_NUMBER', sys.argv[1] if len(sys.argv) > 1 els
 if os.environ.get('ELIS_ADD') and k == 999 % len(EXPS): pass
 if os.environ.get('ELIS_ADD_ONLY'): kind, val = 'add', 'ret3,ret10,hi20,updays5,vol5_20,rk_ret60'
 print('experiment', k, kind, val, flush=True)
-X = X0.drop(columns=[val]) if kind == 'drop' else X0
+X = X0.drop(columns=[val]) if kind == 'drop' and not os.environ.get('ELIS_TARGET') else X0
 P = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=4, objective='binary')
 rounds = 300
 if kind == 'param': rounds = val.get('rounds', 300); P.update({a: b for a, b in val.items() if a != 'rounds'})
@@ -37,6 +37,11 @@ if os.environ.get('ELIS_TARGET') == 'hit':
     labs['up'] = (H.hmax >= J.o1 * (1 + tp_)).astype(float).where(H.hmax.notna() & J.o1.notna())
     print('hit-target rate', round(float(labs['up'].mean()) * 100, 1), '%', flush=True)
     kind, val = 'target', 'hit +daily swing within 20d'
+if os.environ.get('ELIS_TARGET') == 'bighit':
+    gF = F.groupby('s')['h']; hmax = pd.concat([gF.shift(-k) for k in range(1, 21)], axis=1).max(axis=1, skipna=False).astype('float32')
+    H = D[['d', 's']].merge(F[['d', 's']].assign(hmax=hmax.values), on=['d', 's'], how='left'); H.index = D.index
+    labs['big'] = (H.hmax >= J.o1 * 1.05).astype(float).where(H.hmax.notna() & J.o1.notna())
+    print('touch +5% rate', round(float(labs['big'].mean()) * 100, 1), '%', flush=True); kind, val = 'target', 'big = touches +5% within 20d'
 cand0, paths = pickle.load(open('research5.pkl', 'rb'))
 F = F.reset_index(drop=True); pos = pd.Series(np.arange(len(F)), index=F.set_index(['d', 's']).index)
 O, Hh, Lw, C, S = F.o.values, F.h.values, F.l.values, F.c.values, F.s.values

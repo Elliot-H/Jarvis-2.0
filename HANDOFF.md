@@ -955,3 +955,5 @@ AVGO ($324) was skipped: 1/20 of the $3,000 book is $150. Now a pick gets 1 shar
 - Add bundle (ret3, ret10, hi20, updays5, vol5/vol20, rank of ret60; ELIS_ADD=1 ELIS_ADD_ONLY=1): 2024 77.2% -> dropped.
 - Conclusion: the live 34-input 5-seed model is at a local optimum for these knobs. Next real gains need new information or a different target.
 - Target = the actual trade (high reaches +daily swing within 20 days; ELIS_TARGET=hit, run accidentally also dropped ret1): 2024 86.9% / -0.9%, 2025 88.0% / +7.2%. Higher accuracy, far less profit (favours calm stocks with 2% targets). Not adopted.
+- Require big >= 0.4/0.45/0.5/0.55 as well: fewer trades, equal or lower profit. Not adopted.
+- big model trained on "touches +5% within 20 days" (ELIS_TARGET=bighit): 85.3% / +7.8, 88.6% / +25.4, 78.0% / -2.7 (2026 fails). Not adopted.
