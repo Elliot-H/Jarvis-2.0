@@ -991,3 +991,6 @@ Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRec
   -> accuracy +1-1.5 points in all 6 year-runs, profit lower in 4 of 6 (worst year ~85.7% / +12 vs 84.6% / +15.4). Candidate "accuracy-first" variant; not adopted.
   price >= $20: mixed (88.3/84.2/84.2% on seeds 11-15). Dropped. price >= $7/$10: no gain.
 - tools/rules3.py on both seed sets: skip gap-up >2%/4% (no gain, 2026 worse); no repeat picks of a held stock (much worse: repeats are good trades, e.g. 83.3% / +4.0 vs 86.4% / +15.1); cap 6/8 open positions (less profit). Live rule unchanged (repeats allowed).
+- tools/equalrisk.py (full account sim, $3,000, whole shares, cash limits) on the live model, both seed sets:
+  1/20: 85-90% right, +10 to +23%/yr, worst drop 3-14%; 1/10 (live): 84-88%, +19 to +53%, worst drop 7-27% (2026 Feb-Mar: $3,105 -> $2,280);
+  accuracy-first (swing <= 7%) at 0.10/0.12/0.15: lower worst-year profit at equal drawdown -> not adopted. Owner told the drawdown correction (was quoted ~10%); stays at 1/10 unless he says "1/20".
