@@ -115,6 +115,12 @@ if os.environ.get('ELIS_TARGET') == 'hit':
     labs['up'] = (H.hmax >= J.o1 * (1 + tp_)).astype(float).where(H.hmax.notna() & J.o1.notna())
     print('hit-target rate', round(float(labs['up'].mean()) * 100, 1), '%', flush=True)
     kind, val = 'target', 'hit +daily swing within 20d'
+if os.environ.get('ELIS_TARGET') in ('big3', 'big8'):
+    th_ = 0.03 if os.environ['ELIS_TARGET'] == 'big3' else 0.08
+    labs['big'] = (ret20 > th_).astype(float).where(ret20.notna()); kind, val = 'target', f'big = 20-day return > {th_:.0%}'
+if os.environ.get('ELIS_TARGET') == 'up10':
+    c10_ = F.groupby('s')['c'].shift(-10); H10 = D[['d', 's']].merge(F[['d', 's']].assign(c10=c10_.values, cn=F.c.values), on=['d', 's'], how='left'); H10.index = D.index
+    labs['up'] = (H10.c10 > H10.cn).astype(float).where(H10.c10.notna()); kind, val = 'target', 'up = higher in 10 days'
 if os.environ.get('ELIS_TARGET') == 'bighit':
     gF = F.groupby('s')['h']; hmax = pd.concat([gF.shift(-k) for k in range(1, 21)], axis=1).max(axis=1, skipna=False).astype('float32')
     H = D[['d', 's']].merge(F[['d', 's']].assign(hmax=hmax.values), on=['d', 's'], how='left'); H.index = D.index

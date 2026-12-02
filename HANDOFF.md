@@ -985,3 +985,4 @@ Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRec
 - Live inputs, 10-seed average (seeds 1-10): 86.7/83.5/82.6%, +18.3/+9.9/+17.2 -> worst year below both 5-seed sets; seed noise of ~2 points per year remains even when averaging. Not adopted.
 - Live inputs, 500 rounds (experiment 57): 2024 83.8% / +14.8. Dropped.
 - Takeaway: single-year differences under ~2 points are noise; only adopt changes that beat live by more than that, or across both seed sets.
+- Targets on the live inputs: big threshold 8% (big8) 82.7/86.7%, +8.2/+19.1; 3% (big3) 83.6/85.9%, +14.9/+14.4; up horizon 10 days (up10) 2024 82.8% / +14.2. All below live (86.4/86.7%). Keep up20 + big5%.
