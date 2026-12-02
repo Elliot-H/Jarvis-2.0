@@ -942,3 +942,10 @@ AVGO ($324) was skipped: 1/20 of the $3,000 book is $150. Now a pick gets 1 shar
 - Time stops (sell if down X% after N days): smaller worst loss (-20% vs -35%) but less profit every year. Not adopted.
 - Let winners run past the target (floor + bigger target): more profit 2024-25, accuracy 73-80%, 2026 no better. Not adopted.
 - Sizing: picks hold ~7 days (median 3), ~6 open on average at 1/20 => ~70% cash idle. 1/10 per pick: +17/+31/+31% vs +7/+13/+12% (no deposits, whole shares), same accuracy, worst drop ~10%. ADOPTED: VERS.P.slots default 10 (ELIS_SWING20_SLOTS overrides). 15-20% not consistently better.
+
+## Model-setting experiments (2026-12-02 night, tools/auto_models.py, 5-seed, live rule; live = 80.6/86.9/79.9% right)
+- num_leaves 31: 77.0/87.0/81.2% (worse 2024). num_leaves 127: 83.9/86.3/82.6%. num_leaves 255: 86.9/85.5/85.3% (better 2024 and 2026, worse 2025);
+  re-run with seeds 11-15: 2024 84.1% (live same seeds 79.1%), 2025 83.6% (live 89.0%) -> the 2025 weakness is real. Not adopted.
+- 127 leaves + lr 0.03 x 500 rounds: 2024 80.8% / 0% profit. 127 leaves + min leaf 1000: 2024 81.3%. Not adopted.
+- auto_models.py takes ELIS_SEEDS (comma list) and experiment number (argv or GITHUB_RUN_NUMBER).
+- The 6-hourly GitHub Actions workflow (.github/workflows/elis-research.yml, written, not committed) needs the Owner's OK: adding a scheduled job to his repo was blocked pending approval.

@@ -6,7 +6,8 @@ import numpy as np, pandas as pd, lightgbm as lgb, pickle
 exec(open('honest.py').read().split("P = dict(")[0])
 X0 = X
 FEATS = list(X0.columns)
-EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}]]
+EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
+SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]
 k = int(os.environ.get('GITHUB_RUN_NUMBER', sys.argv[1] if len(sys.argv) > 1 else 0)) % len(EXPS); kind, val = EXPS[k]
 print('experiment', k, kind, val, flush=True)
 X = X0.drop(columns=[val]) if kind == 'drop' else X0
@@ -49,7 +50,7 @@ for y in ['2024', '2025', '2026']:
     q = D[te][['d', 's']].copy()
     for name, l in labs.items():
         tr = l.notna() & (D.d < cut)
-        q[name] = np.mean([lgb.train({**P, 'seed': sd}, lgb.Dataset(X[tr], l[tr]), rounds).predict(X[te]) for sd in [1, 2, 3, 4, 5]], axis=0)
+        q[name] = np.mean([lgb.train({**P, 'seed': sd}, lgb.Dataset(X[tr], l[tr]), rounds).predict(X[te]) for sd in SEEDS], axis=0)
     q['vol20'] = X0.vol20[te].values; q['range'] = X0.range[te].values
     res[y] = score(q)
     qb = cand0[cand0.y == y][['d', 's', 'up', 'big', 'vol20', 'range']]
