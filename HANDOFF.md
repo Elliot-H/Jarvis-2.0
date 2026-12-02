@@ -986,3 +986,7 @@ Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRec
 - Live inputs, 500 rounds (experiment 57): 2024 83.8% / +14.8. Dropped.
 - Takeaway: single-year differences under ~2 points are noise; only adopt changes that beat live by more than that, or across both seed sets.
 - Targets on the live inputs: big threshold 8% (big8) 82.7/86.7%, +8.2/+19.1; 3% (big3) 83.6/85.9%, +14.9/+14.4; up horizon 10 days (up10) 2024 82.8% / +14.2. All below live (86.4/86.7%). Keep up20 + big5%.
+- Filters on live picks (research5x seeds 1-5 / research5x_s2 seeds 11-15):
+  daily swing <= 7%: 87.9/88.8/85.7% +12.3/+19.8/+16.0 and 86.6/87.4/85.7% +11.6/+14.1/+18.5 vs live 86.4/86.7/84.4% +15.1/+17.4/+16.8 and 85.3/86.2/84.8% +15.8/+13.4/+22.4.
+  -> accuracy +1-1.5 points in all 6 year-runs, profit lower in 4 of 6 (worst year ~85.7% / +12 vs 84.6% / +15.4). Candidate "accuracy-first" variant; not adopted.
+  price >= $20: mixed (88.3/84.2/84.2% on seeds 11-15). Dropped. price >= $7/$10: no gain.
