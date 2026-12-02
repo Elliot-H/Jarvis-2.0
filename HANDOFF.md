@@ -976,3 +976,5 @@ short interest (ELIS_SI=1): seeds 1-5 86.4/86.7/84.4%, +15.1/+17.4/+16.8; seeds 
 10-seed average vs industry model: 2024 85.9% +15.5 vs 81.4% +8.5; 2025 86.5% +15.4 vs 87.8% +23.3; 2026 84.6% +19.6 vs 82.2% +13.6.
 Fails "better every year" (2025) but wins on consistency (worst year 84.6% / +15.4 vs 81.4% / +8.5) - adopted for the Owner's consistency priority.
 Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRecent, per settlement date) are loaded; falls back to 5s, then 5. Server = Python (USAR for 2026-11-27).
+- On the new live model (industry + SI, 46 inputs; seeds 1-5 86.4/86.7/84.4%, +15.1/+17.4/+16.8): num_leaves 127 -> 84.8/85.2% (2024/2025), dropped. NOTE: auto_models experiment numbers shift with the input count (params start at len(FEATS)); 47 = num_leaves 127 with 46 inputs.
+- Server confirmed on the new model (status.json 18:33Z: dry pick ASST p 0.772, model "up (average of 5 seeds, industry strength + short interest)").
