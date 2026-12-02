@@ -22,7 +22,7 @@ if os.environ.get('ELIS_SECTOR'):
     m_ = js_.loads(sh_('elis/daily/full-dt2.json')); sic_ = {}
     for k_, n_ in enumerate(m_['chunks']):
         for s_, rows_ in js_.loads(gz_.decompress(b''.join(sh_(f'elis/daily/full-dt2-c{k_}.part{i_}') for i_ in range(n_)))).items():
-            if rows_ and rows_[0][0]: sic_[s_] = str(rows_[0][0])[:2]
+            if rows_ and rows_[0][0]: sic_[s_] = str(rows_[0][0])[:int(os.environ.get('ELIS_SIC_DIGITS', '2'))]
     ind_ = D.s.map(sic_).fillna('?'); key_ = D.d + '|' + ind_
     for r_ in ['ret5', 'ret20', 'ret60']:
         m2 = X0[r_].groupby(key_).transform('mean'); n2 = X0[r_].groupby(key_).transform('count')
@@ -99,7 +99,9 @@ for y in ['2024', '2025', '2026']:
     q = D[te][['d', 's']].copy()
     for name, l in labs.items():
         tr = l.notna() & (D.d < cut)
-        q[name] = np.mean([lgb.train({**P, 'seed': sd}, lgb.Dataset(X[tr], l[tr]), rounds).predict(X[te]) for sd in SEEDS], axis=0)
+        hl = float(os.environ.get('ELIS_DECAY', '0'))
+        wts = None if not hl else (0.5 ** ((pd.Timestamp(cut) - pd.to_datetime(D.d[tr])).dt.days / (365 * hl))).values
+        q[name] = np.mean([lgb.train({**P, 'seed': sd}, lgb.Dataset(X[tr], l[tr], weight=wts), rounds).predict(X[te]) for sd in SEEDS], axis=0)
     q['vol20'] = X0.vol20[te].values; q['range'] = X0.range[te].values
     res[y] = score(q)
     if os.environ.get('ELIS_EARLY') and y == '2024':

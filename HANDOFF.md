@@ -967,3 +967,5 @@ Live: models elis-swing20-{up,big}5s.json; industry codes elis-reports elis/swin
 - 2026-12-02 09:31: ASST 19 sh @ 15.23 (1/10 of the book), OCO 16.25 / 9.90, exit 12-30. Book ~$2,995 with LVS, AVGO, ASST open.
 - News sentiment 20d (news20, tone20, pos20, neg20, news vs own 60-day average; ELIS_NEWS2=1 on top of ELIS_SECTOR=1; daily.py dump now keeps npre..nneg in raw): 2024 80.8% / +7.6 vs live (sector) 81.9% / +11.8. Dropped.
 - NOTE: the live baseline is now the industry model (seeds 1-5: 81.9/87.1/80.0%, +11.8/+21.3/+9.6). auto_models' built-in "live" column still scores research5 (pre-industry) picks; compare new experiments with ELIS_SECTOR=1 numbers.
+- 3-digit industry groups (ELIS_SIC_DIGITS=3): 2024 78.8% / +8.1. Dropped; keep 2-digit.
+- Recency weighting, 1-year half-life (ELIS_DECAY=1): 82.8/84.3/84.0%, +8.6/+11.4/+14.0 vs live 81.9/87.1/80.0%, +11.8/+21.3/+9.6. 2025 much worse. Not adopted.
