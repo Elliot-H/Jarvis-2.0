@@ -990,3 +990,4 @@ Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRec
   daily swing <= 7%: 87.9/88.8/85.7% +12.3/+19.8/+16.0 and 86.6/87.4/85.7% +11.6/+14.1/+18.5 vs live 86.4/86.7/84.4% +15.1/+17.4/+16.8 and 85.3/86.2/84.8% +15.8/+13.4/+22.4.
   -> accuracy +1-1.5 points in all 6 year-runs, profit lower in 4 of 6 (worst year ~85.7% / +12 vs 84.6% / +15.4). Candidate "accuracy-first" variant; not adopted.
   price >= $20: mixed (88.3/84.2/84.2% on seeds 11-15). Dropped. price >= $7/$10: no gain.
+- tools/rules3.py on both seed sets: skip gap-up >2%/4% (no gain, 2026 worse); no repeat picks of a held stock (much worse: repeats are good trades, e.g. 83.3% / +4.0 vs 86.4% / +15.1); cap 6/8 open positions (less profit). Live rule unchanged (repeats allowed).
