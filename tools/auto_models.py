@@ -52,6 +52,32 @@ if os.environ.get('ELIS_SI'):
     X0['si_dtc'] = M_.dtc.astype('float32'); X0['si_chg'] = M_.si_chg.astype('float32'); X0['si_chg3'] = M_.si_chg3.astype('float32')
     X0['si_adv'] = (M_.si / raw.v.reindex(D.index)).astype('float32'); X0['si_age'] = ((L_.dt - M_.avail).dt.days).reindex(D.index).astype('float32')
     X0['si_rk'] = X0.assign(d=D.d).groupby('d')['si_dtc'].rank(pct=True).astype('float32'); X = X0; kind, val = 'add', 'short interest'
+if os.environ.get('ELIS_SV'):
+    SV = pd.read_pickle('sv.pkl').drop_duplicates(['s', 'd']).sort_values(['s', 'd'])
+    SV['ratio'] = (SV.sv / SV.tv.replace(0, np.nan)).clip(0, 1); gsv = SV.groupby('s')['ratio']
+    SV['sv5'] = gsv.transform(lambda x: x.rolling(5, min_periods=3).mean()); SV['sv20'] = gsv.transform(lambda x: x.rolling(20, min_periods=10).mean())
+    K_ = D[['d', 's']].merge(SV[['d', 's', 'ratio', 'sv5', 'sv20']], on=['d', 's'], how='left'); K_.index = D.index
+    X0['sv_ratio'] = K_.ratio.astype('float32'); X0['sv5'] = K_.sv5.astype('float32'); X0['sv_chg'] = (K_.sv5 - K_.sv20).astype('float32')
+    X = X0; kind, val = 'add', 'short volume (2024+)'
+if os.environ.get('ELIS_DIV'):
+    import gzip as gz2, json as js2
+    sh2 = lambda p: subprocess.run(['git', '-C', '/home/claude/jarvis-2.0', 'show', f'origin/elis-reports:{p}'], capture_output=True, check=True).stdout
+    mm = js2.loads(sh2('elis/daily/full-dv1.json')); dr = []
+    for k2, n2_ in enumerate(mm['chunks']):
+        for s2, rows2 in js2.loads(gz2.decompress(b''.join(sh2(f'elis/daily/full-dv1-c{k2}.part{i2}') for i2 in range(n2_)))).items():
+            for r2 in rows2:
+                if r2[0] and r2[1]: dr.append((s2, r2[0], float(r2[1]), r2[3] or r2[0]))
+    DV = pd.DataFrame(dr, columns=['s', 'ex', 'cash', 'decl']); DV['ex'] = pd.to_datetime(DV.ex); DV['decl'] = pd.to_datetime(DV.decl, errors='coerce').fillna(DV.ex)
+    L2 = D[['d', 's']].copy(); L2['dt'] = pd.to_datetime(L2.d); L2['_i'] = L2.index; L2 = L2.sort_values('dt')
+    nxt_ = pd.merge_asof(L2, DV.sort_values('ex').rename(columns={'ex': 'k'})[['s', 'k', 'decl']], left_on='dt', right_on='k', by='s', direction='forward').set_index('_i').reindex(D.index)
+    days_ = (nxt_.k - pd.to_datetime(D.d)).dt.days.where(nxt_.decl <= pd.to_datetime(D.d))
+    X0['div_days'] = days_.astype('float32')
+    DV['cum'] = DV.groupby('s')['cash'].cumsum(); prv = pd.merge_asof(L2, DV.sort_values('ex').rename(columns={'ex': 'k'})[['s', 'k', 'cum']], left_on='dt', right_on='k', by='s', direction='backward').set_index('_i').reindex(D.index)
+    L3 = L2.copy(); L3['dt'] = L3.dt - pd.Timedelta(days=365); prv1 = pd.merge_asof(L3.sort_values('dt'), DV.sort_values('ex').rename(columns={'ex': 'k'})[['s', 'k', 'cum']], left_on='dt', right_on='k', by='s', direction='backward').set_index('_i').reindex(D.index)
+    ttm = prv.cum.fillna(0) - prv1.cum.fillna(0)
+    X0['div_yield'] = (ttm / raw.c.reindex(D.index)).astype('float32')
+    X = X0; kind, val = 'add', 'dividends (days to declared ex-date, trailing yield)'
+    print('dividend rows', len(DV), 'payers share', round(float((X0.div_yield > 0).mean()) * 100, 1), '%', flush=True)
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]
