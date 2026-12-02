@@ -143,6 +143,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (fullStatus.running || !on()) return 'busy'; const raw = await ghRaw('elis/daily/req.json'); if (!raw) return 'no request';
   const req = JSON.parse(raw.toString()), st = loadState(); if (st.fullDone === req.id) return 'done';
   if (req.kind === 'alpaca_bars') return alpacaBars(req, st, log);
+  if (req.kind === 'alpaca_intraday') return alpacaIntraday(req, st, log);
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
@@ -241,4 +242,24 @@ export async function researchLatest() {
     RES = { at: Date.now(), v: { rules: rules && { at: rules.at, tested: rules.tested, better: rules.better, live: rules.live?.result, top: (rules.top || []).slice(0, 3) }, model } };
   } catch (e) { RES = { at: Date.now(), v: { error: e.message } }; }
   return RES.v;
+}
+
+// ===== Alpaca 5-minute bars for given (symbol, date) pairs: entry-timing study (req {id, kind:'alpaca_intraday', items:[[sym, date], ...]}) =====
+async function alpacaIntraday(req, st, log) {
+  const E = await import('./elis.js');
+  Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.items.length, errors: 0 });
+  try {
+    const out = {};
+    for (let i = 0; i < req.items.length; i += 8) {
+      await Promise.all(req.items.slice(i, i + 8).map(async ([s, d]) => {
+        try { const j = await E.api(E.DATA, `/v2/stocks/${s}/bars?timeframe=5Min&start=${d}T13:00:00Z&end=${d}T21:00:00Z&adjustment=split&feed=sip&limit=200`);
+          out[`${s}|${d}`] = (j.bars || []).map(b => [b.t, b.o, b.h, b.l, b.c, b.v]); } catch (e) { fullStatus.errors++; fullStatus.lastError = e.message; }
+        fullStatus.done++;
+      }));
+    }
+    const buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+    for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c0.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks: [parts], items: req.items.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`alpaca intraday ${req.id}: ${req.items.length} done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
