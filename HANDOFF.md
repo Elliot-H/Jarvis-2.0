@@ -954,3 +954,4 @@ AVGO ($324) was skipped: 1/20 of the $3,000 book is $150. Now a pick gets 1 shar
 - All 34 drop-one experiments: none beat live in every year (every input carries weight). Closest: drop news_tone (80.6/86.1/81.4%), drop tone5 (80.6/88.2/79.0%), drop vratio (83.9/88.8/78.3%, 2026 -1.5%).
 - Add bundle (ret3, ret10, hi20, updays5, vol5/vol20, rank of ret60; ELIS_ADD=1 ELIS_ADD_ONLY=1): 2024 77.2% -> dropped.
 - Conclusion: the live 34-input 5-seed model is at a local optimum for these knobs. Next real gains need new information or a different target.
+- Target = the actual trade (high reaches +daily swing within 20 days; ELIS_TARGET=hit, run accidentally also dropped ret1): 2024 86.9% / -0.9%, 2025 88.0% / +7.2%. Higher accuracy, far less profit (favours calm stocks with 2% targets). Not adopted.

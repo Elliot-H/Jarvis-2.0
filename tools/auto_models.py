@@ -28,6 +28,15 @@ P = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fracti
 rounds = 300
 if kind == 'param': rounds = val.get('rounds', 300); P.update({a: b for a, b in val.items() if a != 'rounds'})
 ret20 = (J.c20 / J.o1 - 1); labs = {'up': lab, 'big': (ret20 > 0.05).astype(float).where(ret20.notna())}
+if os.environ.get('ELIS_TARGET') == 'hit':
+    # label = the trade Elis actually makes: from the next open, does the high reach +daily swing (2-12%) within 20 days?
+    gF = F.groupby('s')['h']; hmax = pd.concat([gF.shift(-k) for k in range(1, 21)], axis=1).max(axis=1, skipna=False).astype('float32')
+    Fh = F[['d', 's']].assign(hmax=hmax.values)
+    H = D[['d', 's']].merge(Fh, on=['d', 's'], how='left'); H.index = D.index
+    tp_ = np.clip(X0.vol20.astype(float), .02, .12)
+    labs['up'] = (H.hmax >= J.o1 * (1 + tp_)).astype(float).where(H.hmax.notna() & J.o1.notna())
+    print('hit-target rate', round(float(labs['up'].mean()) * 100, 1), '%', flush=True)
+    kind, val = 'target', 'hit +daily swing within 20d'
 cand0, paths = pickle.load(open('research5.pkl', 'rb'))
 F = F.reset_index(drop=True); pos = pd.Series(np.arange(len(F)), index=F.set_index(['d', 's']).index)
 O, Hh, Lw, C, S = F.o.values, F.h.values, F.l.values, F.c.values, F.s.values
