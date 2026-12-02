@@ -69,3 +69,9 @@ assert.equal(SW.book(St).equity, 3000 + 12 + St.lots[1].pnl, 'book equity'); con
   const S2 = { shadow: [{ v: 'SI', signal: '2026-01-02', s: 'ZZ', status: 'waiting' }] }; SW.scoreShadow(S2, pk);
   assert(S2.shadow[0].status === 'closed' && Math.abs(S2.shadow[0].exit - 10.4) < 1e-6 && S2.shadow[0].ret === 3.8, 'shadow take profit at +4% from next open');
   console.log('SHADOW TEST PASSED', SW.shadowBoard(S2).SI); }
+// industry strength: group means over today's candidates (>= 3 per industry), unknown industry = '?'
+{ const rows = ['A', 'B', 'C', 'D'].map((s, i) => ({ s, x: SW.model('up').features.map(k => (k === 'ret20' ? 0.1 * (i + 1) : k === 'ret5' || k === 'ret60' ? 0.01 : 0)) }));
+  const out = SW.withIndustry(rows, { A: '10', B: '10', C: '10', D: '20' }), F = SW.model('up5s').features, j = n => F.indexOf(n);
+  assert(Math.abs(out[0].x2[j('ind_ret20')] - Math.fround(0.2)) < 1e-6 && Math.abs(out[0].x2[j('rel_ret20')] - Math.fround(-0.1)) < 1e-6, 'industry mean and relative');
+  assert(Number.isNaN(out[3].x2[j('ind_ret20')]), 'industry with < 3 stocks -> missing');
+  console.log('INDUSTRY TEST PASSED'); }

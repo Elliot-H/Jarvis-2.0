@@ -16,6 +16,19 @@ if os.environ.get('ELIS_ADD'):
     X0 = X0.join(add.loc[X0.index].astype('float32'))
     X0['rk_ret60'] = X0.assign(d=D.d).groupby('d')['ret60'].rank(pct=True).astype('float32')
     X = X0
+if os.environ.get('ELIS_SECTOR'):
+    import gzip as gz_, json as js_
+    sh_ = lambda p: subprocess.run(['git', '-C', '/home/claude/jarvis-2.0', 'show', f'origin/elis-reports:{p}'], capture_output=True, check=True).stdout
+    m_ = js_.loads(sh_('elis/daily/full-dt2.json')); sic_ = {}
+    for k_, n_ in enumerate(m_['chunks']):
+        for s_, rows_ in js_.loads(gz_.decompress(b''.join(sh_(f'elis/daily/full-dt2-c{k_}.part{i_}') for i_ in range(n_)))).items():
+            if rows_ and rows_[0][0]: sic_[s_] = str(rows_[0][0])[:2]
+    ind_ = D.s.map(sic_).fillna('?'); key_ = D.d + '|' + ind_
+    for r_ in ['ret5', 'ret20', 'ret60']:
+        m2 = X0[r_].groupby(key_).transform('mean'); n2 = X0[r_].groupby(key_).transform('count')
+        X0['ind_' + r_] = m2.where(n2 >= 3).astype('float32'); X0['rel_' + r_] = (X0[r_] - m2).where(n2 >= 3).astype('float32')
+    X = X0; kind, val = 'add', 'industry strength (ind_/rel_ ret5/20/60)'
+    print('industry coded', round(float((ind_ != '?').mean()) * 100, 1), '%', flush=True)
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]

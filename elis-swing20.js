@@ -134,9 +134,25 @@ export function featuresLastDay(days, types, seeds = {}) {
   return out;
 }
 
+// 2026-12-02: industry strength (SIC 2-digit from Massive; tools/auto_models.py ELIS_SECTOR, tools/final5s.py). 10-seed average vs live:
+//   2024 81.4% / +8.5 vs 79.9% / +7.9, 2025 87.8% / +23.3 vs 88.0% / +20.5, 2026 82.2% / +13.6 vs 80.3% / +7.4.
+// For each of ret5/ret20/ret60: the industry's average among today's candidates (>= 3 stocks) and the stock minus it.
+let SIC = null, SIC_AT = 0;
+export function setSic(m) { SIC = m; }
+export function withIndustry(rows, sic = SIC) {
+  const base = model('up').features, ix = k => base.indexOf(k), ind = rows.map(r => (sic && sic[r.s]) || '?'), extra = rows.map(() => ({}));
+  for (const k of ['ret5', 'ret20', 'ret60']) {
+    const j = ix(k), g = new Map();
+    rows.forEach((r, i) => { const v = r.x[j]; if (!Number.isNaN(v)) { const a = g.get(ind[i]) || g.set(ind[i], [0, 0]).get(ind[i]); a[0] += v; a[1]++; } });
+    rows.forEach((r, i) => { const a = g.get(ind[i]); const m = a && a[1] >= 3 ? a[0] / a[1] : NaNv; extra[i]['ind_' + k] = Number.isNaN(m) ? NaNv : f32(m); extra[i]['rel_' + k] = Number.isNaN(m) || Number.isNaN(r.x[j]) ? NaNv : f32(r.x[j] - m); });
+  }
+  const names = model('up5s').features.slice(base.length);
+  return rows.map((r, i) => ({ ...r, x2: r.x.concat(names.map(n => extra[i][n] ?? NaNv)) }));
+}
 export function pick(rows) {
   // 2026-11-30: average of 5 seeds (a single model's picks swung 74-84% right in 2024 by seed alone; the average is steady)
-  const sc = rows.map(r => ({ ...r, up: predict(r.x, model('up5')), big: predict(r.x, model('big5')), reg: 0 }));
+  const useInd = !!SIC, rr = useInd ? withIndustry(rows) : rows;
+  const sc = rr.map(r => ({ ...r, up: useInd ? predict(r.x2, model('up5s')) : predict(r.x, model('up5')), big: useInd ? predict(r.x2, model('big5s')) : predict(r.x, model('big5')), reg: 0 }));
   const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
   const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
   const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
@@ -326,6 +342,7 @@ export async function build(signalDay, { log = () => {} } = {}) {
     for (const d of todo) { const b = await DB.barsDay(d); if (!b || b.refused) throw new Error(`Massive bars ${d}: ${b?.refused ? 'refused' : 'failed'}`); if (!Object.keys(b).length) throw new Error(`Massive has no bars for ${d} yet`);
       rollPack(pack, { d, b, n: await DB.newsDay(d) }, T); added++; }
   }
+  if (!SIC || Date.now() - (SIC_AT || 0) > 7 * DAY) { try { SIC = JSON.parse((await ghRaw('elis/swing20/sic2.json')).toString()); SIC_AT = Date.now(); } catch (e) { log('swing20 industry codes: ' + e.message); } }
   const rows = featuresFromPack(pack); log(`swing20 ${signalDay}: pack +${added} day(s), ${pack.stocks.size} stocks, ${rows.length} candidates`);
   let shadow = null;
   try { const si = await siRecent(signalDay); const last = pack.dates.length - 1, vols = new Map(); for (const [s2, a] of pack.stocks) if (a[a.length - W] === last) vols.set(s2, a[a.length - W + 5]);

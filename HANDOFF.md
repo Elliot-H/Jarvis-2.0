@@ -957,3 +957,9 @@ AVGO ($324) was skipped: 1/20 of the $3,000 book is $150. Now a pick gets 1 shar
 - Target = the actual trade (high reaches +daily swing within 20 days; ELIS_TARGET=hit, run accidentally also dropped ret1): 2024 86.9% / -0.9%, 2025 88.0% / +7.2%. Higher accuracy, far less profit (favours calm stocks with 2% targets). Not adopted.
 - Require big >= 0.4/0.45/0.5/0.55 as well: fewer trades, equal or lower profit. Not adopted.
 - big model trained on "touches +5% within 20 days" (ELIS_TARGET=bighit): 85.3% / +7.8, 88.6% / +25.4, 78.0% / -2.7 (2026 fails). Not adopted.
+
+## Industry strength ADOPTED (2026-12-02, tools/final5s.py)
+Inputs added: for ret5/ret20/ret60, the stock's industry average (SIC 2-digit, Massive ticker details; among the day's candidates, >= 3 stocks) and the stock minus it.
+Seeds 1-5: 81.9/87.1/80.0% right, +11.8/+21.3/+9.6 (live 80.6/86.9/79.9, +9.5/+17.9/+8.0). Seeds 11-15: 80.8/88.4/84.4%, +5.2/+25.2/+17.5 (live 79.1/89.0/80.7, +6.2/+23.1/+6.7).
+10-seed average: 2024 81.4% +8.5 vs 79.9% +7.9; 2025 87.8% +23.3 vs 88.0% +20.5; 2026 82.2% +13.6 vs 80.3% +7.4.
+Live: models elis-swing20-{up,big}5s.json; industry codes elis-reports elis/swing20/sic2.json (loaded weekly); withIndustry() in elis-swing20.js; falls back to up5/big5 if codes are missing. Server pick verified = Python (HL for 2026-11-27).
