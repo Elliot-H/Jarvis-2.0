@@ -149,10 +149,15 @@ export function withIndustry(rows, sic = SIC) {
   const names = model('up5s').features.slice(base.length);
   return rows.map((r, i) => ({ ...r, x2: r.x.concat(names.map(n => extra[i][n] ?? NaNv)) }));
 }
-export function pick(rows) {
+// 2026-12-02: + short interest (tools/final5x.py). 10-seed average vs the industry model: 2024 85.9% / +15.5 vs 81.4% / +8.5,
+//   2025 86.5% / +15.4 vs 87.8% / +23.3, 2026 84.6% / +19.6 vs 82.2% / +13.6 -> worst year 84.6% / +15.4 vs 81.4% / +8.5 (more consistent).
+export function pick(rows, ctx = {}) {
   // 2026-11-30: average of 5 seeds (a single model's picks swung 74-84% right in 2024 by seed alone; the average is steady)
-  const useInd = !!SIC, rr = useInd ? withIndustry(rows) : rows;
-  const sc = rr.map(r => ({ ...r, up: useInd ? predict(r.x2, model('up5s')) : predict(r.x, model('up5')), big: useInd ? predict(r.x2, model('big5s')) : predict(r.x, model('big5')), reg: 0 }));
+  const useInd = !!SIC, useSI = useInd && ctx.si && ctx.si.length > 1000 && ctx.asOf && rows.every(r => r.v > 0);
+  let rr = useInd ? withIndustry(rows) : rows, mUp = model('up5'), mBig = model('big5'), key = 'x';
+  if (useSI) { rr = siFeatures(rr.map(r => ({ ...r, x: r.x2 })), ctx.si, ctx.asOf); mUp = model('up5x'); mBig = model('big5x'); }
+  else if (useInd) { mUp = model('up5s'); mBig = model('big5s'); key = 'x2'; }
+  const sc = rr.map(r => ({ ...r, up: predict(r[key], mUp), big: predict(r[key], mBig), reg: 0 }));
   const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
   const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
   const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
@@ -346,9 +351,11 @@ export async function build(signalDay, { log = () => {} } = {}) {
   const rows = featuresFromPack(pack); log(`swing20 ${signalDay}: pack +${added} day(s), ${pack.stocks.size} stocks, ${rows.length} candidates`);
   let shadow = null;
   try { const si = await siRecent(signalDay); const last = pack.dates.length - 1, vols = new Map(); for (const [s2, a] of pack.stocks) if (a[a.length - W] === last) vols.set(s2, a[a.length - W + 5]);
-    shadow = { si: pickSI(siFeatures(rows.map(r => ({ ...r, v: vols.get(r.s) })), si, signalDay)), siRows: si.length }; } catch (e) { shadow = { error: e.message }; }
+    shadow = { si: pickSI(siFeatures(rows.map(r => ({ ...r, v: vols.get(r.s) })), si, signalDay)), siRows: si.length, siData: si, vols }; } catch (e) { shadow = { error: e.message }; }
+  if (shadow?.vols) for (const r of rows) r.v = shadow.vols.get(r.s);
   if (added) savePack(pack).catch(e => E.noteOut('swing20 pack save: ' + e.message));
-  return { rows, days: pack.dates.length, shadow, pack };
+  const si = shadow?.siData; if (shadow) { delete shadow.siData; delete shadow.vols; }
+  return { rows, days: pack.dates.length, shadow, pack, si, asOf: signalDay };
 }
 
 // ---------- state + trading ----------
@@ -463,7 +470,7 @@ async function tick() {
     if (!S.picks[date] && !status.building && now.min >= 7 * 60 && now.min < 9 * 60 + 25) {
       status.building = true;
       try { const prev = (await tradingDays(new Date(Date.parse(date) - 86400e3).toISOString().slice(0, 10), 1))[0];
-        const { rows, days, shadow, pack } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows);
+        const { rows, days, shadow, pack, si, asOf } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows, { si, asOf });
         S.shadow ||= []; for (const [v, list] of [['P', pk.P], ['SI', shadow?.si || []]]) for (const x of list) if (!S.shadow.some(z => z.v === v && z.signal === prev)) S.shadow.push({ v, signal: prev, s: x.s, p: x.p, tpPct: tpFor('P', x.vol20), status: 'waiting' });
         scoreShadow(S, pack); if (shadow?.error) E.noteOut('swing20 shadow: ' + shadow.error);
         for (const k of Object.keys(VERS)) for (const x of pk[k]) x.signal = prev;
@@ -484,6 +491,6 @@ export function start() {
   if (!on() || timer) return false;
   timer = setInterval(() => tick(), 60e3); setTimeout(() => tick(), 20e3);
   // one dry run at startup: proves the pack loads and picks can be made (no orders)
-  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model('up5').trainedThrough, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
+  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow, si, asOf } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows, { si, asOf }); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model(si && SIC ? 'up5x' : 'up5').target, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
   return true;
 }

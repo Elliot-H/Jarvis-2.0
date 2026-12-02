@@ -27,6 +27,11 @@ if os.environ.get('ELIS_SECTOR'):
     for r_ in ['ret5', 'ret20', 'ret60']:
         m2 = X0[r_].groupby(key_).transform('mean'); n2 = X0[r_].groupby(key_).transform('count')
         X0['ind_' + r_] = m2.where(n2 >= 3).astype('float32'); X0['rel_' + r_] = (X0[r_] - m2).where(n2 >= 3).astype('float32')
+    if os.environ.get('ELIS_INDRANK'):
+        X0['ind_rk20'] = X0.assign(d=D.d)['ind_ret20'].groupby(D.d).rank(pct=True).astype('float32')
+        X0['in_ind_rk20'] = X0['ret20'].groupby(key_).rank(pct=True).astype('float32')
+    if os.environ.get('ELIS_INDCAT'):
+        X0['sic2'] = pd.to_numeric(ind_, errors='coerce').astype('float32')
     X = X0; kind, val = 'add', 'industry strength (ind_/rel_ ret5/20/60)'
     print('industry coded', round(float((ind_ != '?').mean()) * 100, 1), '%', flush=True)
 if os.environ.get('ELIS_NEWS2'):
@@ -38,6 +43,15 @@ if os.environ.get('ELIS_NEWS2'):
     add['neg20'] = raw.nneg.astype(float).groupby(raw.s).transform(lambda x: x.rolling(20, min_periods=20).sum())
     add['news_rel'] = nd / nd.groupby(raw.s).transform(lambda x: x.rolling(60, min_periods=60).mean()).replace(0, np.nan)
     X0 = X0.join(add.loc[X0.index].astype('float32')); X = X0; kind, val = 'add', 'news sentiment 20d + news vs own average'
+if os.environ.get('ELIS_SI'):
+    SI = pd.read_pickle('si.pkl').drop_duplicates(['s', 'd']).sort_values(['s', 'd'])
+    SI['si_chg'] = SI.groupby('s')['si'].pct_change().clip(-1, 5); SI['si_chg3'] = SI.groupby('s')['si'].pct_change(3).clip(-1, 5)
+    SI['avail'] = (pd.to_datetime(SI.d) + pd.Timedelta(days=12))
+    L_ = D[['d', 's']].copy(); L_['dt'] = pd.to_datetime(L_.d); L_['_i'] = L_.index
+    M_ = pd.merge_asof(L_.sort_values('dt'), SI[['s', 'avail', 'si', 'dtc', 'si_chg', 'si_chg3']].sort_values('avail'), left_on='dt', right_on='avail', by='s', direction='backward').set_index('_i').reindex(D.index)
+    X0['si_dtc'] = M_.dtc.astype('float32'); X0['si_chg'] = M_.si_chg.astype('float32'); X0['si_chg3'] = M_.si_chg3.astype('float32')
+    X0['si_adv'] = (M_.si / raw.v.reindex(D.index)).astype('float32'); X0['si_age'] = ((L_.dt - M_.avail).dt.days).reindex(D.index).astype('float32')
+    X0['si_rk'] = X0.assign(d=D.d).groupby('d')['si_dtc'].rank(pct=True).astype('float32'); X = X0; kind, val = 'add', 'short interest'
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]

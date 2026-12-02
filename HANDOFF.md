@@ -969,3 +969,10 @@ Live: models elis-swing20-{up,big}5s.json; industry codes elis-reports elis/swin
 - NOTE: the live baseline is now the industry model (seeds 1-5: 81.9/87.1/80.0%, +11.8/+21.3/+9.6). auto_models' built-in "live" column still scores research5 (pre-industry) picks; compare new experiments with ELIS_SECTOR=1 numbers.
 - 3-digit industry groups (ELIS_SIC_DIGITS=3): 2024 78.8% / +8.1. Dropped; keep 2-digit.
 - Recency weighting, 1-year half-life (ELIS_DECAY=1): 82.8/84.3/84.0%, +8.6/+11.4/+14.0 vs live 81.9/87.1/80.0%, +11.8/+21.3/+9.6. 2025 much worse. Not adopted.
+
+## Short interest + industry ADOPTED (2026-12-02 afternoon, tools/final5x.py; models elis-swing20-{up,big}5x.json, 46 inputs)
+Tests on top of the industry model (ELIS_SECTOR=1): industry rank inputs 2024 81.9% / +8.7 (drop); industry code input 2024 80.3% / +3.2 (drop);
+short interest (ELIS_SI=1): seeds 1-5 86.4/86.7/84.4%, +15.1/+17.4/+16.8; seeds 11-15 85.3/86.2/84.8%, +15.8/+13.4/+22.4.
+10-seed average vs industry model: 2024 85.9% +15.5 vs 81.4% +8.5; 2025 86.5% +15.4 vs 87.8% +23.3; 2026 84.6% +19.6 vs 82.2% +13.6.
+Fails "better every year" (2025) but wins on consistency (worst year 84.6% / +15.4 vs 81.4% / +8.5) - adopted for the Owner's consistency priority.
+Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRecent, per settlement date) are loaded; falls back to 5s, then 5. Server = Python (USAR for 2026-11-27).
