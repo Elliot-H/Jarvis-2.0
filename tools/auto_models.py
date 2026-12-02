@@ -95,7 +95,7 @@ if os.environ.get('ELIS_PEER'):
     X = X0; kind, val = 'add', 'peer momentum (related companies)'
     print('peer pairs', len(PR), 'rows with peers', round(float(agg.pn.notna().mean()) * 100, 1), '%', flush=True)
 FEATS = list(X0.columns)
-EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}]]
+EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}, {'rounds': 500}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]
 k = int(os.environ.get('GITHUB_RUN_NUMBER', sys.argv[1] if len(sys.argv) > 1 else 0)) % len(EXPS); kind, val = EXPS[k]
 if os.environ.get('ELIS_ADD') and k == 999 % len(EXPS): pass
