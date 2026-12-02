@@ -159,6 +159,8 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
             : kind === 'short_volume' ? `/stocks/v1/short-volume?ticker=${T}&date.gte=${req.from}&date.lte=${req.to}&limit=50000&sort=date.asc`
             : kind === 'float' ? `/stocks/vX/float?ticker=${T}&limit=5000`
             : kind === 'details' ? `/v3/reference/tickers/${T}`
+            : kind === 'dividends' ? `/v3/reference/dividends?ticker=${T}&limit=1000&order=asc&sort=ex_dividend_date`
+            : kind === 'related' ? `/v1/related-companies/${T}`
             : kind === 'earn_news' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
           while (url && pages++ < (kind === 'earn_news' ? 300 : 20)) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
@@ -166,6 +168,8 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
             for (const b of j.results || []) rows.push(kind === 'short_interest' ? [b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]
               : kind === 'short_volume' ? [b.date, b.short_volume, b.total_volume, b.short_volume_ratio]
               : kind === 'float' ? [b.effective_date, b.free_float, b.free_float_percent]
+              : kind === 'dividends' ? [b.ex_dividend_date, b.cash_amount, b.frequency, b.declaration_date]
+              : kind === 'related' ? [b.ticker]
               : kind === 'earn_news' ? (EARN_RE.test(b.title || '') ? [b.published_utc, (b.title || '').slice(0, 90)] : null)
               : [new Date(b.t + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]);
             url = j.next_url || ''; }
