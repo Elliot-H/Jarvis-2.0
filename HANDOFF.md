@@ -978,3 +978,5 @@ Fails "better every year" (2025) but wins on consistency (worst year 84.6% / +15
 Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRecent, per settlement date) are loaded; falls back to 5s, then 5. Server = Python (USAR for 2026-11-27).
 - On the new live model (industry + SI, 46 inputs; seeds 1-5 86.4/86.7/84.4%, +15.1/+17.4/+16.8): num_leaves 127 -> 84.8/85.2% (2024/2025), dropped. NOTE: auto_models experiment numbers shift with the input count (params start at len(FEATS)); 47 = num_leaves 127 with 46 inputs.
 - Server confirmed on the new model (status.json 18:33Z: dry pick ASST p 0.772, model "up (average of 5 seeds, industry strength + short interest)").
+- On the industry+SI model (live): news sentiment 20d 85.3/84.8/86.1%, +15.3/+16.6/+19.3 (worst year = live within noise; not adopted); recency weighting 2-yr half-life 2024 83.9% / +11.6 (dropped).
+- tools/research5x.py rebuilds candidates with the live 46-input models (research5x.pkl; reproduces live 86.4/86.7/84.4% exactly). tools/auto_research_x.py: 1,457 rule variants, 0 better -> rule unchanged.
