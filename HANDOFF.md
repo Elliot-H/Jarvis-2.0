@@ -1005,3 +1005,4 @@ list_age = years since listing (Massive ticker details list_date, dt2; elis-repo
 seeds 1-5 86.4/86.8/87.4%, +21.3/+19.7/+26.9; seeds 11-15 84.7/89.6/84.9%, +15.1/+23.6/+20.1. 10-seed worst year 85.6% / +18.2 vs live 84.6% / +15.4.
 Live: pick() appends list_age after the SI inputs when LISTD is loaded (with industry codes). Server = Python (HL, CDE, INIO for 2026-11-27).
 Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn, free) and Massive splits (kind splits).
+- tools/brakes.py (both seed sets): brake 6% / 10% / 8%-10d / half-size: no better. 8%-3d: +1-3 profit, +0.2-0.3 acc, worst drop +1.4 / -0.7 (noise level) -> keep 8%-5d. Size 0.12 with the brake: more profit, worst drop +4 points -> keep 0.10.
