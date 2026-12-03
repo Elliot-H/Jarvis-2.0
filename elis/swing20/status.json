@@ -1,12 +1,12 @@
 {
- "at": "2026-12-03T14:02:46.475Z",
+ "at": "2026-12-03T14:33:46.247Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2985.83,
-  "cash": 2259.39,
+  "equity": 2947.85,
+  "cash": 1993.94,
   "realized": 0,
-  "unrealized": -14.17,
+  "unrealized": -52.15,
   "closed": 0,
   "right": 0,
   "rightPct": null,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 36.37,
+    "px": 35.61,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 340.31,
+    "px": 340.8,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
@@ -33,10 +33,19 @@
     "sym": "ASST",
     "qty": 19,
     "fill": 15.229999,
-    "px": 14.58,
+    "px": 12.675,
     "tp": 16.25,
     "stop": 9.9,
     "exitDay": "2026-12-30"
+   },
+   {
+    "sym": "FCX",
+    "qty": 5,
+    "fill": null,
+    "px": null,
+    "tp": null,
+    "stop": null,
+    "exitDay": "2026-12-31"
    }
   ]
  },
@@ -93,6 +102,20 @@
    "stopPx": 9.9,
    "tpPx": 16.25,
    "ocoId": "5123613e-379c-49c7-80b7-21a06463bc9c"
+  },
+  {
+   "v": "P",
+   "sym": "FCX",
+   "p": 0.822,
+   "signal": "2026-12-02",
+   "entryDay": "2026-12-03",
+   "qty": 5,
+   "refPx": 53.09000015258789,
+   "tpPct": 0.0451,
+   "status": "pending",
+   "why": "",
+   "exitDay": "2026-12-31",
+   "entryId": "7b191b82-9d94-4f5b-82f2-cf7ff2848b8c"
   }
  ],
  "picks": {
@@ -431,7 +454,8 @@
    ],
    "scored": 1408,
    "model": "up (average of 5 seeds, industry strength + short interest + listing age)",
-   "at": "2026-12-03T12:00:39.977Z"
+   "at": "2026-12-03T12:00:39.977Z",
+   "entered": true
   }
  },
  "shadow": {
@@ -465,7 +489,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-03T14:02:45.799Z",
+  "lastTick": "2026-12-03T14:33:45.751Z",
   "dry": {
    "signal": "2026-12-02",
    "candidates": 1408,
@@ -541,7 +565,7 @@
     "siRows": 312638
    }
   },
-  "lastPublish": "2026-12-03T13:32:48.520Z ok"
+  "lastPublish": "2026-12-03T14:02:48.310Z ok"
  },
  "rules": {
   "P": {
@@ -556,7 +580,7 @@
   }
  },
  "busy": true,
- "busySince": 1796306565543,
+ "busySince": 1796308425554,
  "dataJob": {
   "id": "",
   "running": false,
@@ -565,5 +589,7 @@
   "errors": 0,
   "lastError": ""
  },
- "brake": {}
+ "brake": {
+  "peak": 3000
+ }
 }
