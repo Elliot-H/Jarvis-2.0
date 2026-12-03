@@ -138,7 +138,8 @@ export function featuresLastDay(days, types, seeds = {}) {
 // 2026-12-02: industry strength (SIC 2-digit from Massive; tools/auto_models.py ELIS_SECTOR, tools/final5s.py). 10-seed average vs live:
 //   2024 81.4% / +8.5 vs 79.9% / +7.9, 2025 87.8% / +23.3 vs 88.0% / +20.5, 2026 82.2% / +13.6 vs 80.3% / +7.4.
 // For each of ret5/ret20/ret60: the industry's average among today's candidates (>= 3 stocks) and the stock minus it.
-let SIC = null, SIC_AT = 0;
+let SIC = null, SIC_AT = 0, LISTD = null;
+export function setListDates(m) { LISTD = m; }
 export function setSic(m) { SIC = m; }
 export function withIndustry(rows, sic = SIC) {
   const base = model('up').features, ix = k => base.indexOf(k), ind = rows.map(r => (sic && sic[r.s]) || '?'), extra = rows.map(() => ({}));
@@ -156,7 +157,9 @@ export function pick(rows, ctx = {}) {
   // 2026-11-30: average of 5 seeds (a single model's picks swung 74-84% right in 2024 by seed alone; the average is steady)
   const useInd = !!SIC, useSI = useInd && ctx.si && ctx.si.length > 1000 && ctx.asOf && rows.every(r => r.v > 0);
   let rr = useInd ? withIndustry(rows) : rows, mUp = model('up5'), mBig = model('big5'), key = 'x';
-  if (useSI) { rr = siFeatures(rr.map(r => ({ ...r, x: r.x2 })), ctx.si, ctx.asOf); mUp = model('up5x'); mBig = model('big5x'); }
+  if (useSI) { rr = siFeatures(rr.map(r => ({ ...r, x: r.x2 })), ctx.si, ctx.asOf); mUp = model('up5x'); mBig = model('big5x');
+    // 2026-12-02: + years since listing (tools/final5xa.py). 10-seed worst year 85.6% / +18.2 vs 84.6% / +15.4.
+    if (LISTD) { const t = Date.parse(ctx.asOf); rr = rr.map(r => ({ ...r, x: r.x.concat([LISTD[r.s] ? f32((t - Date.parse(LISTD[r.s])) / 86400e3 / 365) : NaNv]) })); mUp = model('up5xa'); mBig = model('big5xa'); } }
   else if (useInd) { mUp = model('up5s'); mBig = model('big5s'); key = 'x2'; }
   const sc = rr.map(r => ({ ...r, up: predict(r[key], mUp), big: predict(r[key], mBig), reg: 0 }));
   const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
@@ -348,7 +351,7 @@ export async function build(signalDay, { log = () => {} } = {}) {
     for (const d of todo) { const b = await DB.barsDay(d); if (!b || b.refused) throw new Error(`Massive bars ${d}: ${b?.refused ? 'refused' : 'failed'}`); if (!Object.keys(b).length) throw new Error(`Massive has no bars for ${d} yet`);
       rollPack(pack, { d, b, n: await DB.newsDay(d) }, T); added++; }
   }
-  if (!SIC || Date.now() - (SIC_AT || 0) > 7 * DAY) { try { SIC = JSON.parse((await ghRaw('elis/swing20/sic2.json')).toString()); SIC_AT = Date.now(); } catch (e) { log('swing20 industry codes: ' + e.message); } }
+  if (!SIC || Date.now() - (SIC_AT || 0) > 7 * DAY) { try { SIC = JSON.parse((await ghRaw('elis/swing20/sic2.json')).toString()); SIC_AT = Date.now(); LISTD = JSON.parse((await ghRaw('elis/swing20/listdates.json')).toString()); } catch (e) { log('swing20 industry codes: ' + e.message); } }
   const rows = featuresFromPack(pack); log(`swing20 ${signalDay}: pack +${added} day(s), ${pack.stocks.size} stocks, ${rows.length} candidates`);
   let shadow = null;
   try { const si = await siRecent(signalDay); const last = pack.dates.length - 1, vols = new Map(); for (const [s2, a] of pack.stocks) if (a[a.length - W] === last) vols.set(s2, a[a.length - W + 5]);

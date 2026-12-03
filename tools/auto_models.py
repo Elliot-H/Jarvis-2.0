@@ -94,6 +94,17 @@ if os.environ.get('ELIS_PEER'):
     X0['rel_peer_r20'] = (X0.ret20 - agg.p20).astype('float32'); X0['peer_n'] = agg.pn.astype('float32')
     X = X0; kind, val = 'add', 'peer momentum (related companies)'
     print('peer pairs', len(PR), 'rows with peers', round(float(agg.pn.notna().mean()) * 100, 1), '%', flush=True)
+if os.environ.get('ELIS_AGE'):
+    import gzip as gz4, json as js4
+    sh4 = lambda p: subprocess.run(['git', '-C', '/home/claude/jarvis-2.0', 'show', f'origin/elis-reports:{p}'], capture_output=True, check=True).stdout
+    m4 = js4.loads(sh4('elis/daily/full-dt2.json')); ld = {}
+    for k4, n4 in enumerate(m4['chunks']):
+        for s4, rows4 in js4.loads(gz4.decompress(b''.join(sh4(f'elis/daily/full-dt2-c{k4}.part{i4}') for i4 in range(n4)))).items():
+            if rows4 and rows4[0][3]: ld[s4] = rows4[0][3]
+    lds = pd.to_datetime(D.s.map(ld), errors='coerce')
+    X0['list_age'] = ((pd.to_datetime(D.d) - lds).dt.days / 365).astype('float32')
+    X = X0; kind, val = 'add', 'years since listing'
+    print('listing dates', round(float(lds.notna().mean()) * 100, 1), '%', flush=True)
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}, {'rounds': 500}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]

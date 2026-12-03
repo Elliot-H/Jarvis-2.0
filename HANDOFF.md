@@ -999,3 +999,9 @@ Live: pick(rows, {si, asOf}) uses 5x when industry codes + short interest (siRec
 Book falls 8% from its high -> no new buys for 5 trading days (open trades keep exits); peak resets. Worst drop 26.6% -> 19.4% (seeds 1-5) and 19.0% -> 15.7% (seeds 11-15); worst-year profit 29.3 -> 25.7, 19.3 -> 18.4; accuracy 84.7 -> 86.2, 86.1 -> 85.3.
 Market-condition pauses / half size (mkt20 < -3%/-5%, breadth < 0.35): no drawdown gain on seeds 11-15 and large profit cost. Not adopted.
 Live: BRAKE (ELIS_SWING20_BRAKE, default 0.08), state S.peak / S.pauseLeft / S.brakeDay; picks skipped by the brake are marked P.skipped = 'brake'.
+
+## Listing age ADOPTED (2026-12-02 night, tools/final5xa.py; models elis-swing20-{up,big}5xa.json, 47 inputs)
+list_age = years since listing (Massive ticker details list_date, dt2; elis-reports elis/swing20/listdates.json). On top of industry + SI:
+seeds 1-5 86.4/86.8/87.4%, +21.3/+19.7/+26.9; seeds 11-15 84.7/89.6/84.9%, +15.1/+23.6/+20.1. 10-seed worst year 85.6% / +18.2 vs live 84.6% / +15.4.
+Live: pick() appends list_age after the SI inputs when LISTD is loaded (with industry codes). Server = Python (HL, CDE, INIO for 2026-11-27).
+Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn, free) and Massive splits (kind splits).
