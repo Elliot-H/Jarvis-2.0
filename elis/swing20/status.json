@@ -1,12 +1,12 @@
 {
- "at": "2026-12-03T21:34:57.848Z",
+ "at": "2026-12-03T22:05:57.864Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2932.27,
+  "equity": 2938.73,
   "cash": 1989.58,
   "realized": 0,
-  "unrealized": -67.73,
+  "unrealized": -61.27,
   "closed": 0,
   "right": 0,
   "rightPct": null,
@@ -33,7 +33,7 @@
     "sym": "ASST",
     "qty": 19,
     "fill": 15.229999,
-    "px": 11.72,
+    "px": 12.06,
     "tp": 16.25,
     "stop": 9.9,
     "exitDay": "2026-12-30"
@@ -493,7 +493,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-03T21:34:57.309Z",
+  "lastTick": "2026-12-03T22:05:57.318Z",
   "dry": {
    "signal": "2026-12-02",
    "candidates": 1408,
@@ -568,7 +568,8 @@
     ],
     "siRows": 312638
    }
-  }
+  },
+  "lastPublish": "2026-12-03T21:34:59.341Z ok"
  },
  "rules": {
   "P": {
@@ -584,7 +585,7 @@
   }
  },
  "busy": true,
- "busySince": 1796333697102,
+ "busySince": 1796335557113,
  "dataJob": {
   "id": "",
   "running": false,
