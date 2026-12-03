@@ -1,5 +1,5 @@
 {
- "at": "2026-12-03T01:10:55.921Z",
+ "at": "2026-12-03T01:16:15.668Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -396,82 +396,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-03T01:10:55.454Z",
-  "dry": {
-   "signal": "2026-12-02",
-   "candidates": 1408,
-   "P": [
-    {
-     "s": "FCX",
-     "p": 0.822,
-     "big": 0.649,
-     "reg": 0,
-     "combo": 1.865,
-     "c": 53.09000015258789,
-     "vol20": 0.0451
-    }
-   ],
-   "top": [
-    {
-     "s": "FCX",
-     "p": 0.822,
-     "big": 0.649,
-     "reg": 0,
-     "combo": 1.865,
-     "c": 53.09000015258789,
-     "vol20": 0.0451
-    },
-    {
-     "s": "COIN",
-     "p": 0.781,
-     "big": 0.672,
-     "reg": 0,
-     "combo": 1.865,
-     "c": 108.0999984741211,
-     "vol20": 0.0435
-    },
-    {
-     "s": "ASST",
-     "p": 0.778,
-     "big": 0.671,
-     "reg": 0,
-     "combo": 1.827,
-     "c": 14.640000343322754,
-     "vol20": 0.0677
-    },
-    {
-     "s": "BMNR",
-     "p": 0.805,
-     "big": 0.647,
-     "reg": 0,
-     "combo": 1.731,
-     "c": 14.039999961853027,
-     "vol20": 0.0627
-    },
-    {
-     "s": "CLSK",
-     "p": 0.774,
-     "big": 0.656,
-     "reg": 0,
-     "combo": 1.692,
-     "c": 5.809999942779541,
-     "vol20": 0.0815
-    }
-   ],
-   "model": "up (average of 5 seeds, industry strength + short interest)",
-   "shadowSI": {
-    "si": [
-     {
-      "s": "KGC",
-      "p": 0.76,
-      "big": 0.574,
-      "c": 19.56999969482422,
-      "vol20": 0.04
-     }
-    ],
-    "siRows": 312638
-   }
-  }
+  "lastTick": "2026-12-03T01:16:15.162Z"
  },
  "rules": {
   "P": {
@@ -486,14 +411,14 @@
   }
  },
  "busy": true,
- "busySince": 1796260255250,
+ "busySince": 1796260574869,
  "dataJob": {
-  "id": "sec1",
+  "id": "",
   "running": false,
   "done": 0,
   "total": 0,
   "errors": 0,
-  "lastError": "SEC ticker map refused: 403 https://www.sec.gov/files/company_tickers.json"
+  "lastError": ""
  },
  "brake": {}
 }
