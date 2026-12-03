@@ -1034,3 +1034,4 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Sizing/brake on the new rule, day-by-day book sim from $80k (/tmp sim; per year, both pkls): 10% + brake: +52/+19/+52% and +39/+22/+50%, worst drop 15%. 15% + brake: +67/+36/+75% and +42/+29/+64%, worst drop 15%. 20%: worst drop 20%, 2025 seeds 16-30 only +17%. No brake ~= brake. Owner decides the size (he said raise investment % after 80%) - 15% proposed to him 12-03.
 - The auto_research.py "+x%" profit uses a shortcut (eq *= 1 + 0.1*x/2.3) that undercounts vs the day-by-day book (2026: +25% shortcut vs +50% book). Quote book numbers to the Owner.
 - GitHub research job switched to 15-seed picks (research_live15.py / research_live15.pkl).
+- 2026-12-03 Owner chose 12.5% per pick: VERS.P.slots default 8 (book sim: +45/+26/+60% and +62/+31/+62%, worst drop 14%).
