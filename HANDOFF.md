@@ -1006,3 +1006,5 @@ seeds 1-5 86.4/86.8/87.4%, +21.3/+19.7/+26.9; seeds 11-15 84.7/89.6/84.9%, +15.1
 Live: pick() appends list_age after the SI inputs when LISTD is loaded (with industry codes). Server = Python (HL, CDE, INIO for 2026-11-27).
 Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn, free) and Massive splits (kind splits).
 - tools/brakes.py (both seed sets): brake 6% / 10% / 8%-10d / half-size: no better. 8%-3d: +1-3 profit, +0.2-0.3 acc, worst drop +1.4 / -0.7 (noise level) -> keep 8%-5d. Size 0.12 with the brake: more profit, worst drop +4 points -> keep 0.10.
+- 2026-12-03 00:30Z: suspected stall was a false alarm (status.json is written every 30 min; checked just before the next write). Added anyway: tick watchdog (reset if busy > 10 min) and a separate 5-min timer for status.json (still 30-min throttle); status.json now includes dataJob (server data-request progress) and brake state.
+- Deploys restart the server and restart a running data request from scratch (sec_earn has no resume); avoid deploying while one runs.
