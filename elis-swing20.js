@@ -457,13 +457,16 @@ export const lastHud = () => lastMsg;
 // status snapshot on the elis-reports branch every 30 minutes (Claude's checks read it with git)
 let lastPub = 0;
 async function publishStatus(S) {
-  if (Date.now() - lastPub < 30 * 60e3) return; lastPub = Date.now();
+  if (Date.now() - lastPub < 30 * 60e3) return; lastPub = Date.now(); const DBS = DB.fullStatus;
   try { const P = S.picks || {}, days = Object.keys(P).sort().slice(-3);
-    await L.publish('elis/swing20/status.json', JSON.stringify({ at: new Date().toISOString(), book: book(S), lots: S.lots.slice(-25), picks: Object.fromEntries(days.map(d => [d, P[d]])), shadow: shadowBoard(S), status, rules: VERS }, null, 1)); } catch (e) { E.noteOut('swing20 status publish: ' + e.message); }
+    await L.publish('elis/swing20/status.json', JSON.stringify({ at: new Date().toISOString(), book: book(S), lots: S.lots.slice(-25), picks: Object.fromEntries(days.map(d => [d, P[d]])), shadow: shadowBoard(S), status, rules: VERS, busy, busySince, dataJob: DBS, brake: { peak: S.peak, pauseLeft: S.pauseLeft } }, null, 1)); } catch (e) { E.noteOut('swing20 status publish: ' + e.message); }
 }
 let busy = false, timer = null;
+let busySince = 0;
 async function tick() {
-  if (busy) return; busy = true;
+  // watchdog: a hung broker/data call must never freeze Elis for the day
+  if (busy && Date.now() - busySince > 10 * 60e3) { E.noteOut('swing20 watchdog: tick stuck for 10 min, resetting'); busy = false; }
+  if (busy) return; busy = true; busySince = Date.now();
   try {
     const c = await E.api(E.BASE, '/v2/clock'), now = E.et(), date = now.date; status.lastTick = new Date().toISOString();
     const opensToday = c.is_open || E.et(Date.parse(c.next_open)).date === date;
@@ -500,6 +503,8 @@ async function tick() {
 export function start() {
   if (!on() || timer) return false;
   timer = setInterval(() => tick(), 60e3); setTimeout(() => tick(), 20e3);
+  // status snapshot on its own timer (keeps reporting even if a tick stalls)
+  setInterval(() => { try { publishStatus(load()); } catch {} }, 5 * 60e3);
   // one dry run at startup: proves the pack loads and picks can be made (no orders)
   setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow, si, asOf } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows, { si, asOf }); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model(si && SIC ? 'up5x' : 'up5').target, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
   return true;
