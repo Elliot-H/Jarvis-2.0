@@ -1036,3 +1036,4 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - GitHub research job switched to 15-seed picks (research_live15.py / research_live15.pkl).
 - 2026-12-03 Owner chose 12.5% per pick: VERS.P.slots default 8 (book sim: +45/+26/+60% and +62/+31/+62%, worst drop 14%).
 - 2026-12-03 exit/entry variants in tools/book.py (day-by-day book, 12.5% size, both pkls, return/worst drop/accuracy): live +62/+31/+62 and +45/+26/+60. Cut losers at day 5/10/15, trailing stops (2%/3%, 3%/5%), second daily pick with idle cash: all worse in most years -> rejected.
+- 2026-12-03 entry filters in the book sim (12.5%): market breadth (>=.3/.4), market ret20 (>=-3%/-5%), market ret5 >= -3%, skip top-10%/20% ret20, top-10% ret5, top-10% hi52: every one is worse in 2025 on at least one pkl -> rejected. Live rule stays.
