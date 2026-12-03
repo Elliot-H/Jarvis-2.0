@@ -459,7 +459,7 @@ let lastPub = Date.now() - 28 * 60e3;   // first write ~2 min after start, once 
 async function publishStatus(S) {
   if (Date.now() - lastPub < 30 * 60e3) return; lastPub = Date.now(); const DBS = DB.fullStatus;
   try { const P = S.picks || {}, days = Object.keys(P).sort().slice(-3);
-    await L.publish('elis/swing20/status.json', JSON.stringify({ at: new Date().toISOString(), book: book(S), lots: S.lots.slice(-25), picks: Object.fromEntries(days.map(d => [d, P[d]])), shadow: shadowBoard(S), status, rules: VERS, busy, busySince, dataJob: DBS, brake: { peak: S.peak, pauseLeft: S.pauseLeft } }, null, 1)); } catch (e) { E.noteOut('swing20 status publish: ' + e.message); }
+    const res = await L.publish('elis/swing20/status.json', JSON.stringify({ at: new Date().toISOString(), book: book(S), lots: S.lots.slice(-25), picks: Object.fromEntries(days.map(d => [d, P[d]])), shadow: shadowBoard(S), status, rules: VERS, busy, busySince, dataJob: DBS, brake: { peak: S.peak, pauseLeft: S.pauseLeft } }, null, 1)); status.lastPublish = `${new Date().toISOString()} ${res}`; if (res !== 'ok') { lastPub = 0; E.noteOut('swing20 status publish: ' + res); } } catch (e) { status.lastPublish = 'error ' + e.message; lastPub = 0; E.noteOut('swing20 status publish: ' + e.message); }
 }
 let busy = false, timer = null;
 let busySince = 0;
