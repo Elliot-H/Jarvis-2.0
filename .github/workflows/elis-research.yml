@@ -29,22 +29,22 @@ jobs:
         with:
           path: |
             /home/claude/elis-gbm/daily-built.pkl
-            /home/claude/elis-gbm/research_live.pkl
+            /home/claude/elis-gbm/research_live15.pkl
             /home/claude/elis-gbm/si.pkl
-          key: elis-research-live-${{ env.WEEK }}
+          key: elis-research-live15-${{ env.WEEK }}
       - name: build honest picks (weekly)
         working-directory: /home/claude/elis-gbm
         run: |
-          if [ ! -f research_live.pkl ]; then python3 daily.py 1500 dump && python3 build_si.py && python3 research_live.py; fi
+          if [ ! -f research_live15.pkl ]; then python3 daily.py 1500 dump && python3 build_si.py && python3 research_live15.py; fi
       - name: test rule variants
         working-directory: /home/claude/elis-gbm
         env:
-          ELIS_BASE_PKL: research_live.pkl
+          ELIS_BASE_PKL: research_live15.pkl
         run: python3 auto_research.py
       - name: model experiment (one per run, rotating)
         working-directory: /home/claude/elis-gbm
         env:
-          ELIS_BASE_PKL: research_live.pkl
+          ELIS_BASE_PKL: research_live15.pkl
           ELIS_SECTOR: '1'
           ELIS_SI: '1'
           ELIS_AGE: '1'
