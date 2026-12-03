@@ -1035,3 +1035,4 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - The auto_research.py "+x%" profit uses a shortcut (eq *= 1 + 0.1*x/2.3) that undercounts vs the day-by-day book (2026: +25% shortcut vs +50% book). Quote book numbers to the Owner.
 - GitHub research job switched to 15-seed picks (research_live15.py / research_live15.pkl).
 - 2026-12-03 Owner chose 12.5% per pick: VERS.P.slots default 8 (book sim: +45/+26/+60% and +62/+31/+62%, worst drop 14%).
+- 2026-12-03 exit/entry variants in tools/book.py (day-by-day book, 12.5% size, both pkls, return/worst drop/accuracy): live +62/+31/+62 and +45/+26/+60. Cut losers at day 5/10/15, trailing stops (2%/3%, 3%/5%), second daily pick with idle cash: all worse in most years -> rejected.
