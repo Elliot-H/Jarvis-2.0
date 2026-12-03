@@ -1013,3 +1013,6 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Picks now record which model made them (pk.model; status dry.model).
 - Splits (Massive sp1, 4,516 splits; ELIS_SPLIT=1: days since last split, ratio) on the live model: 2024 78.0% / +7.3. Dropped.
 - SEC from GitHub Actions: a second workflow (tools/sec_earn.py + .github/workflows/elis-sec.yml, weekly) was blocked pending the Owner's OK; asked him to reply "yes SEC". Not written.
+- status.json publish hit GitHub 409 conflicts (several writers on elis-reports); now logged in status.lastPublish and retried (fixed 2026-12-03 02:08Z).
+- GitHub Actions research job verified (run 47010078586: reproduced live 86.4/86.8/87.4%; rules 0 better; drop ret5 worse).
+- SEC earnings via GitHub Actions (Owner approved the free SEC route 2026-12-02 21:17 ET): tools/sec_earn.py + .github/workflows/elis-sec.yml (weekly, Sunday) -> elis-reports elis/daily/full-sec1.
