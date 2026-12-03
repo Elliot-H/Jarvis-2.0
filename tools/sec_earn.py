@@ -11,7 +11,10 @@ def get(url):
                 b = r.read(); b = gzip.decompress(b) if r.headers.get('Content-Encoding') == 'gzip' else b
                 return json.loads(b)
         except urllib.error.HTTPError as e:
-            print('SEC', e.code, url, e.read()[:200], flush=True)
+            b = e.read()
+            try: b = gzip.decompress(b)
+            except Exception: pass
+            print('SEC', e.code, url, b.decode('utf8', 'ignore')[:600].replace('\n', ' '), flush=True)
             if e.code == 404: return None
             time.sleep(2 * (t + 1))
         except Exception: time.sleep(2 * (t + 1))
