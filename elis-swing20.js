@@ -159,7 +159,8 @@ export function pick(rows, ctx = {}) {
   let rr = useInd ? withIndustry(rows) : rows, mUp = model('up5'), mBig = model('big5'), key = 'x';
   if (useSI) { rr = siFeatures(rr.map(r => ({ ...r, x: r.x2 })), ctx.si, ctx.asOf); mUp = model('up5x'); mBig = model('big5x');
     // 2026-12-02: + years since listing (tools/final5xa.py). 10-seed worst year 85.6% / +18.2 vs 84.6% / +15.4.
-    if (LISTD) { const t = Date.parse(ctx.asOf); rr = rr.map(r => ({ ...r, x: r.x.concat([LISTD[r.s] ? f32((t - Date.parse(LISTD[r.s])) / 86400e3 / 365) : NaNv]) })); mUp = model('up5xa'); mBig = model('big5xa'); } }
+    // 2026-12-03: 15-seed average (tools/final5xb.py), same inputs: steadier; worst year across seed/noise checks 85.5% / +15.5 vs 83.7% / +13.4.
+    if (LISTD) { const t = Date.parse(ctx.asOf); rr = rr.map(r => ({ ...r, x: r.x.concat([LISTD[r.s] ? f32((t - Date.parse(LISTD[r.s])) / 86400e3 / 365) : NaNv]) })); mUp = model('up5xb'); mBig = model('big5xb'); } }
   else if (useInd) { mUp = model('up5s'); mBig = model('big5s'); key = 'x2'; }
   const sc = rr.map(r => ({ ...r, up: predict(r[key], mUp), big: predict(r[key], mBig), reg: 0 }));
   const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
