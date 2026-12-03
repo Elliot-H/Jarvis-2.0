@@ -163,6 +163,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
             : kind === 'dividends' ? `/v3/reference/dividends?ticker=${T}&limit=1000&order=asc&sort=ex_dividend_date`
             : kind === 'related' ? `/v1/related-companies/${T}`
             : kind === 'splits' ? `/v3/reference/splits?ticker=${T}&limit=1000&order=asc&sort=execution_date`
+            : kind === 'financials' ? `/vX/reference/financials?ticker=${T}&timeframe=quarterly&limit=100&order=asc&sort=filing_date`
             : kind === 'earn_news' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
           while (url && pages++ < (kind === 'earn_news' ? 300 : 20)) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
@@ -173,6 +174,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
               : kind === 'dividends' ? [b.ex_dividend_date, b.cash_amount, b.frequency, b.declaration_date]
               : kind === 'related' ? [b.ticker]
               : kind === 'splits' ? [b.execution_date, b.split_from, b.split_to]
+              : kind === 'financials' ? [b.filing_date || null, b.fiscal_period || null, b.fiscal_year || null, b.financials?.income_statement?.diluted_earnings_per_share?.value ?? null, b.financials?.income_statement?.revenues?.value ?? null, b.end_date || null]
               : kind === 'earn_news' ? (EARN_RE.test(b.title || '') ? [b.published_utc, (b.title || '').slice(0, 90)] : null)
               : [new Date(b.t + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]);
             url = j.next_url || ''; }
