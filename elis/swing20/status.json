@@ -1,12 +1,12 @@
 {
- "at": "2026-12-03T15:56:12.446Z",
+ "at": "2026-12-03T16:26:12.774Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2957.46,
+  "equity": 2958.92,
   "cash": 1989.58,
   "realized": 0,
-  "unrealized": -42.54,
+  "unrealized": -41.08,
   "closed": 0,
   "right": 0,
   "rightPct": null,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 35.22,
+    "px": 35.225,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 340.5,
+    "px": 344.22,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
@@ -33,7 +33,7 @@
     "sym": "ASST",
     "qty": 19,
     "fill": 15.229999,
-    "px": 13.23,
+    "px": 13.11,
     "tp": 16.25,
     "stop": 9.9,
     "exitDay": "2026-12-30"
@@ -493,7 +493,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-03T15:56:11.899Z",
+  "lastTick": "2026-12-03T16:26:11.917Z",
   "dry": {
    "signal": "2026-12-02",
    "candidates": 1408,
@@ -569,7 +569,7 @@
     "siRows": 312638
    }
   },
-  "lastPublish": "2026-12-03T15:26:14.832Z ok"
+  "lastPublish": "2026-12-03T15:56:14.343Z ok"
  },
  "rules": {
   "P": {
@@ -584,7 +584,7 @@
   }
  },
  "busy": true,
- "busySince": 1796313371693,
+ "busySince": 1796315171720,
  "dataJob": {
   "id": "",
   "running": false,
