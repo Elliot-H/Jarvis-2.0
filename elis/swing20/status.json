@@ -1,5 +1,5 @@
 {
- "at": "2026-12-03T04:04:39.542Z",
+ "at": "2026-12-03T04:18:51.808Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -396,7 +396,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-03T04:04:39.071Z",
+  "lastTick": "2026-12-03T04:18:51.344Z",
   "dry": {
    "signal": "2026-12-02",
    "candidates": 1408,
@@ -471,7 +471,8 @@
     ],
     "siRows": 312638
    }
-  }
+  },
+  "lastPublish": "2026-12-03T04:17:53.299Z github 409"
  },
  "rules": {
   "P": {
@@ -486,14 +487,14 @@
   }
  },
  "busy": true,
- "busySince": 1796270678863,
+ "busySince": 1796271531147,
  "dataJob": {
-  "id": "",
-  "running": false,
-  "done": 0,
-  "total": 0,
+  "id": "k8a",
+  "running": true,
+  "done": 5550,
+  "total": 6428,
   "errors": 0,
-  "lastError": ""
+  "lastError": "elis/daily/full-k8a-c23.part0: github 409"
  },
  "brake": {}
 }
