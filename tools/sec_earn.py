@@ -11,6 +11,7 @@ def get(url):
                 b = r.read(); b = gzip.decompress(b) if r.headers.get('Content-Encoding') == 'gzip' else b
                 return json.loads(b)
         except urllib.error.HTTPError as e:
+            print('SEC', e.code, url, e.read()[:200], flush=True)
             if e.code == 404: return None
             time.sleep(2 * (t + 1))
         except Exception: time.sleep(2 * (t + 1))
@@ -18,7 +19,7 @@ def get(url):
 show = lambda p: subprocess.run(['git', 'show', f'origin/elis-reports:{p}'], capture_output=True, check=True).stdout
 man = json.loads(show('elis/daily/full-v1.json')); syms = []
 for k, n in enumerate(man['chunks']): syms += list(json.loads(gzip.decompress(b''.join(show(f'elis/daily/full-v1-c{k}.part{i}') for i in range(n)))).keys())
-m = get('https://www.sec.gov/files/company_tickers.json')
+m = get('https://www.sec.gov/files/company_tickers.json') or get('https://www.sec.gov/files/company_tickers_exchange.json')
 if not m: sys.exit('SEC ticker map refused')
 cik = {v['ticker']: str(v['cik_str']).zfill(10) for v in m.values()}
 out = {}; todo = [s for s in syms if s in cik]; print('stocks', len(syms), 'with CIK', len(todo), flush=True)
