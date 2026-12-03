@@ -29,7 +29,8 @@ const TOPN = 1500, LOAD = TOPN + 400, HOLD = 20;
 //   ELIS_SWING20_SLOTS sets the bet size (20 = 1/20 of the account per pick); lower it to raise the investment % once live results confirm.
 // 2026-11-30 (tools/tweaks.py): take profit = the stock's own 20-day daily swing (clipped 2%..12%) instead of a flat 4%:
 //   83.7 / 87.4 / 84.2% right (2026 blind) vs 82.4 / 84.6 / 82.3%, profit +13 / +24 / +17% vs +15 / +22 / +17%.
-export const VERS = { P: { K: 1, stop: 0.35, tp: 0.04, tpVol: 1, tpMin: 0.02, tpMax: 0.12, minUp: 0.6, slots: Number(process.env.ELIS_SWING20_SLOTS || 10) } };
+// 2026-12-03: rule search on the 15-seed picks, confirmed on independent seeds 16-30: minUp 0.55, big model weight 2, tp = clip(0.75*vol20, 3%, 12%).
+export const VERS = { P: { K: 1, stop: 0.35, tp: 0.04, tpVol: 0.75, tpMin: 0.03, tpMax: 0.12, minUp: 0.55, bigW: 2, slots: Number(process.env.ELIS_SWING20_SLOTS || 10) } };
 // 2026-12-01: 1/10 per pick (was 1/20). Picks hold ~7 days, so at 1/20 only ~6 positions (~30% of cash) were open on average.
 //   1/10 (tools/exits.py sizing check): +17 / +31 / +31% a year vs +7 / +13 / +12%, same accuracy, worst drop ~10% vs ~5%. 15-20% was not consistently better.
 export const BRAKE = Number(process.env.ELIS_SWING20_BRAKE || 0.08);
@@ -164,7 +165,7 @@ export function pick(rows, ctx = {}) {
   else if (useInd) { mUp = model('up5s'); mBig = model('big5s'); key = 'x2'; }
   const sc = rr.map(r => ({ ...r, up: predict(r[key], mUp), big: predict(r[key], mBig), reg: 0 }));
   const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
-  const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
+  const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + VERS.P.bigW * rb[i]; });
   const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
   const strip = r => r && { s: r.s, p: Math.round(r.up * 1000) / 1000, big: Math.round(r.big * 1000) / 1000, reg: Math.round(r.reg * 1000) / 1000, combo: Math.round(r.combo * 1000) / 1000, c: r.c, vol20: Math.round(r.vol20 * 10000) / 10000 };
   return { P: ok.slice(0, VERS.P.K).map(strip), top: ok.slice(0, 10).map(strip), scored: rows.length, model: mUp.target };

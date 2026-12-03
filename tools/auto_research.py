@@ -8,7 +8,7 @@ cand, paths = pickle.load(open(__import__('os').environ.get('ELIS_BASE_PKL', 're
 X, D, TT, raw = pd.read_pickle('daily-built.pkl'); cal = sorted(D.d.unique()); ci = {d: i for i, d in enumerate(cal)}
 YEARS = ['2024', '2025', '2026']
 rk_up = cand.groupby('d')['up'].rank(pct=True); rk_big = cand.groupby('d')['big'].rank(pct=True)
-LIVE = dict(minUp=0.6, w=1.0, vmin=0.02, rmin=0.015, tpk=1.0, tpMin=0.02, tpMax=0.12, stop=0.35, size=0.10)
+LIVE = dict(minUp=0.55, w=2.0, vmin=0.02, rmin=0.015, tpk=0.75, tpMin=0.03, tpMax=0.12, stop=0.35, size=0.10)
 def trade(p, tp, sl):
     ent = p[0, 0]
     if np.isnan(ent): return np.nan
