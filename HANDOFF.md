@@ -1011,3 +1011,5 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - SEC EDGAR refuses the Railway server (403 on company_tickers.json) -> SEC earnings route dead from the server. Data request switched to Massive splits (sp1).
 - GitHub Actions research job ENABLED (Owner said "yes" 2026-12-02 19:52 ET): .github/workflows/elis-research.yml, every 6 h; weekly rebuild of live-model picks (tools/build_si.py + tools/research_live.py -> research_live.pkl), rule search (auto_research.py, ELIS_BASE_PKL) and one live-input model experiment per run (auto_models.py with ELIS_SECTOR/SI/AGE). Results -> elis-reports elis/research/*.json.
 - Picks now record which model made them (pk.model; status dry.model).
+- Splits (Massive sp1, 4,516 splits; ELIS_SPLIT=1: days since last split, ratio) on the live model: 2024 78.0% / +7.3. Dropped.
+- SEC from GitHub Actions: a second workflow (tools/sec_earn.py + .github/workflows/elis-sec.yml, weekly) was blocked pending the Owner's OK; asked him to reply "yes SEC". Not written.

@@ -105,6 +105,20 @@ if os.environ.get('ELIS_AGE'):
     X0['list_age'] = ((pd.to_datetime(D.d) - lds).dt.days / 365).astype('float32')
     X = X0; kind, val = 'add', 'years since listing'
     print('listing dates', round(float(lds.notna().mean()) * 100, 1), '%', flush=True)
+if os.environ.get('ELIS_SPLIT'):
+    import gzip as gz5, json as js5
+    sh5 = lambda p: subprocess.run(['git', '-C', '/home/claude/jarvis-2.0', 'show', f'origin/elis-reports:{p}'], capture_output=True, check=True).stdout
+    m5 = js5.loads(sh5('elis/daily/full-sp1.json')); sp = []
+    for k5, n5 in enumerate(m5['chunks']):
+        for s5, rows5 in js5.loads(gz5.decompress(b''.join(sh5(f'elis/daily/full-sp1-c{k5}.part{i5}') for i5 in range(n5)))).items():
+            for r5 in rows5:
+                if r5[0] and r5[1] and r5[2]: sp.append((s5, r5[0], float(r5[2]) / float(r5[1])))
+    SP = pd.DataFrame(sp, columns=['s', 'ex', 'ratio']); SP['ex'] = pd.to_datetime(SP.ex)
+    L5 = D[['d', 's']].copy(); L5['dt'] = pd.to_datetime(L5.d); L5['_i'] = L5.index
+    M5 = pd.merge_asof(L5.sort_values('dt'), SP.sort_values('ex').rename(columns={'ex': 'k'}), left_on='dt', right_on='k', by='s', direction='backward').set_index('_i').reindex(D.index)
+    X0['split_days'] = (pd.to_datetime(D.d) - M5.k).dt.days.astype('float32'); X0['split_ratio'] = M5.ratio.astype('float32')
+    X = X0; kind, val = 'add', 'splits (days since last split, ratio)'
+    print('splits', len(SP), 'rows with a past split', round(float(M5.k.notna().mean()) * 100, 1), '%', flush=True)
 FEATS = list(X0.columns)
 EXPS = [('drop', f) for f in FEATS] + [('param', p) for p in [{'num_leaves': 31}, {'num_leaves': 127}, {'learning_rate': 0.03, 'rounds': 500}, {'min_data_in_leaf': 200}, {'min_data_in_leaf': 2000}, {'feature_fraction': 0.6}, {'lambda_l2': 50.0}, {'rounds': 150}, {'num_leaves': 255}, {'num_leaves': 127, 'rounds': 500, 'learning_rate': 0.03}, {'num_leaves': 127, 'min_data_in_leaf': 1000}, {'rounds': 500}]]
 SEEDS = [int(x) for x in os.environ.get('ELIS_SEEDS', '1,2,3,4,5').split(',')]
