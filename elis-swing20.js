@@ -455,7 +455,7 @@ async function sendHud(S) {
 let lastMsg = null;
 export const lastHud = () => lastMsg;
 // status snapshot on the elis-reports branch every 30 minutes (Claude's checks read it with git)
-let lastPub = 0;
+let lastPub = Date.now() - 28 * 60e3;   // first write ~2 min after start, once the startup test pick is ready
 async function publishStatus(S) {
   if (Date.now() - lastPub < 30 * 60e3) return; lastPub = Date.now(); const DBS = DB.fullStatus;
   try { const P = S.picks || {}, days = Object.keys(P).sort().slice(-3);
