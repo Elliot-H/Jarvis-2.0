@@ -137,7 +137,7 @@ if os.environ.get('ELIS_TARGET') == 'bighit':
     H = D[['d', 's']].merge(F[['d', 's']].assign(hmax=hmax.values), on=['d', 's'], how='left'); H.index = D.index
     labs['big'] = (H.hmax >= J.o1 * 1.05).astype(float).where(H.hmax.notna() & J.o1.notna())
     print('touch +5% rate', round(float(labs['big'].mean()) * 100, 1), '%', flush=True); kind, val = 'target', 'big = touches +5% within 20d'
-cand0, paths = pickle.load(open('research5.pkl', 'rb'))
+cand0, paths = pickle.load(open(os.environ.get('ELIS_BASE_PKL', 'research5.pkl'), 'rb'))
 F = F.reset_index(drop=True); pos = pd.Series(np.arange(len(F)), index=F.set_index(['d', 's']).index)
 O, Hh, Lw, C, S = F.o.values, F.h.values, F.l.values, F.c.values, F.s.values
 def trade(p, tp, sl=.35):

@@ -4,7 +4,7 @@ only variants that beat the live rule in EVERY test year (2024, 2025, 2026) on b
 Output: auto-results.json (published to elis-reports: elis/research/latest.json)."""
 import json, itertools, time, datetime, os
 import numpy as np, pandas as pd, pickle
-cand, paths = pickle.load(open('research5.pkl', 'rb'))
+cand, paths = pickle.load(open(__import__('os').environ.get('ELIS_BASE_PKL', 'research5.pkl'), 'rb'))
 X, D, TT, raw = pd.read_pickle('daily-built.pkl'); cal = sorted(D.d.unique()); ci = {d: i for i, d in enumerate(cal)}
 YEARS = ['2024', '2025', '2026']
 rk_up = cand.groupby('d')['up'].rank(pct=True); rk_big = cand.groupby('d')['big'].rank(pct=True)

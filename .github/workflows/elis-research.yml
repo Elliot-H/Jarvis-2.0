@@ -1,0 +1,62 @@
+name: Elis research
+# Owner 2026-12-01: testing never stops (approved 2026-12-02 "yes"). Every 6 hours: rebuild the honest test data (weekly cache), test ~1,400 rule variants
+# against the live PRIME rule, publish elis/research/latest.json on the elis-reports branch (the Jarvis report shows it).
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+concurrency: elis-research
+permissions:
+  contents: write
+jobs:
+  research:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --no-tags origin +elis-reports:refs/remotes/origin/elis-reports
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet lightgbm pandas numpy
+      - name: workspace
+        run: |
+          sudo mkdir -p /home/claude && sudo chown "$USER" /home/claude
+          ln -sfn "$GITHUB_WORKSPACE" /home/claude/jarvis-2.0
+          mkdir -p /home/claude/elis-gbm && cp tools/*.py /home/claude/elis-gbm/
+          echo "WEEK=$(date -u +%G-%V)" >> "$GITHUB_ENV"
+      - uses: actions/cache@v4
+        with:
+          path: |
+            /home/claude/elis-gbm/daily-built.pkl
+            /home/claude/elis-gbm/research_live.pkl
+            /home/claude/elis-gbm/si.pkl
+          key: elis-research-live-${{ env.WEEK }}
+      - name: build honest picks (weekly)
+        working-directory: /home/claude/elis-gbm
+        run: |
+          if [ ! -f research_live.pkl ]; then python3 daily.py 1500 dump && python3 build_si.py && python3 research_live.py; fi
+      - name: test rule variants
+        working-directory: /home/claude/elis-gbm
+        env:
+          ELIS_BASE_PKL: research_live.pkl
+        run: python3 auto_research.py
+      - name: model experiment (one per run, rotating)
+        working-directory: /home/claude/elis-gbm
+        env:
+          ELIS_BASE_PKL: research_live.pkl
+          ELIS_SECTOR: '1'
+          ELIS_SI: '1'
+          ELIS_AGE: '1'
+        run: python3 auto_models.py || echo '{}' > auto-model.json
+      - name: publish
+        run: |
+          git config user.name "elis-research"; git config user.email "elis-research@users.noreply.github.com"
+          git worktree add -B pub /tmp/rep origin/elis-reports
+          mkdir -p /tmp/rep/elis/research
+          cp /home/claude/elis-gbm/auto-results.json /tmp/rep/elis/research/latest.json
+          cp /home/claude/elis-gbm/auto-results.json "/tmp/rep/elis/research/$(date -u +%Y%m%d-%H%M).json"
+          cp /home/claude/elis-gbm/auto-model.json /tmp/rep/elis/research/model-latest.json
+          cat /home/claude/elis-gbm/auto-model.json >> /tmp/rep/elis/research/models-history.jsonl; echo >> /tmp/rep/elis/research/models-history.jsonl
+          cd /tmp/rep && git add elis/research && git commit -qm "Elis research: automatic rule test"
+          for i in 1 2 3 4 5 6 7 8; do git fetch -q origin +elis-reports:refs/remotes/origin/elis-reports && git rebase -q origin/elis-reports && git push -q origin pub:elis-reports && break; sleep 5; done

@@ -166,7 +166,7 @@ export function pick(rows, ctx = {}) {
   const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + rb[i]; });
   const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
   const strip = r => r && { s: r.s, p: Math.round(r.up * 1000) / 1000, big: Math.round(r.big * 1000) / 1000, reg: Math.round(r.reg * 1000) / 1000, combo: Math.round(r.combo * 1000) / 1000, c: r.c, vol20: Math.round(r.vol20 * 10000) / 10000 };
-  return { P: ok.slice(0, VERS.P.K).map(strip), top: ok.slice(0, 10).map(strip), scored: rows.length };
+  return { P: ok.slice(0, VERS.P.K).map(strip), top: ok.slice(0, 10).map(strip), scored: rows.length, model: mUp.target };
 }
 
 // ---------- rolling history pack (binary; last KEEP rows per stock + event state before them) ----------
@@ -506,6 +506,6 @@ export function start() {
   // status snapshot on its own timer (keeps reporting even if a tick stalls)
   setInterval(() => { try { publishStatus(load()); } catch {} }, 5 * 60e3);
   // one dry run at startup: proves the pack loads and picks can be made (no orders)
-  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow, si, asOf } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows, { si, asOf }); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: model(si && SIC ? 'up5x' : 'up5').target, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
+  setTimeout(async () => { try { const prev = (await tradingDays(new Date(Date.now() - 86400e3).toISOString().slice(0, 10), 1))[0]; const { rows, shadow, si, asOf } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows, { si, asOf }); status.dry = { signal: prev, candidates: rows.length, P: pk.P, top: pk.top.slice(0, 5), model: pk.model, shadowSI: shadow }; } catch (e) { status.dry = { error: e.message }; } }, 45e3);
   return true;
 }
