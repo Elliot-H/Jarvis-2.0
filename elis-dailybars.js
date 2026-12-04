@@ -267,7 +267,7 @@ async function alpacaIntraday(req, st, log) {
     const out = {};
     for (let i = 0; i < req.items.length; i += 8) {
       await Promise.all(req.items.slice(i, i + 8).map(async ([s, d]) => {
-        try { const j = await E.api(E.DATA, `/v2/stocks/${s}/bars?timeframe=5Min&start=${d}T13:00:00Z&end=${d}T21:00:00Z&adjustment=split&feed=sip&limit=200`);
+        try { const j = await E.api(E.DATA, `/v2/stocks/${s}/bars?timeframe=5Min&start=${d}T${req.h0 || '13:00'}:00Z&end=${d}T21:00:00Z&adjustment=split&feed=sip&limit=250`);
           out[`${s}|${d}`] = (j.bars || []).map(b => [b.t, b.o, b.h, b.l, b.c, b.v]); } catch (e) { fullStatus.errors++; fullStatus.lastError = e.message; }
         fullStatus.done++;
       }));
