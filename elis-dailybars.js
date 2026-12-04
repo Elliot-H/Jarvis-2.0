@@ -145,6 +145,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'alpaca_bars') return alpacaBars(req, st, log);
   if (req.kind === 'alpaca_intraday') return alpacaIntraday(req, st, log);
   if (req.kind === 'sec_earn') return secEarnings(req, st, log);
+  if (req.kind === 'insider') return finnhubInsider(req, st, log);
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
@@ -278,6 +279,33 @@ async function alpacaIntraday(req, st, log) {
 }
 
 // ===== SEC EDGAR earnings-release dates (8-K item 2.02), free; polite: identified User-Agent, <= 5 requests/second =====
+// Finnhub insider transactions (Owner's free key in Railway FINNHUB_API_KEY; free tier ~60 calls/min).
+// Keeps open-market buys (P) and sells (S): [filingDate, transactionDate, code, shares changed, price]. 1,000 stocks per chunk, resumes after restarts.
+async function finnhubInsider(req, st, log) {
+  const KEY = process.env.FINNHUB_API_KEY; if (!KEY) { fullStatus.lastError = 'FINNHUB_API_KEY missing'; return 'no key'; }
+  const fh = async s => { for (let t = 0; t < 5; t++) { try { const r = await fetch(`https://finnhub.io/api/v1/stock/insider-transactions?symbol=${encodeURIComponent(s)}&from=${req.from || '2020-01-01'}&token=${KEY}`, { signal: AbortSignal.timeout(30000) }); if (r.ok) return r.json(); fullStatus.lastError = `${r.status}`; if (r.status === 401 || r.status === 403) return { refused: r.status }; await pause(r.status === 429 ? 5000 * (t + 1) : 2000); } catch (e) { fullStatus.lastError = e.message; await pause(2000); } } return null; };
+  const syms = req.syms || [], N = Math.ceil(syms.length / 1000), chunks = [];
+  Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: syms.length, errors: 0 });
+  try {
+    if (!st.fin || st.fin.id !== req.id) st.fin = { id: req.id, k: 0, chunks: [] };
+    fullStatus.done = st.fin.k * 1000;
+    for (let k = st.fin.k; k < N; k++) {
+      const out = {};
+      for (const s of syms.slice(k * 1000, (k + 1) * 1000)) {
+        const j = await fh(s); await pause(1100);
+        if (j?.refused) throw new Error('Finnhub refused ' + j.refused);
+        if (!j) { fullStatus.errors++; fullStatus.done++; continue; }
+        out[s] = (j.data || []).filter(x => x.transactionCode === 'P' || x.transactionCode === 'S').map(x => [x.filingDate || null, x.transactionDate || null, x.transactionCode, x.change ?? null, x.transactionPrice ?? null]);
+        fullStatus.done++;
+      }
+      const buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000) || 1;
+      for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
+      st.fin.chunks[k] = parts; st.fin.k = k + 1; saveState(st); log(`insider ${req.id}: chunk ${k + 1}/${N}`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks: st.fin.chunks, syms: syms.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
 async function secEarnings(req, st, log) {
   const UA = process.env.ELIS_SEC_CONTACT || 'Elis research Elliot-H@users.noreply.github.com';
   const sec = async url => { for (let t = 0; t < 4; t++) { const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) }); if (r.ok) return r.json(); fullStatus.lastError = `${r.status} ${url}`; if (r.status === 404) return null; await pause(2000 * (t + 1)); } return null; };
