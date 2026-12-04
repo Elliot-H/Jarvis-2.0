@@ -146,6 +146,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'alpaca_intraday') return alpacaIntraday(req, st, log);
   if (req.kind === 'sec_earn') return secEarnings(req, st, log);
   if (req.kind === 'insider') return finnhubInsider(req, st, log);
+  if (req.kind === 'alpaca_news') return alpacaNews(req, st, log);
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
@@ -260,6 +261,33 @@ export async function researchLatest() {
 }
 
 // ===== Alpaca 5-minute bars for given (symbol, date) pairs: entry-timing study (req {id, kind:'alpaca_intraday', items:[[sym, date], ...]}) =====
+// Alpaca (Benzinga) news history with exact timestamps: [created_at, headline, source, n symbols]; resumable by chunk of 200 symbols.
+async function alpacaNews(req, st, log) {
+  const E = await import('./elis.js'); const syms = req.syms || [], N = Math.ceil(syms.length / 200);
+  Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: syms.length, errors: 0 });
+  try {
+    if (!st.an || st.an.id !== req.id) st.an = { id: req.id, k: 0, chunks: [] };
+    fullStatus.done = st.an.k * 200;
+    for (let k = st.an.k; k < N; k++) {
+      const out = {};
+      for (const s of syms.slice(k * 200, (k + 1) * 200)) {
+        const rows = []; let tok = '', pages = 0;
+        try {
+          do { const q = new URLSearchParams({ symbols: s, start: req.from || '2022-01-01T00:00:00Z', end: req.to || new Date().toISOString(), limit: '50', sort: 'asc' }); if (tok) q.set('page_token', tok);
+            const j = await E.api(E.DATA, `/v1beta1/news?${q}`, {}, true);
+            for (const n of j.news || []) rows.push([n.created_at, (n.headline || '').slice(0, 140), n.source || null, (n.symbols || []).length]);
+            tok = j.next_page_token || ''; } while (tok && ++pages < 200);
+        } catch (e) { fullStatus.errors++; fullStatus.lastError = e.message; }
+        out[s] = rows; fullStatus.done++;
+      }
+      const buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000) || 1;
+      for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
+      st.an.chunks[k] = parts; st.an.k = k + 1; saveState(st); log(`alpaca news ${req.id}: chunk ${k + 1}/${N}`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks: st.an.chunks, syms: syms.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
 async function alpacaIntraday(req, st, log) {
   const E = await import('./elis.js');
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.items.length, errors: 0 });
