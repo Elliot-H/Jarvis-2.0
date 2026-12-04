@@ -167,9 +167,9 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
             : kind === 'disclosures8k' ? `/stocks/filings/8-K/vX/disclosures?tickers=${T}&limit=1000&sort=filing_date.asc`
             : kind === 'edgar_index' ? `/stocks/filings/vX/index?ticker=${T}&form_type.any_of=10-Q,10-K,8-K,10-Q/A,10-K/A&limit=10000&sort=filing_date.asc`
             : kind === 'financials' ? `/vX/reference/financials?ticker=${T}&timeframe=quarterly&limit=100&order=asc&sort=filing_date`
-            : kind === 'earn_news' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
+            : kind === 'earn_news' || kind === 'news_all' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
-          while (url && pages++ < (kind === 'earn_news' ? 300 : 20)) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
+          while (url && pages++ < (kind === 'earn_news' || kind === 'news_all' ? 300 : 20)) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
             if (kind === 'details' && j.results && !Array.isArray(j.results)) { const b = j.results; rows.push([b.sic_code || null, b.sic_description || null, b.type || null, b.list_date || null]); url = ''; continue; }
             for (const b of j.results || []) rows.push(kind === 'short_interest' ? [b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]
               : kind === 'short_volume' ? [b.date, b.short_volume, b.total_volume, b.short_volume_ratio]
@@ -180,6 +180,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
               : kind === 'disclosures8k' ? [b.filing_date || null, b.primary_category || null, b.secondary_category || null, b.tertiary_category || null]
               : kind === 'edgar_index' ? [b.filing_date || null, b.form_type || null]
               : kind === 'financials' ? [b.filing_date || null, b.fiscal_period || null, b.fiscal_year || null, b.financials?.income_statement?.diluted_earnings_per_share?.value ?? null, b.financials?.income_statement?.revenues?.value ?? null, b.end_date || null]
+              : kind === 'news_all' ? [b.published_utc, (b.title || '').slice(0, 120), (b.insights || []).find(x => x.ticker === T)?.sentiment || null, (b.tickers || []).length, b.publisher?.name || null]
               : kind === 'earn_news' ? (EARN_RE.test(b.title || '') ? [b.published_utc, (b.title || '').slice(0, 90)] : null)
               : [new Date(b.t + 12 * 3600e3).toISOString().slice(0, 10), b.o, b.h, b.l, b.c, Math.round(b.v)]);
             url = j.next_url || ''; }
