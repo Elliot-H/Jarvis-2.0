@@ -1,0 +1,55 @@
+# Elis rule research: honest data (full history incl. crashes), walk-forward models, rules chosen on 2024-2025, 2026 blind.
+import pandas as pd, numpy as np, lightgbm as lgb, json, pickle
+src = open('honest.py').read().split("P = dict(")[0]; exec(src)
+import subprocess
+import gzip as gz_, json as js_
+sh_ = lambda p: subprocess.run(['git', '-C', '/home/claude/jarvis-2.0', 'show', f'origin/elis-reports:{p}'], capture_output=True, check=True).stdout
+m_ = js_.loads(sh_('elis/daily/full-dt2.json')); sic_ = {}
+for k_, n_ in enumerate(m_['chunks']):
+    for s_, rows_ in js_.loads(gz_.decompress(b''.join(sh_(f'elis/daily/full-dt2-c{k_}.part{i_}') for i_ in range(n_)))).items():
+        if rows_ and rows_[0][0]: sic_[s_] = str(rows_[0][0])[:2]
+ind_ = D.s.map(sic_).fillna('?'); key_ = D.d + '|' + ind_
+for r_ in ['ret5', 'ret20', 'ret60']:
+    m2 = X[r_].groupby(key_).transform('mean'); n2 = X[r_].groupby(key_).transform('count')
+    X['ind_' + r_] = m2.where(n2 >= 3).astype('float32'); X['rel_' + r_] = (X[r_] - m2).where(n2 >= 3).astype('float32')
+SI = pd.read_pickle('si.pkl').drop_duplicates(['s', 'd']).sort_values(['s', 'd'])
+SI['si_chg'] = SI.groupby('s')['si'].pct_change().clip(-1, 5); SI['si_chg3'] = SI.groupby('s')['si'].pct_change(3).clip(-1, 5)
+SI['avail'] = (pd.to_datetime(SI.d) + pd.Timedelta(days=12))
+L_ = D[['d', 's']].copy(); L_['dt'] = pd.to_datetime(L_.d); L_['_i'] = L_.index
+M_ = pd.merge_asof(L_.sort_values('dt'), SI[['s', 'avail', 'si', 'dtc', 'si_chg', 'si_chg3']].sort_values('avail'), left_on='dt', right_on='avail', by='s', direction='backward').set_index('_i').reindex(D.index)
+X['si_dtc'] = M_.dtc.astype('float32'); X['si_chg'] = M_.si_chg.astype('float32'); X['si_chg3'] = M_.si_chg3.astype('float32')
+X['si_adv'] = (M_.si / raw.v.reindex(D.index)).astype('float32'); X['si_age'] = ((L_.dt - M_.avail).dt.days).reindex(D.index).astype('float32')
+X['si_rk'] = X.assign(d=D.d).groupby('d')['si_dtc'].rank(pct=True).astype('float32')
+ld = {}
+for k_, n_ in enumerate(m_['chunks']):
+    for s_, rows_ in js_.loads(gz_.decompress(b''.join(sh_(f'elis/daily/full-dt2-c{k_}.part{i_}') for i_ in range(n_)))).items():
+        if rows_ and rows_[0][3]: ld[s_] = rows_[0][3]
+X['list_age'] = ((pd.to_datetime(D.d) - pd.to_datetime(D.s.map(ld), errors='coerce')).dt.days / 365).astype('float32')
+F = F.reset_index(drop=True); Fi = F.set_index(['d', 's']).index
+pos = pd.Series(np.arange(len(F)), index=Fi)
+O, Hh, Lw, C, S = F.o.values, F.h.values, F.l.values, F.c.values, F.s.values
+ret20 = (J.c20 / J.o1 - 1)
+labs = {'up': lab, 'big': (ret20 > 0.05).astype(float).where(ret20.notna())}
+P = dict(learning_rate=0.05, num_leaves=63, min_data_in_leaf=500, feature_fraction=0.8, bagging_fraction=0.7, bagging_freq=1, lambda_l2=10.0, verbose=-1, num_threads=4, seed=7)
+preds = []
+QS = [f'{y}-{m:02d}-01' for y in ('2024', '2025', '2026') for m in (1, 4, 7, 10)] + ['2027-01-01']
+for qa, qb in zip(QS[:-1], QS[1:]):
+    y = qa[:4]
+    cut = (pd.Timestamp(qa) - pd.Timedelta(days=35)).strftime('%Y-%m-%d'); te = (D.d >= qa) & (D.d < qb) & J.o1.notna()
+    if not te.any(): continue
+    q = D[te][['d', 's', 'y']].copy()
+    for name, l in labs.items():
+        tr = l.notna() & (D.d < cut)
+        q[name] = np.mean([lgb.train({**P, 'objective': 'binary', 'seed': sd}, lgb.Dataset(X[tr], l[tr]), 300).predict(X[te]) for sd in range(1, 16)], axis=0)
+    for k in ['vol20', 'range', 'breadth50', 'mkt_ret20', 'mkt_ret5', 'ret5', 'ret20', 'hi52', 'news_day', 'days_since_event']: q[k] = X[k][te].values
+    preds.append(q); print(y, 'models done', flush=True)
+Q = pd.concat(preds)
+# candidates: top 40 per day by any score; their next-21-row price paths from the full history
+cand = pd.concat([Q.sort_values(['d', c], ascending=[True, False]).groupby('d').head(40) for c in ['up', 'big']]).drop_duplicates(['d', 's'])
+p0 = pos.reindex(pd.MultiIndex.from_frame(cand[['d', 's']])).values
+paths = np.full((len(cand), 21, 4), np.nan, dtype=np.float32)
+for k in range(1, 22):
+    idx = p0 + k; ok = (idx < len(F)); idx2 = np.where(ok, idx, 0); same = ok & (S[idx2] == cand.s.values)
+    for j, A in enumerate([O, Hh, Lw, C]): paths[:, k - 1, j] = np.where(same, A[idx2], np.nan)
+cand = cand.reset_index(drop=True)
+pickle.dump((cand, paths), open('research_live15q.pkl', 'wb')); print('candidates', len(cand))
