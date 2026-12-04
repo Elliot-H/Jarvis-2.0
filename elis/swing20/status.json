@@ -1,12 +1,12 @@
 {
- "at": "2026-12-04T14:32:07.359Z",
+ "at": "2026-12-04T15:02:07.360Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2904.5,
-  "cash": 1579.09,
+  "equity": 2876.43,
+  "cash": 1579.14,
   "realized": 0,
-  "unrealized": -95.5,
+  "unrealized": -123.57,
   "closed": 0,
   "right": 0,
   "rightPct": null,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 35.775,
+    "px": 35.795,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 325.76,
+    "px": 319.595,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
@@ -33,7 +33,7 @@
     "sym": "ASST",
     "qty": 19,
     "fill": 15.229999,
-    "px": 11.32,
+    "px": 10.63,
     "tp": 16.25,
     "stop": 9.9,
     "exitDay": "2026-12-30"
@@ -42,7 +42,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 53.35,
+    "px": 53.315,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -50,10 +50,10 @@
    {
     "sym": "CRCL",
     "qty": 9,
-    "fill": null,
-    "px": null,
-    "tp": null,
-    "stop": null,
+    "fill": 45.604444,
+    "px": 44.64,
+    "tp": 47.19,
+    "stop": 29.64,
     "exitDay": "2027-01-04"
    }
   ]
@@ -140,10 +140,14 @@
    "refPx": 45.61000061035156,
    "tpPct": 0.034725,
    "hold": 20,
-   "status": "pending",
+   "status": "open",
    "why": "",
    "exitDay": "2027-01-04",
-   "entryId": "c2a1ab4a-f7b9-44ff-929e-9187677dec51"
+   "entryId": "c2a1ab4a-f7b9-44ff-929e-9187677dec51",
+   "fill": 45.604444,
+   "stopPx": 29.64,
+   "tpPx": 47.19,
+   "ocoId": "93b37755-87c3-45cc-b92d-907575634fb9"
   }
  ],
  "picks": {
@@ -541,7 +545,7 @@
   "built": "2026-12-04",
   "rows": 1377,
   "error": "",
-  "lastTick": "2026-12-04T14:31:07.764Z",
+  "lastTick": "2026-12-04T15:01:07.830Z",
   "dry": {
    "signal": "2026-12-03",
    "candidates": 1377,
@@ -629,7 +633,7 @@
     "siRows": 312638
    }
   },
-  "lastPublish": "2026-12-04T14:02:09.238Z ok"
+  "lastPublish": "2026-12-04T14:32:09.236Z ok"
  },
  "rules": {
   "P": {
@@ -645,7 +649,7 @@
   }
  },
  "busy": false,
- "busySince": 1796394667547,
+ "busySince": 1796396467554,
  "dataJob": {
   "id": "",
   "running": false,
