@@ -14,7 +14,7 @@ def exits(p, tp, sl, tl=None, trail=None):
         best = max(best, h)
         if tl and k == tl and c < ent: return k, c
     return 19, p[19, 3]
-def run(pkl, y, size=.125, brake=.08, tl=None, trail=None, second=False, start=80000.):
+def run(pkl, y, size=1/7, brake=.08, tl=None, trail=None, second=False, start=80000.):
     cand, paths = pickle.load(open(pkl, 'rb'))
     cand = cand.assign(sc=cand.groupby('d').up.rank(pct=True) + 2 * cand.groupby('d').big.rank(pct=True))
     t = cand[(cand.up >= .55) & (cand.vol20 >= .02) & (cand.range >= .015)]
