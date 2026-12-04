@@ -1,5 +1,5 @@
 {
- "at": "2026-12-04T01:18:06.250Z",
+ "at": "2026-12-04T01:38:07.865Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -493,7 +493,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-04T01:18:05.723Z",
+  "lastTick": "2026-12-04T01:38:07.284Z",
   "dry": {
    "signal": "2026-12-03",
    "candidates": 1377,
@@ -584,7 +584,7 @@
   }
  },
  "busy": true,
- "busySince": 1796347085508,
+ "busySince": 1796348287076,
  "dataJob": {
   "id": "fh1",
   "running": true,
