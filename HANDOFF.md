@@ -1326,3 +1326,16 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Status: elis/rocket/data-status.json.
   - Backfilled 2026-11-27..12-04. Publishes retry on GitHub 409.
 - NEXT: step 2 tools/rocket_live.py plus the committed model; step 3 the Actions workflow; step 4 elis-rocket.js.
+
+## 2026-12-05 22:00Z: ROCKET PAPER LIVE (first possible buy Mon 12-07 9:31)
+- tools/rocket_live.py: rebuilds the rk_build.py features from elis-reports (v1 + rocket bars, na1 + rocket news, si1 + rocket SI, fl1, dt2, sp1).
+  - Keeps 420 days; offath uses the all-time high.
+  - Validated vs rk_U.pkl on 2026-10-01 / 11-10 / 11-20: all features identical except hi252/lo252 on <1% of rows (shorter window).
+  - Limit: only the v1 symbol list (6,428). New listings after Nov aren't scored yet.
+- tools/rocket_train.py: 3 big3 models (seeds 1-3) on rows with full split-clean 60d windows (to 2026-09-02) -> tools/rocket_model_s{1,2,3}.txt plus rocket_model_cols.json.
+- Gate: the 99.8th percentile of scores over the last 60 trading days (rows the models never trained on). 12-04: 2,931 stocks, threshold 0.117, 6 alerts (AMRO, CD, SKYA, PUSA, RDIB, STAK).
+- .github/workflows/rocket-picks.yml: weekdays 11:41Z and 12:23Z (about 2.5 min per run) -> elis/rocket/picks.json plus picks/{date}.json. First run succeeded.
+- elis-rocket.js (wired in server.js; report field "rocket"):
+  - Entries 9:31-11:00 once per day if picks.date == the previous trading day. Best score first; <= 2 new stocks per calendar month; no repeat within 30 days; skip Elis-held stocks; qty = 1/4 of the virtual $3,000 book / last price; market buy, cid elisr-.
+  - Exit: trailing stop w = clip(5 x range20, 25%, 60%) below max(fill, peak) on the last trade price, checked each minute; or 120 trading days; market sell.
+  - tellOut on buys and sells; alerts logged in state for the live 3x-rate check; status elis/rocket/status.json every 15 min.
