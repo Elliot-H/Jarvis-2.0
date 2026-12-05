@@ -38,4 +38,12 @@ lift((X.cvz >= 5) & (X.cpr >= 3), 'call surge 5x AND calls >= 3x puts')
 lift((X.cvz >= 5) & (X.short >= .7), 'call surge 5x mostly short-dated')
 lift(X.cn_dv >= .1, 'call $ >= 10% of stock $ volume')
 lift(X['first'] <= 20, 'options newly listed (first 20 days)')
+import json as _j
+ctrl = set(_j.load(open('/tmp/ov1.json'))['syms'][-600:])
+print('--- random control stocks only ---')
+X0 = X; X = X0[X0.s.isin(ctrl)]
+lift(X.cv3z >= 3, '3-day call volume >= 3x normal')
+lift(X.cn_dv >= .1, 'call $ >= 10% of stock $ volume')
+lift(X.cpr >= 3, 'calls >= 3x puts')
+X = X0
 X.to_pickle('/home/claude/elis-gbm/rk_flow.pkl')

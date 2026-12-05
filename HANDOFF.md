@@ -1271,3 +1271,16 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Mild but mostly steady. Rerun on full ov1, then add to big3.
 - 17:00Z: hold-while-volume-builds exit (rk_ride3.py: skip the trail stop while vsurge5 >= 1.5, hard floor 60% off the peak) is no better, slightly worse (caught 27-45% vs 40-55%). Keep the ATR5 trail as the runner exit.
 - ov1 at 550/1,478 symbols at 17:00Z, ~400/hr; ETA ~19:30Z.
+
+## 2026-12-05 20:00Z: OPTIONS-FLOW VERDICT for Rocket (ov1 done, 1,478 symbols, 973 with options)
+- Lift on optionable stock-days (rk_flow.py), 2023/24/25/26:
+  - Call $ >= 10% of stock $ volume: x3.7 / 3.8 / 2.8 / 1.5.
+  - Calls >= 3x puts: x2.2 / 1.8 / 1.7 / 1.3.
+  - Days with ANY options trading are less rocket-prone than days without (x0.3-0.4).
+  - Note: the control group was drawn from non-movers, so its 0% rates are meaningless.
+- big3 on the ov1 universe, same rows, with vs without flow features (rk_gbm11 vs rk_gbm12), dedup 3x-hit:
+  - With flow, sets 1/11: 2024 10.4/9.1%, 2025 4.2/6.2%, 2026 16.1/10.7%.
+  - Without flow: 2024 12.9/12.9%, 2025 13.2/11.5%, 2026 10.9/11.5%.
+  - Flow makes it WORSE overall.
+- As a filter on the alerts: almost no Rocket alerts have big call flow (0-2 per year with call $ >= 10%). Alerts with calls >= 3x puts tripled 0-4%.
+- Rocket's targets are mostly too small for active options. VERDICT: Massive Options Developer does not help Rocket. Recommend the Owner cancel before the next bill (~Jan 5). Elis's options paper test uses Alpaca data, not Massive.
