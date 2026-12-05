@@ -1284,3 +1284,9 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Flow makes it WORSE overall.
 - As a filter on the alerts: almost no Rocket alerts have big call flow (0-2 per year with call $ >= 10%). Alerts with calls >= 3x puts tripled 0-4%.
 - Rocket's targets are mostly too small for active options. VERDICT: Massive Options Developer does not help Rocket. Recommend the Owner cancel before the next bill (~Jan 5). Elis's options paper test uses Alpaca data, not Massive.
+
+## 2026-12-05 20:15Z: Owner clarified the options goal = calls ON Elis's trades (leverage), not flow as a Rocket tell
+- Keep Massive Options for this; the cancel advice is withdrawn for now.
+- New job massive_elisopt (mo1): 1,396 Elis top-2 picks (research_big15 starts 2024, so no 2023). Massive contracts as_of the entry date, 30/60d x 100/105/110% strikes, daily bars (with vwap) and entry-day minute bars. About 10 min per 100 picks; ETA ~22:30Z.
+- tools/opt_test2.py <slip> mo1 [liquid|big]: entry = option VWAP 9:45-10:00 ET (+slip), exit = the exit day's VWAP (-slip). This gives realistic fill costs.
+- Told the Owner: Elis trades average +1-2% (targets 3-12%), so calls average about +3-9%/trade, not +100-200%. Big-target picks (t15/t10) are where 100%+ can show up; test them separately.
