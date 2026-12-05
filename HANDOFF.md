@@ -1235,3 +1235,15 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Avg per alert 2024 0/+3%, 2025 +16/+14%, 2026 -19/-8%.
   - Decision: the ATR5 trail is the "don't sell runners early" exit; trail40 is the steadier average.
 - The precision plateau is ~10-15% 3x-hit. Next: Finnhub insider buys (fh1), options flow (needs Massive Options), the float-rotation intraday tell.
+
+## 2026-12-05 15:00Z: Owner bought Massive Options Developer ($79/mo, 4 years history incl. trades)
+- Probe (massive_probe job, pr1):
+  - Working: contracts reference (as_of), per-contract daily aggs, trades, snapshots.
+  - Not available: grouped daily options. Data before ~Dec 2022 is refused (4-year window).
+- New job massive_optvol (ov1): per underlying, all contracts since 2022-12-06 (expired too) summed per day.
+  - Day row: [date, callVol, putVol, callNotional$, putNotional$, callVol <=30d expiry, callTrades].
+  - 1,478 symbols: 878 alert/mover stocks + 600 random controls. About 18 min per 50 symbols; done around 01:00Z 12-06.
+  - Resumable chunks full-ov1-cK.
+- Insider buys (Finnhub fh1, rk_insider.py): no lift. 3x rate with 4+ buys in 90d is 0.26 / 0.73 / 0.30 / 0.14% vs none 0.28 / 0.42 / 0.66 / 0.34%. Not a tell; dropped.
+- Next: when ov1 is done, build causal options-flow features (call volume vs its 20d average, call/put ratio, short-dated call share, call notional vs stock $ volume, first-ever options activity). Test the 3x lift by bucket per year, then retrain big3 plus the flow features (sets 1/11) and measure with rk_prec.py.
+- Owner wants the $79 to pay off: if flow gives no steady lift, recommend cancelling before the next bill (~Jan 5).
