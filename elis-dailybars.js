@@ -150,6 +150,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'alpaca_options') return alpacaOptions(req, st, log);
   if (req.kind === 'massive_optvol') return massiveOptVol(req, st, log);
   if (req.kind === 'massive_elisopt') return massiveElisOpt(req, st, log);
+  if (req.kind === 'alpaca_min1') return alpacaMin1(req, st, log);
   if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
     const out = {};
     for (const p of req.paths || []) { try { const j = await get(p); out[p] = JSON.stringify(j).slice(0, 3000); } catch (e) { out[p] = 'ERROR ' + e.message; } }
@@ -501,6 +502,32 @@ export async function rocketDaily(log = () => {}) {
     rocketStatus.running = false; rocketStatus.at = new Date().toISOString();
     await L.publish('elis/rocket/data-status.json', JSON.stringify(rocketStatus)).catch(() => {});
   }
+}
+
+// ===== Alpaca 1-minute bars (SIP, 4:00-20:00 ET) for [sym, date] items; resumable, 200 items per published chunk. Rocket intraday study.
+async function alpacaMin1(req, st, log) {
+  const E = await import('./elis.js');
+  const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks;
+  Object.assign(fullStatus, { id: req.id, running: true, done: chunks.length * 200, total: req.items.length, errors: 0 });
+  try {
+    for (let c0 = chunks.length * 200; c0 < req.items.length; c0 += 200) {
+      const out = {}, group = req.items.slice(c0, c0 + 200);
+      for (let i = 0; i < group.length; i += 6) await Promise.all(group.slice(i, i + 6).map(async ([s, d]) => {
+        try {
+          let rows = [], pt = '', pages = 0;
+          do { const j = await E.api(E.DATA, `/v2/stocks/${s}/bars?timeframe=1Min&start=${d}T08:00:00Z&end=${d}T23:59:00Z&adjustment=split&feed=sip&limit=10000${pt ? '&page_token=' + pt : ''}`, {}, true);
+            rows = rows.concat((j.bars || []).map(b => [b.t.slice(11, 16), b.o, b.h, b.l, b.c, b.v, b.vw])); pt = j.next_page_token || ''; } while (pt && pages++ < 5);
+          out[`${s}|${d}`] = rows;
+        } catch (e) { fullStatus.errors++; fullStatus.lastError = `${s} ${d}: ${e.message}`.slice(0, 200); }
+        fullStatus.done++;
+      }));
+      const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+      for (let i = 0; i < parts; i++) { let r = ''; for (let t = 0; t < 6 && r !== 'ok'; t++) { if (t) await pause(4000 * t); r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); } if (r !== 'ok') throw new Error('publish ' + r); }
+      chunks.push(parts); saveState(st); log(`alpaca min1 ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, items: req.items.length, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`alpaca min1 ${req.id}: done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 
 // ===== SEC EDGAR earnings-release dates (8-K item 2.02), free; polite: identified User-Agent, <= 5 requests/second =====
