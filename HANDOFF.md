@@ -1088,3 +1088,10 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Breadth brakes (rk_regime.py): no consistent gain.
 - Exits and spreading (rk_exits.py, rk_spread.py): results swing a lot with small changes. Best on both sets: no target, 40% stop, 40% trailing stop, 120-day hold, 4/mo at 15% each. Set 1: +204% / +567% / +25%. Set 2: +129% / +452% / -29%. Not yet consistent.
 - Next: confirm this exit on a third seed set; add features; build the paper sleeve only once 2026 is positive on both sets.
+
+## 2026-12-05 03:00Z: Rocket seed set 3, 3x target, trailing exit
+- lab model seed set 3 (21-23), 2/mo, +100%/-30%: 2024 +53%, 2025 +358%, 2026 -29% (random -7/-13/-48).
+- 3x target (big3): set 1 +240/+201/-51; set 2 +18/+317/-56. Not better than the 2x target.
+- Trailing exit (no target, 40% stop/trail, 120d, 4/mo at 15%), lab sets 1/2/3: 2024 +204/+129/+173; 2025 +567/+452/+509; 2026 +25/-29/-31.
+- 2026 picks are weak from June on (Jun, Aug, Sep, Oct average trades negative). Aug-Nov 2026 trades are not finished yet (measured at the last close).
+- Running now: rk_build2.py (new features turn20, gaphold, dsh, rng_exp) then rk_gbm3.py on 3 seed sets -> rk_gbm3.log, picks rk_gbm2_lab_*.pkl. Next: apply the trailing exit to those picks (rk_2026.py with the gbm2 file prefix).
