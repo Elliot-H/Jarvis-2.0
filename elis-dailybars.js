@@ -450,6 +450,42 @@ async function massiveElisOpt(req, st, log) {
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 
+// ===== Rocket daily data (Owner 2026-12-05: Rocket live on paper). After each close (and a backfill from ROCKET_FROM), publish:
+//   elis/rocket/bars/{date}.json.gz  all US stocks' grouped daily bars {T: [o,h,l,c,v,vw,n]} (no price filter: Rocket hunts small caps)
+//   elis/rocket/news/{date}.json.gz  every headline that day {T: [[published_utc, title(120), sentiment, ntickers, publisher], ...]}
+// Read by tools/rocket_live.py (GitHub Actions) to build the morning Rocket alerts.
+export const rocketStatus = { last: '', done: 0, error: '', running: false };
+const ROCKET_FROM = process.env.ROCKET_FROM || '2026-11-27';
+export async function rocketDaily(log = () => {}) {
+  if (rocketStatus.running || !KEY()) return; rocketStatus.running = true;
+  try {
+    const st = loadState(); st.rocketDone = st.rocketDone || [];
+    const today = etParts(Date.now()).date;
+    const etNow = new Date(Date.parse(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }))); const afterClose = etNow.getHours() * 60 + etNow.getMinutes() >= 17 * 60 + 30;
+    for (let t = Date.parse(ROCKET_FROM); ; t += 86400e3) {
+      const d = new Date(t).toISOString().slice(0, 10);
+      if (d > today || (d === today && !afterClose)) break;
+      const wd = new Date(t).getUTCDay(); if (wd === 0 || wd === 6 || st.rocketDone.includes(d)) continue;
+      const j = await get(`/v2/aggs/grouped/locale/us/market/stocks/${d}?adjusted=true&include_otc=false`);
+      if (!j || j.refused) { rocketStatus.error = `bars ${d}: ${j ? 'refused' : 'no answer'}`; break; }
+      const res = j.results || [];
+      if (!res.length) { if (d < today) { st.rocketDone.push(d); saveState(st); } continue; }  // holiday
+      const b = {}; for (const r of res) if (r.T) b[r.T] = [r.o, r.h, r.l, r.c, Math.round(r.v || 0), r.vw ?? null, r.n ?? null].map(x => typeof x === 'number' && !Number.isInteger(x) ? Math.round(x * 1e4) / 1e4 : x);
+      const n = {}; let url = `/v2/reference/news?${new URLSearchParams({ 'published_utc.gte': `${d}T00:00:00Z`, 'published_utc.lte': `${d}T23:59:59Z`, order: 'asc', sort: 'published_utc', limit: '1000' })}`, pages = 0;
+      while (url && pages++ < 60) { const k = await get(url); if (!k || k.refused) break;
+        for (const a of k.results || []) for (const T of a.tickers || []) (n[T] = n[T] || []).push([a.published_utc, (a.title || '').slice(0, 120), (a.insights || []).find(x => x.ticker === T)?.sentiment || null, (a.tickers || []).length, a.publisher?.name || null]);
+        url = k.next_url || ''; }
+      for (const [p, o] of [[`elis/rocket/bars/${d}.json.gz`, b], [`elis/rocket/news/${d}.json.gz`, n]]) {
+        // files over 900 KB go out as numbered parts (p.part0, p.part1, ...) so each publish stays small
+        const buf = zlib.gzipSync(Buffer.from(JSON.stringify(o))), parts = Math.ceil(buf.length / 900000);
+        for (let i = 0; i < parts; i++) { const r = await L.publish(`${p}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error(`publish ${p}: ${r}`); }
+      }
+      st.rocketDone.push(d); saveState(st); rocketStatus.last = d; rocketStatus.done++; log(`rocket data ${d}: ${Object.keys(b).length} bars, ${Object.keys(n).length} news tickers`);
+    }
+    rocketStatus.error = rocketStatus.error.startsWith('bars') ? rocketStatus.error : '';
+  } catch (e) { rocketStatus.error = e.message; } finally { rocketStatus.running = false; }
+}
+
 // ===== SEC EDGAR earnings-release dates (8-K item 2.02), free; polite: identified User-Agent, <= 5 requests/second =====
 // Finnhub insider transactions (Owner's free key in Railway FINNHUB_API_KEY; free tier ~60 calls/min).
 // Keeps open-market buys (P) and sells (S): [filingDate, transactionDate, code, shares changed, price]. 1,000 stocks per chunk, resumes after restarts.
