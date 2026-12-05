@@ -1145,3 +1145,17 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - At 10% cost, .5 + brake: 2024 -34/+35/-8.
 - Caveat: the threshold was picked after seeing 2026. 2024 is thin (+2% to +31%).
 - Next: same filter on gbm6 picks; compact feature set the server can compute; elis-rocket.js paper sleeve live by Monday 12-07 9:31 ET.
+
+## 2026-12-05 05:30Z: "Find the tell" study (Owner wants 200% movers; he meant per stock per month, not account per year)
+- rk_tell.py: day before a 3x-in-60d move vs same-day, same-price stocks that stayed flat (2023-26, 633 mover stocks).
+  - Same sign every year (percentile points): range20 +38..48, vol20 +37..43, lo252 +25..44 (bouncing off the 52w low), floorhold -24..-31, hi60 -19..-30 (well below the recent high), gaphold +18..24, hi252 -17..-23, offath -12..-20, age -10..-35, offering 424B in the last year +6..18, si_dtc -5..-19.
+  - News counts before the move: no tell.
+- rk_setup.py setup score (mean percentile of the stable tells). The chance of 3x within 60d rises from 0.4% (all stocks) to:
+  - 1.3-3% in the top 10%.
+  - 3-7% in the top 1%.
+  - 4.5-7% in the top 0.5%.
+  - Steady every year. But the +100%/-30% trade on these is negative in 2026 (-5%) and only +7-8% in 2024-25: most setup stocks bleed.
+- Same-day news on top of the setup (any type, or FDA/deal/contract/crypto/squeeze/dilution): no consistent lift.
+- Watchlist (setup top 1% in the last 10 days) + breakout over the 20-day ceiling on 2-3x volume (rk_trigger.py): 3x odds 3-15%. Trades are still negative in 2023 and 2026 at every exit tested (rk_trigexit.py).
+- Conclusion so far: the setup is a real tell for the ODDS of a 3x (10-15x the base rate), but no tested entry/exit turns it into steady profit. Most flagged stocks fall first.
+- Next ideas: intraday confirmation (first 30-60 min volume/price on the trigger day, ai1 Alpaca 5-min data), options flow when the Owner adds Massive Options, sh1 share counts.
