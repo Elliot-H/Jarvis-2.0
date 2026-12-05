@@ -1110,3 +1110,25 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Closest so far: set 2 still fails 2026.
 - Training on only the last 12 months (rk_gbm4) is worse (set 2: +65/+15/-51). Dropped.
 - Next: the brake with lookback 5/6/7 and a -5% threshold on all sets; a seed-averaged model (9 seeds, one score) to reduce set-to-set swings; 3 picks/mo at 1/6.
+
+## 2026-12-05 04:30Z: Why every Rocket model fails in 2026 (Owner asked)
+- rk_why26.py: 2026 picks rewarded the opposite of 2024-25. Avg raw 60d trade of model picks:
+  - Beaten-down (offath <= .3): 2024 +20%, 2025 +29%, 2026 -12%.
+  - Near highs (offath > .7): 2024 -3%, 2025 +18%, 2026 +15%.
+  - No-news picks: 2024 +11%, 2025 +24%, 2026 -10%.
+  - $3-10 stocks: +25% / +22% / -10%.
+  - The whole sub-$3 pool's average 60d trade: 2024 +14%, 2025 +17.5%, 2026 -0.4%.
+  - 2026 picks drifted to larger names (median $13.7 vs $4.9).
+- Tried without success:
+  - Caps on price or $vol (rk_caps.py).
+  - A "rocket weather" gauge (rk_weather.py).
+  - Market-mood features (rk_gbm5.py: trailing payoff of beaten-down vs near-high, cheap, no-news, momentum vs dip cohorts). Set 2 2026 went -57% -> -35%, but 2025 fell to +12%.
+- Likely missing data: dilution. Cheap stocks in 2026 (ATM offerings, S-3/424B shelf takedowns) fade. The ed1 index only had 8-K/10-Q/10-K.
+- Added server data kinds:
+  - edgar_index now takes req.forms.
+  - New shares_hist: ticker details at req.dates gives share_class_shares_outstanding, weighted shares and market cap.
+- Requested of1 = offering filings (S-1, S-3, F-1, F-3, 424B*, EFFECT) for 4,122 small caps (/tmp/rk_syms.csv: rk_U2 symbols with c < 25).
+- Next:
+  - Request sh1 = shares_hist on month-ends 2022-01..2026-11.
+  - Build features: shelf on file, 424B in last 30/90d, share count growth over 3/6/12 months.
+  - Retrain rk_gbm3 on 3 seed sets with the brake.
