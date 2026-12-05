@@ -1339,3 +1339,11 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Entries 9:31-11:00 once per day if picks.date == the previous trading day. Best score first; <= 2 new stocks per calendar month; no repeat within 30 days; skip Elis-held stocks; qty = 1/4 of the virtual $3,000 book / last price; market buy, cid elisr-.
   - Exit: trailing stop w = clip(5 x range20, 25%, 60%) below max(fill, peak) on the last trade price, checked each minute; or 120 trading days; market sell.
   - tellOut on buys and sells; alerts logged in state for the live 3x-rate check; status elis/rocket/status.json every 15 min.
+
+## 2026-12-05 22:30Z: Owner challenged "no valid numbers". The exact live rules backtested (tools/rk_liverule.py) FAIL. Rocket set to WATCH ONLY.
+- Rules: big3 alerts (walk-forward, blind years), best first, <= 2/month, no repeat in 30d, <= 4 open, 1/4 book, ATR5 trail, 120d.
+- Cost 2%, set 1: 2024 16 trades, 19% wins, avg -18%, book -60%; 2025 15 trades, 40% wins, avg +34%, book +124%; 2026 17 trades, 29% wins, avg -6%, book -40%.
+- Set 11: 2024 -80%; 2025 +47%; 2026 +29%.
+- About 1-3 trades per year do +100%, 0-1 do +200%. Medians -2..-36%. Worst drops 34-80%.
+- Cause: the 3x hit rate (~1 in 8) isn't enough at 2 picks/month. The best-score alerts are mostly losers; one runner can't pay for 15 losses at -25..-35% each.
+- elis-rocket.js now logs alerts only (no orders) unless ELIS_ROCKET_TRADE=1. Next: find a rule where the backtested book is positive in all 3 years on both sets before any buys.

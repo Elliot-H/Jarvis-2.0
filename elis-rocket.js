@@ -5,6 +5,7 @@
 //   never one Elis holds; size = 1/4 of the book.
 //   Exit: trailing stop w = clip(5 x the stock's average daily range (20d), 25%, 60%) below max(entry, highest price since entry);
 //   checked every minute on the last trade price; also sold after 120 trading days. No fixed profit target (let runners run).
+// 2026-12-05 22:30Z: WATCH ONLY by default (alerts logged, no orders) until a rule set passes; ELIS_ROCKET_TRADE=1 turns buying on.
 // Orders carry client_order_id elisr-YYYYMMDD-SYMBOL-*, so no other Elis code touches them. Off switch: ELIS_ROCKET=0.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -61,6 +62,7 @@ async function tick() {
           const elisHeld = new Set((SW.state().lots || []).filter(l => ['open', 'pending'].includes(l.status)).map(l => l.sym));
           const recent = new Set(S.trades.filter(t => t.status !== 'skipped' && Date.parse(date) - Date.parse(t.entryDay) < 30 * 86400e3).map(t => t.sym));
           let slots = PER_MONTH - used; S.days[date].alerts = (P.alerts || []).length; S.days[date].slots = slots;
+          if (process.env.ELIS_ROCKET_TRADE !== '1') { slots = 0; S.days[date].mode = 'watch only (no orders): live rules lost money in 2024 backtests; see HANDOFF 12-05 22:30Z'; }
           for (const a of (P.alerts || []).slice().sort((x, y) => y.score - x.score)) {
             if (slots <= 0) break;
             if (elisHeld.has(a.s) || recent.has(a.s) || S.trades.some(t => t.sym === a.s && !['closed', 'skipped'].includes(t.status))) continue;
