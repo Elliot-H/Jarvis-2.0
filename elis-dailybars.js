@@ -482,6 +482,20 @@ export async function rocketDaily(log = () => {}) {
       }
       st.rocketDone.push(d); saveState(st); rocketStatus.last = d; rocketStatus.done++; log(`rocket data ${d}: ${Object.keys(b).length} bars, ${Object.keys(n).length} news tickers`);
     }
+    // short interest reports (FINRA settlement ~15th and month-end; published about a week later): one file per settlement date
+    st.rocketSI = st.rocketSI || [];
+    for (let t = Date.parse('2026-11-01'); t <= Date.now(); t += 86400e3) {
+      const d = new Date(t).toISOString().slice(0, 10), day = +d.slice(8), wd = new Date(t).getUTCDay();
+      if (wd === 0 || wd === 6 || st.rocketSI.includes(d) || !((day >= 12 && day <= 16) || day >= 25 || day <= 2)) continue;
+      if (Date.now() - t > 40 * 86400e3) continue;
+      const rows = []; let url = `/stocks/v1/short-interest?settlement_date=${d}&limit=50000`, pages = 0;
+      while (url && pages++ < 10) { const j = await get(url); if (!j || j.refused) break; for (const b of j.results || []) rows.push([b.ticker, b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]); url = j.next_url || ''; }
+      if (!rows.length) continue;
+      const buf = zlib.gzipSync(Buffer.from(JSON.stringify(rows))); let r = '';
+      for (let k = 0; k < 6 && r !== 'ok'; k++) { if (k) await pause(4000 * k); r = await L.publish(`elis/rocket/si/${d}.json.gz.part0`, buf); }
+      if (r === 'ok') { st.rocketSI.push(d); saveState(st); log(`rocket SI ${d}: ${rows.length} rows`); }
+    }
+    rocketStatus.si = st.rocketSI.slice(-4);
     rocketStatus.error = rocketStatus.error.startsWith('bars') ? rocketStatus.error : '';
   } catch (e) { rocketStatus.error = e.message; } finally {
     rocketStatus.running = false; rocketStatus.at = new Date().toISOString();
