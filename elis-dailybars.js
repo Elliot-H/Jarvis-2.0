@@ -147,6 +147,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'sec_earn') return secEarnings(req, st, log);
   if (req.kind === 'insider') return finnhubInsider(req, st, log);
   if (req.kind === 'alpaca_news') return alpacaNews(req, st, log);
+  if (req.kind === 'alpaca_options') return alpacaOptions(req, st, log);
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
@@ -306,6 +307,45 @@ async function alpacaIntraday(req, st, log) {
     for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c0.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
     const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks: [parts], items: req.items.length, errors: fullStatus.errors, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.fullDone = req.id; saveState(st); log(`alpaca intraday ${req.id}: ${req.items.length} done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
+
+// ===== Alpaca historical call options for Elis picks (options backtest). items: [sym, entryDate, entryPrice]. For each pick: call contracts
+// expiring ~30 and ~60 days out at strikes near 100% / 105% / 110% of the entry price, plus their daily bars from entry to entry+45 days.
+async function alpacaOptions(req, st, log) {
+  const E = await import('./elis.js');
+  Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.items.length, errors: 0 });
+  const addDays = (d, n) => new Date(Date.parse(d) + n * 86400e3).toISOString().slice(0, 10);
+  try {
+    const out = {};
+    for (let i = 0; i < req.items.length; i += 6) {
+      await Promise.all(req.items.slice(i, i + 6).map(async ([s, d, px]) => {
+        try {
+          let all = [];
+          for (const status of ['inactive', 'active']) {
+            let pt = '', pages = 0;
+            do { const j = await E.api(E.BASE, `/v2/options/contracts?underlying_symbols=${s}&status=${status}&type=call&expiration_date_gte=${addDays(d, 21)}&expiration_date_lte=${addDays(d, 75)}&strike_price_gte=${(px * 0.95).toFixed(2)}&strike_price_lte=${(px * 1.15).toFixed(2)}&limit=1000${pt ? '&page_token=' + pt : ''}`);
+              all = all.concat(j.option_contracts || []); pt = j.next_page_token || ''; } while (pt && pages++ < 5);
+          }
+          const pick = [];
+          for (const target of [30, 60]) {
+            const exps = [...new Set(all.map(c => c.expiration_date))].filter(e => e >= addDays(d, target - 7)).sort(); const ex = exps[0]; if (!ex) continue;
+            const atE = all.filter(c => c.expiration_date === ex);
+            for (const k of [1.0, 1.05, 1.1]) { const c = atE.slice().sort((a, b) => Math.abs(a.strike_price - px * k) - Math.abs(b.strike_price - px * k))[0]; if (c && !pick.find(x => x.symbol === c.symbol)) pick.push({ symbol: c.symbol, strike: Number(c.strike_price), exp: ex, k, target }); }
+          }
+          if (pick.length) {
+            const j = await E.api(E.DATA, `/v1beta1/options/bars?symbols=${pick.map(x => x.symbol).join(',')}&timeframe=1Day&start=${d}&end=${addDays(d, 45)}&limit=1000`);
+            for (const x of pick) x.bars = ((j.bars || {})[x.symbol] || []).map(b => [b.t.slice(0, 10), b.o, b.h, b.l, b.c, b.v]);
+          }
+          out[`${s}|${d}`] = pick;
+        } catch (e) { fullStatus.errors++; fullStatus.lastError = e.message; }
+        fullStatus.done++;
+      }));
+    }
+    const buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+    for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c0.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks: [parts], items: req.items.length, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`alpaca options ${req.id}: ${req.items.length} done`); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 
