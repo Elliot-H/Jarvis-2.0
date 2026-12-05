@@ -1370,3 +1370,15 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Episodic pivot (gap >= 10%, vol >= 3x, close in the upper half; stop at the day's low, trail ma20): avg +2.4 / +3.4 / -1.7 / -4.1%. Book 0.5% risk, 1% cost: +32 / -3 / -14 / -29%.
 - Conclusion: no published mechanical big-winner method has an edge on daily data in 2023-26 small caps. Same as our own models: 2025-only gains.
 - Rocket stays watch-only as an alert list.
+
+## 2026-12-05 23:50Z: Owner: "catch early flags, then zoom in second by second with if-this-then-that rules"
+- Plan: stage 1 = Rocket alerts (watch list); stage 2 = intraday if-then entry rules on the minute chart, swing exit afterwards.
+- New data job alpaca_min1 (1-min SIP bars 4:00-20:00 ET, resumable 200/chunk). Requested m1a: 719 alert runs (big3 set 1, first alert per stock per 30d, 2024-26) x next 5 trading days = 3,591 stock-days. Alerts in elis-gbm/rk_m1_alerts.pkl.
+- Next session: test rules per alert, days 1-5:
+  - (a) Opening-range breakout: first 5/15/30 min high broken with cumulative volume >= X x that stock's normal pace; stop = OR low.
+  - (b) Premarket gap >= 10% with heavy premarket volume, holding above VWAP at 9:35/9:45; stop = premarket low.
+  - (c) VWAP reclaim after an opening flush.
+  - (d) Relative volume by 10:00 >= 3x plus a new high of day.
+  - Exits: intraday stop, then the ATR5 swing trail (daily) or the 10/20d MA trail.
+  - Sizing: risk 0.5-1%/trade, cost 1-3%.
+  - Pass bar: book positive every year 2024/25/26. Also check the blind split: rules picked on 2024-25, confirmed on 2026.
