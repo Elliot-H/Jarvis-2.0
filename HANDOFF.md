@@ -1080,3 +1080,11 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Re-test with those rows kept (tools: elis-gbm/rocket_cost_nolook.py), first 2/mo, cost 0.4%: B 2023 +34%, 2024 +613%, 2025 +25%, 2026 +39%. At 6% cost: +4/+440/-7/+8. Random 2/mo from same pool: +37/+300/+7/+58. B no longer beats random.
 - Rule A (bounce off 52w low + cheapest 5% + smallest 5% $vol): 0.4% +148/+817/+225/+7; 6% +94/+658/+159/-12; random +223/+183/+20/-13. Better than B, still noisy, not proven.
 - Decision: hold the Rocket paper sleeve. Next: rerun the full rule search with no look-ahead (memory-slim: only needed percentile columns), blind 2025-26, beat random at 6% cost, then deploy the winner as elis-rocket.js (plan unchanged: elisr- prefix, $3k virtual book, 1/4 size, +100%/-30%/60d).
+
+## 2026-12-05 early: Rocket search with no look-ahead (tools/rk_*.py)
+- rk_build.py: one table, all stocks >= $1 / $300k/day, with every feature and the result of each possible trade (+100%/-30%/60d). Saved as elis-gbm/rk_U.pkl and rk_PX.pkl.
+- Hand-made rule search (rk_search.py): the best 2023-24 rules fail blind 2025-26, so they are overfit. Dropped.
+- Walk-forward LightGBM (rk_gbm.py, target = doubles within 60d, causal top-0.2% score gate, first 2/mo, 1/4 size, 6% cost). Set 1: 2024 +72%, 2025 +156%, 2026 -47%. Set 2: +80%, +65%, -32%. Random from the same pool: -7%, -13%, -48%. It beats random every year; 2026 loses money.
+- Breadth brakes (rk_regime.py): no consistent gain.
+- Exits and spreading (rk_exits.py, rk_spread.py): results swing a lot with small changes. Best on both sets: no target, 40% stop, 40% trailing stop, 120-day hold, 4/mo at 15% each. Set 1: +204% / +567% / +25%. Set 2: +129% / +452% / -29%. Not yet consistent.
+- Next: confirm this exit on a third seed set; add features; build the paper sleeve only once 2026 is positive on both sets.
