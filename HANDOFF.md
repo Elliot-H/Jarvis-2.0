@@ -1159,3 +1159,18 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Watchlist (setup top 1% in the last 10 days) + breakout over the 20-day ceiling on 2-3x volume (rk_trigger.py): 3x odds 3-15%. Trades are still negative in 2023 and 2026 at every exit tested (rk_trigexit.py).
 - Conclusion so far: the setup is a real tell for the ODDS of a 3x (10-15x the base rate), but no tested entry/exit turns it into steady profit. Most flagged stocks fall first.
 - Next ideas: intraday confirmation (first 30-60 min volume/price on the trigger day, ai1 Alpaca 5-min data), options flow when the Owner adds Massive Options, sh1 share counts.
+
+## 2026-12-05 06:00Z: overnight (Owner asleep; asked to test the options idea and finish everything)
+- Rocket zoom (rk_zoom.py): within setup top 2%, 3x movers vs non-movers. Daily 1-10-day patterns barely differ. Stable only:
+  - wider recent range (tight5 +7..12)
+  - lower si_float
+  - no shelf on file (shelf3y -1..-22)
+- Rocket intraday confirmation (zi1 = 5-min bars for 2,465 setup-breakout days plus the next day; rk_zi.py):
+  - Buying at 10:00 the next morning, with any confirmation rule (hold the close, 30-min volume, premarket volume, gap-and-hold), is negative in 2026 and mostly in 2023.
+  - No intraday tell found.
+- Model versions with the offath filter flip sign by version (gbm6/gbm7, rk_oath6.py). The filter result is fragile. Rocket paper sleeve NOT built; hold until something is robust.
+- Elis reverse-split/deficiency headline skip (elis_rsskip.py): zero effect. Elis never picks those stocks. No change.
+- OPTIONS TEST (Owner's IG video idea: calls on Elis picks for leverage):
+  - New server job kind alpaca_options. For each pick [sym, entryDate, px]: Alpaca call contracts (inactive + active) expiring ~30d and ~60d at strikes ~100/105/110% of entry, plus their daily bars for 45 days.
+  - op1 = 1,378 Elis top-2 picks 2024-02..2026-11 (opt_picks.pkl). Running about 20 items/min.
+  - Analysis: tools/opt_test.py [slip]. Buy at the entry-day option open +slip; exit at the close of Elis's stock-exit day, or +100% early.
