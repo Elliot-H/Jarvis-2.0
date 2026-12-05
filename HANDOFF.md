@@ -1255,3 +1255,17 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Buys after a 50%+ drop.
   - Timing: buy within the last 10 days vs 90.
   - Compare with matched same-day, same-price controls (as in rk_tell.py), not all stocks.
+
+## 2026-12-05 16:00Z: insider redo + first options-flow read
+- rk_insider2.py, zoomed and matched:
+  - Buys >= 0.5% of the company in 30d on stocks NOT down 50%: 3x rate x0.9 / x5.1 / x2.2 / x1.7 (2023-26).
+  - "Buy after a 50% drop" lift was the drop itself: vs equally crashed stocks x0.7-1.0.
+  - Inside the setup, insider buys lower the odds.
+  - big3 with insider features (rk_gbm10 on rk_U5, set 1): no better (dedup 3x 10.0 / 12.6 / 5.1% vs 10.6 / 14.2 / 5.6). Not adopted.
+- ov1 sped up: 3 stocks x 40 contracts in parallel (redeployed at chunk 3, resumes).
+- rk_flow.py on the first 150 symbols (87 with options), lift vs other optionable days of the same stocks, 2023-26:
+  - 3-day call volume >= 3x normal: x1.5 / 1.7 / 1.4 / 1.2.
+  - Call $ >= 10% of stock $ volume: x1.8 / 1.9 / 2.2 / 1.1.
+  - Calls >= 3x puts: x1.8 / 1.0 / 1.4 / 1.3.
+  - Stocks with NO options trading are more rocket-prone (x0.3-0.7 for "has options"). Flow can only help on the optionable half.
+  - Mild but mostly steady. Rerun on full ov1, then add to big3.
