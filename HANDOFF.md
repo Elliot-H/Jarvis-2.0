@@ -1174,3 +1174,21 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - New server job kind alpaca_options. For each pick [sym, entryDate, px]: Alpaca call contracts (inactive + active) expiring ~30d and ~60d at strikes ~100/105/110% of entry, plus their daily bars for 45 days.
   - op1 = 1,378 Elis top-2 picks 2024-02..2026-11 (opt_picks.pkl). Running about 20 items/min.
   - Analysis: tools/opt_test.py [slip]. Buy at the entry-day option open +slip; exit at the close of Elis's stock-exit day, or +100% early.
+
+## 2026-12-05 06:40Z: OPTIONS TEST RESULT (op2, tools/opt_test.py <slip> op2 [liquid|liquid-big])
+- op2: 1,322 of 1,378 Elis top-2 picks (2024-02..2026-11) have call contracts.
+  - Alpaca historical option bars work on this account (from 2024).
+  - Recent bars give "Alpaca 403: OPRA agreement is not signed" (56 errors, late Nov 2026). The Owner must sign OPRA in the Alpaca dashboard for current option data.
+- Elis stock trade on the same picks: avg +1.2-1.8% per pick, 87-88% wins.
+- Method: buy at the entry-day option open (+slip), sell at the close of Elis's exit day (-slip). "Liquid" = exit price no older than 2 days and entry volume >= 10.
+- Liquid ATM ~30d calls, avg per trade 2024/2025/2026:
+  - slip 2%: +7.2/+3.0/+8.9%, 61-68% wins, 10-13% lose almost everything.
+  - slip 3.5%: +4.1/0.0/+5.7%.
+  - slip 5%: about 0 or negative.
+- Book, premium = X% of the account per pick (approximate: no cash limit, P&L at entry):
+  - slip 2%, ATM, 5%/pick: +67/+35/+118%. 105% strike, 5%/pick: +106/+27/+124%.
+  - slip 3.5%, ATM, 5%/pick: +30/-7/+62%.
+  - slip 5%: 2025 -23..-35%.
+- 60-day and 110% strikes are worse. Big-move picks: too few to judge (n 7-23/yr).
+- Conclusion: calls on Elis picks can beat the stock version ONLY if fills cost <= ~2% each way (limit orders near mid on liquid contracts). The fill cost decides everything, so a paper test with real fills is the next step.
+- Elis is unchanged.
