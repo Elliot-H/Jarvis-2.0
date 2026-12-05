@@ -1,0 +1,23 @@
+{
+ "at": "2026-12-05T21:42:31.340Z",
+ "book": {
+  "start": 3000,
+  "cash": 3000,
+  "equity": 3000,
+  "open": 0,
+  "closed": 0,
+  "wins": 0,
+  "best": null,
+  "perTrade": "1/4 of the book",
+  "perMonth": 2
+ },
+ "status": {
+  "lastTick": "",
+  "error": "",
+  "picksDate": "",
+  "lastPublish": ""
+ },
+ "trades": [],
+ "days": {},
+ "alerts": []
+}
