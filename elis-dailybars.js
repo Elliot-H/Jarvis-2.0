@@ -483,7 +483,10 @@ export async function rocketDaily(log = () => {}) {
       st.rocketDone.push(d); saveState(st); rocketStatus.last = d; rocketStatus.done++; log(`rocket data ${d}: ${Object.keys(b).length} bars, ${Object.keys(n).length} news tickers`);
     }
     rocketStatus.error = rocketStatus.error.startsWith('bars') ? rocketStatus.error : '';
-  } catch (e) { rocketStatus.error = e.message; } finally { rocketStatus.running = false; }
+  } catch (e) { rocketStatus.error = e.message; } finally {
+    rocketStatus.running = false; rocketStatus.at = new Date().toISOString();
+    await L.publish('elis/rocket/data-status.json', JSON.stringify(rocketStatus)).catch(() => {});
+  }
 }
 
 // ===== SEC EDGAR earnings-release dates (8-K item 2.02), free; polite: identified User-Agent, <= 5 requests/second =====
