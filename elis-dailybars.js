@@ -148,6 +148,12 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'insider') return finnhubInsider(req, st, log);
   if (req.kind === 'alpaca_news') return alpacaNews(req, st, log);
   if (req.kind === 'alpaca_options') return alpacaOptions(req, st, log);
+  if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
+    const out = {};
+    for (const p of req.paths || []) { try { const j = await get(p); out[p] = JSON.stringify(j).slice(0, 3000); } catch (e) { out[p] = 'ERROR ' + e.message; } }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, out, at: new Date().toISOString() }, null, 1)); if (r !== 'ok') throw new Error('publish ' + r);
+    st.fullDone = req.id; saveState(st); log(`massive probe ${req.id} done`); return 'ok';
+  }
   Object.assign(fullStatus, { id: req.id, running: true, done: 0, total: req.syms.length, errors: 0 });
   try {
     // 150 symbols per chunk keeps memory small; chunk k -> full-<id>-c<k>.partN
