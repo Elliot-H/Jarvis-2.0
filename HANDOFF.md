@@ -1205,3 +1205,12 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Status: elis/options/status.json (15 min), /elis-report "options". Off switch: ELIS_OPTIONS=0.
 - First trades: Monday 12-07 at 9:45, if Elis buys.
 - Rocket paper sleeve is NOT deployed (not robust; see the entries above).
+
+## 2026-12-05 13:05Z: Rocket re-scoped by the Owner + exit study
+- Rocket = hunt for +200% setups. Metric = 3x-hit rate of alerts. big3 model (rk_gbm_big3_{1,11}_*.pkl): 2024 ~11%, 2025 12-14%, 2026 ~10% (base 0.4%).
+- Owner: "need a method that keeps you from selling too early and missing the double or triple". rk_ride.py, top 150 alerts/yr (1 per stock), sets 1/11:
+  - Fixed +100%/-30% catches 0% of the triplers at +150%+ (capped by design).
+  - Trail 40% from the peak (-40% initial stop, 120d): catches 25-45% of the triplers at >= +150%. Avg per alert 2024 +5/+8%, 2025 +25/+13%, 2026 -10/-3%.
+  - Stairs (once +50%, stop = the 10-day-low floor): catches 25-45%. Avg +2/-2, +24/+17, -15/-12%.
+  - Sell half at +100% and trail the rest: catches 12-31%.
+- Most missed triplers either drop more than 40% before running or give back more than 40% from a peak. Next: a wider initial stop plus time-based patience; trail % by volatility (ATR multiple); hold-through rules when volume keeps building.
