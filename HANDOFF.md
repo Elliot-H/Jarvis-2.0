@@ -1226,3 +1226,12 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Gating adds a few points; no gate passes 20% steadily.
 - big3 with dilution + share-count features (rk_gbm8 on rk_U3), set 1: all 10 / 11 / 9%; top 20%: 13 / 16 / 4%. No better and less stable. Dropped.
 - Next ideas: dedupe alerts per stock (count the first flag of each run), theme/sector clustering (several names in the same theme waking up), insider/Finnhub buys, options-flow once Massive Options is added, and the ride exits (rk_ride.py).
+
+## 2026-12-05 14:30Z: Rocket loop results
+- Dedupe (rk_dedupe.py, first alert per stock per 30d), big3 sets 1/11: 3x-hit per run 2024 11%, 2025 14-15%, 2026 6%. Fewer distinct runs than alert-days suggest (180-275/yr).
+- Theme heat (rk_theme.py -> rk_U4.pkl): base 3x rate rises with the number of OTHER stocks in the same SIC2 group running (20d +50%): 0 -> 0.06-0.23%; 4+ -> 0.5-1.1% (steady every year). But big3 retrained with it (rk_gbm9, set 1) is no better: all alerts 11 / 10 / 9%; top 20% 7 / 10 / 8%. The model already sees it. Not adopted.
+- Ride exits (rk_ride2.py, top 150 alerts):
+  - A trail of 5x the stock's average daily range (25-60%) holds the most triplers to +150%: 38-55% caught, vs 25-45% for a 40% trail.
+  - Avg per alert 2024 0/+3%, 2025 +16/+14%, 2026 -19/-8%.
+  - Decision: the ATR5 trail is the "don't sell runners early" exit; trail40 is the steadier average.
+- The precision plateau is ~10-15% 3x-hit. Next: Finnhub insider buys (fh1), options flow (needs Massive Options), the float-rotation intraday tell.
