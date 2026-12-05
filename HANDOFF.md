@@ -1292,3 +1292,12 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Told the Owner: Elis trades average +1-2% (targets 3-12%), so calls average about +3-9%/trade, not +100-200%. Big-target picks (t15/t10) are where 100%+ can show up; test them separately.
 - 20:30Z Elis profit targets (elis_tp.py / book_tp.py, 1/7, both sets): the current tp = clip(0.75*vol20, 3%, 12%) is best every year. A higher floor (4-5%) or multiplier (0.9-1.2) cuts accuracy (74-84%) and returns. No change.
 - 20:40Z Rocket watch-list entry (rk_watch.py, ATR5 exit, one alert per stock per 30d): waiting for the first +15/20/30% day on 1.5-3x volume after the alert is WORSE than buying at the alert (avg per trade 2025 +6..+23% vs +27..+32%; 2024 and 2026 more negative). The triple rate per trigger 2026 is 15-22% vs 6%, but the entry is too late and expensive. Dropped.
+
+## 2026-12-05 21:00Z: ELIS-OPTIONS VERDICT with Massive minute prices (mo1 done, opt_test2.py) — scheduled 22:40Z check: already done, just confirm and skip re-messaging
+- Entry = option VWAP 9:45-10:00 ET; exit = the Elis exit day's VWAP. Only ~25-30% of picks have options trading at 9:45-10:00 ("liquid": n 89 / 167 / 107 for 30d ATM in 2024 / 25 / 26).
+- 30d ATM calls, slip 1%: avg per trade +6.1 / +1.5 / +3.5% (median +8-10%), wins 61-69%, 10-13% lose 80%+. Slip 2%: +4.0 / -0.5 / +1.4%. Stock on the same picks: +2.8 / +1.8 / +1.0%.
+- Trades >= +100%: 0 / 2 / 2 of 363. Trades >= +50%: 15 / 16 / 13. Lost 80%+: 11 / 17 / 14.
+- 60d ATM: +1.9 / +2.5 / +7.6%, no +100% trades.
+- Big-target picks (t15/t10), 30d ATM: n 26, -6 / -40 / +37% by year. Too few, too mixed.
+- Conclusion: calls on Elis picks do NOT turn modest gains into +100-200%. Elis sells at small targets (3-12%), so a call mostly makes +10-50% on a win and loses everything about 1 in 8 times. The average per trade is barely above the stock's, with far more risk.
+- The live paper sleeve (elis-options.js) keeps running to confirm real fills. Massive Options isn't needed for anything planned now: tell the Owner it can be cancelled before ~Jan 5.
