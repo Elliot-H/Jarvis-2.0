@@ -1214,3 +1214,15 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Stairs (once +50%, stop = the 10-day-low floor): catches 25-45%. Avg +2/-2, +24/+17, -15/-12%.
   - Sell half at +100% and trail the rest: catches 12-31%.
 - Most missed triplers either drop more than 40% before running or give back more than 40% from a peak. Next: a wider initial stop plus time-based patience; trail % by volatility (ATR multiple); hold-through rules when volume keeps building.
+
+## 2026-12-05 13:45Z: Rocket 3x-hit precision (rk_prec.py <pick prefix> <sets>)
+- big3 (rk_U features), sets 1/11, 2024/2025/2026:
+  - All alerts: 3x 11/12-14/10%. Median days to 3x: 20-36. Median drop before the run: -9..-18%.
+  - Causal stricter gates (score above a past-alert quantile):
+    - Top 50%: 12-14 / 12-15 / 16%.
+    - Top 20%: 9-14 / 13-16 / 17-19%.
+    - Top 10%: 12-13 / 14-17 / 8-23%, and n gets small.
+  - Per-day best only: 6-8 / 13-17 / 20-23%.
+  - Gating adds a few points; no gate passes 20% steadily.
+- big3 with dilution + share-count features (rk_gbm8 on rk_U3), set 1: all 10 / 11 / 9%; top 20%: 13 / 16 / 4%. No better and less stable. Dropped.
+- Next ideas: dedupe alerts per stock (count the first flag of each run), theme/sector clustering (several names in the same theme waking up), insider/Finnhub buys, options-flow once Massive Options is added, and the ride exits (rk_ride.py).
