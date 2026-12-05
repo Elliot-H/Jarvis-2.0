@@ -162,15 +162,17 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
             : kind === 'short_volume' ? `/stocks/v1/short-volume?ticker=${T}&date.gte=${req.from}&date.lte=${req.to}&limit=50000&sort=date.asc`
             : kind === 'float' ? `/stocks/vX/float?ticker=${T}&limit=5000`
             : kind === 'details' ? `/v3/reference/tickers/${T}`
+            : kind === 'shares_hist' ? `/v3/reference/tickers/${T}`
             : kind === 'dividends' ? `/v3/reference/dividends?ticker=${T}&limit=1000&order=asc&sort=ex_dividend_date`
             : kind === 'related' ? `/v1/related-companies/${T}`
             : kind === 'splits' ? `/v3/reference/splits?ticker=${T}&limit=1000&order=asc&sort=execution_date`
             : kind === 'disclosures8k' ? `/stocks/filings/8-K/vX/disclosures?tickers=${T}&limit=1000&sort=filing_date.asc`
-            : kind === 'edgar_index' ? `/stocks/filings/vX/index?ticker=${T}&form_type.any_of=10-Q,10-K,8-K,10-Q/A,10-K/A&limit=10000&sort=filing_date.asc`
+            : kind === 'edgar_index' ? `/stocks/filings/vX/index?ticker=${T}&form_type.any_of=${req.forms || '10-Q,10-K,8-K,10-Q/A,10-K/A'}&limit=10000&sort=filing_date.asc`
             : kind === 'financials' ? `/vX/reference/financials?ticker=${T}&timeframe=quarterly&limit=100&order=asc&sort=filing_date`
             : kind === 'earn_news' || kind === 'news_all' ? `/v2/reference/news?ticker=${T}&published_utc.gte=${req.from}&published_utc.lte=${req.to}T23:59:59Z&limit=1000&sort=published_utc&order=asc`
             : `/v2/aggs/ticker/${T}/range/1/day/${req.from}/${req.to}?adjusted=true&sort=asc&limit=50000`, pages = 0;
           while (url && pages++ < (kind === 'earn_news' || kind === 'news_all' ? 300 : 20)) { const j = await get(url); if (!j || j.refused) { fullStatus.errors++; break; }
+            if (kind === 'shares_hist') { const dl = req.dates || []; for (let q = 0; q < dl.length; q++) { const jj = await get(`/v3/reference/tickers/${T}?date=${dl[q]}`); const b = jj && jj.results && !Array.isArray(jj.results) ? jj.results : null; rows.push([dl[q], b ? b.share_class_shares_outstanding ?? null : null, b ? b.weighted_shares_outstanding ?? null : null, b ? b.market_cap ?? null : null]); } url = ''; continue; }
             if (kind === 'details' && j.results && !Array.isArray(j.results)) { const b = j.results; rows.push([b.sic_code || null, b.sic_description || null, b.type || null, b.list_date || null]); url = ''; continue; }
             for (const b of j.results || []) rows.push(kind === 'short_interest' ? [b.settlement_date, b.short_interest, b.avg_daily_volume, b.days_to_cover]
               : kind === 'short_volume' ? [b.date, b.short_volume, b.total_volume, b.short_volume_ratio]
