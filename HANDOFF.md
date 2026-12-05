@@ -1247,3 +1247,11 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Insider buys (Finnhub fh1, rk_insider.py): no lift. 3x rate with 4+ buys in 90d is 0.26 / 0.73 / 0.30 / 0.14% vs none 0.28 / 0.42 / 0.66 / 0.34%. Not a tell; dropped.
 - Next: when ov1 is done, build causal options-flow features (call volume vs its 20d average, call/put ratio, short-dated call share, call notional vs stock $ volume, first-ever options activity). Test the 3x lift by bucket per year, then retrain big3 plus the flow features (sets 1/11) and measure with rk_prec.py.
 - Owner wants the $79 to pay off: if flow gives no steady lift, recommend cancelling before the next bill (~Jan 5).
+- Owner (12-05 10:30 ET): the insider test was too broad; circle back. Redo it zoomed:
+  - Insider buys inside Rocket alerts/setup only.
+  - Cluster buys (2+ insiders within 14 days).
+  - Buy size vs market cap / float (not raw $).
+  - Officer (CEO/CFO) buys vs directors and 10% holders (needs Finnhub name/position if available).
+  - Buys after a 50%+ drop.
+  - Timing: buy within the last 10 days vs 90.
+  - Compare with matched same-day, same-price controls (as in rk_tell.py), not all stocks.
