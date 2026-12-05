@@ -1301,3 +1301,22 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Big-target picks (t15/t10), 30d ATM: n 26, -6 / -40 / +37% by year. Too few, too mixed.
 - Conclusion: calls on Elis picks do NOT turn modest gains into +100-200%. Elis sells at small targets (3-12%), so a call mostly makes +10-50% on a win and loses everything about 1 in 8 times. The average per trade is barely above the stock's, with far more risk.
 - The live paper sleeve (elis-options.js) keeps running to confirm real fills. Massive Options isn't needed for anything planned now: tell the Owner it can be cancelled before ~Jan 5.
+
+## 2026-12-05 21:30Z: Owner: keep Elis exactly as is (the "safe bet"); build Rocket as the second process for BIG winners, live on paper
+- Model choice: big3 WITH news counts (rk_gbm2.py target big3 on rk_U.pkl / rk_build.py features).
+  - A no-news big3 (rk_gbm7 on rk_U2, set 1) is worse: dedup 3x 10.2 / 8.5 / 5.8% vs 10.6 / 14.2 / 5.6%. So the live pipeline needs news counts.
+- LIVE ARCHITECTURE (build over the weekend; go live the first trading day it's verified):
+  1. Server (elis-dailybars.js), new daily job after the close (and backfill from 2026-11-27):
+     - Massive grouped daily bars, all US stocks: /v2/aggs/grouped/locale/us/market/stocks/{date}?adjusted=true -> elis/rocket/bars/{date}.json.gz.
+     - Massive news for that day, all tickers (/v2/reference/news?published_utc.gte/lte&limit=1000, paged), rows like news_all [ticker, published_utc, title, sentiment, ntick, publisher] -> elis/rocket/news/{date}.json.gz.
+  2. GitHub Actions workflow rocket-picks.yml, weekdays ~11:30Z:
+     - Python tools/rocket_live.py: history F from full-v1 chunks + rocket/bars days; news_agg from full-na1 + rocket/news days, using the same regex categories as news_study/news_load; SI; listing dates; sp1 splits.
+     - Compute rk_build.py features for the last ~300 trading days only.
+     - Score with the committed LightGBM big3 model (trained on all data through 2026-09, 3 seeds averaged).
+     - Causal gate: top 0.2% of trailing-250-day scores.
+     - Publish elis/rocket/picks.json (date, alerts with score and features).
+  3. elis-rocket.js on the server:
+     - Paper only, client_order_id elisr-, virtual $3,000 book.
+     - Up to 2 new stocks/month (one per stock per 30d, skip if Elis holds it), 1/4 of the book each, buy at 9:31.
+     - Exit: ATR5 trail = max(entry*(1-w), peak*(1-w)), w = clip(5 x avg daily range of the 20 days before entry, 25%, 60%). Checked each tick vs the latest price; sell at market when breached. Max hold 120 trading days.
+     - status elis/rocket/status.json; tellOut on buys and sells; log every alert to measure the live 3x rate.
