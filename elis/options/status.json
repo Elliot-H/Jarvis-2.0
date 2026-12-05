@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T18:11:08.308Z",
+ "at": "2026-12-05T18:26:08.310Z",
  "book": {
   "start": 3000,
   "equity": 3000,
@@ -33,7 +33,7 @@
   "at": "2026-12-05T16:55:39.137Z"
  },
  "status": {
-  "lastTick": "2026-12-05T18:10:08.511Z",
+  "lastTick": "2026-12-05T18:25:08.526Z",
   "error": "",
   "check": {
    "options_approved_level": 3,
@@ -52,7 +52,7 @@
    "contractsApi": "ok",
    "at": "2026-12-05T16:55:39.137Z"
   },
-  "lastPublish": "2026-12-05T17:56:09.927Z ok",
+  "lastPublish": "2026-12-05T18:11:09.882Z ok",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
  },
  "trades": [],
