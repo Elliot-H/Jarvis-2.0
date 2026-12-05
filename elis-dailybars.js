@@ -148,6 +148,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'insider') return finnhubInsider(req, st, log);
   if (req.kind === 'alpaca_news') return alpacaNews(req, st, log);
   if (req.kind === 'alpaca_options') return alpacaOptions(req, st, log);
+  if (req.kind === 'massive_optvol') return massiveOptVol(req, st, log);
   if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
     const out = {};
     for (const p of req.paths || []) { try { const j = await get(p); out[p] = JSON.stringify(j).slice(0, 3000); } catch (e) { out[p] = 'ERROR ' + e.message; } }
@@ -360,6 +361,51 @@ async function alpacaOptions(req, st, log) {
     }
     const r = await pub(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, items: req.items.length, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.fullDone = req.id; saveState(st); log(`alpaca options ${req.id}: ${req.items.length} done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
+
+// ===== Massive daily options volume per underlying (Rocket options-flow study). For each stock: every call/put contract listed since
+// req.from (expired included), its daily bars, summed per day: [date, callVol, putVol, callNotional$, putNotional$, callVol <=30d expiry,
+// call trades count]. Resumable, 50 stocks per published chunk.
+async function massiveOptVol(req, st, log) {
+  const from = req.from || '2022-12-06', to = req.to || new Date().toISOString().slice(0, 10);
+  const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks;
+  Object.assign(fullStatus, { id: req.id, running: true, done: chunks.length * 50, total: req.syms.length, errors: 0 });
+  const one = async T => {
+    const cs = [];
+    for (const exp of ['true', 'false']) {
+      let url = `/v3/reference/options/contracts?underlying_ticker=${T}&expired=${exp}&expiration_date.gte=${from}&limit=1000`, pages = 0;
+      while (url && pages++ < 40) { const j = await get(url); if (!j || j.refused) break; for (const c of j.results || []) cs.push(c); url = j.next_url || ''; }
+    }
+    const day = new Map();
+    for (let i = 0; i < cs.length; i += 10) {
+      await Promise.all(cs.slice(i, i + 10).map(async c => {
+        const end = c.expiration_date < to ? c.expiration_date : to;
+        const j = await get(`/v2/aggs/ticker/${c.ticker}/range/1/day/${from}/${end}?adjusted=false&limit=50000`);
+        for (const b of (j && j.results) || []) {
+          const d = new Date(b.t).toISOString().slice(0, 10), r = day.get(d) || [0, 0, 0, 0, 0, 0]; const call = c.contract_type === 'call';
+          const dte = (Date.parse(c.expiration_date) - Date.parse(d)) / 86400e3;
+          if (call) { r[0] += b.v; r[2] += b.v * (b.vw || b.c) * 100; if (dte <= 30) r[4] += b.v; r[5] += b.n || 0; } else { r[1] += b.v; r[3] += b.v * (b.vw || b.c) * 100; }
+          day.set(d, r);
+        }
+      }));
+    }
+    return { n: cs.length, days: [...day.entries()].sort().map(([d, r]) => [d, ...r.map(x => Math.round(x))]) };
+  };
+  try {
+    for (let c0 = chunks.length * 50; c0 < req.syms.length; c0 += 50) {
+      const out = {};
+      for (const T of req.syms.slice(c0, c0 + 50)) {
+        try { out[T] = await Promise.race([one(T), new Promise((_, rej) => setTimeout(() => rej(new Error('symbol timeout 20 min')), 20 * 60e3))]); }
+        catch (e) { fullStatus.errors++; fullStatus.lastError = `${T}: ${e.message}`.slice(0, 200); }
+        fullStatus.done++;
+      }
+      const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+      for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
+      chunks.push(parts); saveState(st); log(`massive optvol ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, syms: req.syms.length, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`massive optvol ${req.id}: done`); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 
