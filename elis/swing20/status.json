@@ -1,5 +1,5 @@
 {
- "at": "2026-12-05T19:49:02.921Z",
+ "at": "2026-12-05T19:56:56.297Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -545,7 +545,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-05T19:49:02.087Z",
+  "lastTick": "2026-12-05T19:56:55.505Z",
   "dry": {
    "signal": "2026-12-04",
    "candidates": 1348,
@@ -648,12 +648,12 @@
   }
  },
  "busy": true,
- "busySince": 1796500141815,
+ "busySince": 1796500615238,
  "dataJob": {
-  "id": "mo1",
-  "running": true,
-  "done": 712,
-  "total": 1396,
+  "id": "",
+  "running": false,
+  "done": 0,
+  "total": 0,
   "errors": 0,
   "lastError": ""
  },
