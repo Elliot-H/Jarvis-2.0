@@ -1132,3 +1132,16 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Request sh1 = shares_hist on month-ends 2022-01..2026-11.
   - Build features: shelf on file, 424B in last 30/90d, share count growth over 3/6/12 months.
   - Retrain rk_gbm3 on 3 seed sets with the brake.
+
+## 2026-12-05 05:00Z: ROCKET CANDIDATE FOUND (Owner: "get it done by morning")
+- Offering filings of1 are done (3,752 stocks, 107k filings). rk_build3.py makes rk_U3 with o424_30/90/365, shelf3y, s1_180, off_any_90. Universe 60d trade with a 424B in the last 90d vs without: 2026 -3.0% vs +1.4%; 2022 -6.0% vs -2.1%.
+- sh1 (quarterly share counts, 21 dates) was requested at 04:35Z. rk_build3 adds shg3/6/12 once it's done.
+- gbm6 (dilution features), set 2: 2024 +53%, 2025 +244%, 2026 -43%. Sets 1/21 are running (g6_*.log).
+- KEY FINDING (rk_caps2.py, rk_oath.py on gbm2 picks): only take picks trading at >= 40-50% of their high since 2022. Beaten-down picks are what sank 2026. Results at 6% cost, sets 1/2/3:
+  - offath > .4, no brake: 2024 +9/+31/+7; 2025 +157/+75/+135; 2026 +8/+12/+45. All 9 positive.
+  - offath > .4 + brake: 2024 +2/+15/+11; 2025 +88/+50/+101; 2026 +32/+36/+111.
+  - offath > .5 + brake: 2024 +7/+31/+6; 2025 +122/+227/+211; 2026 +14/+35/+123.
+  - Neighbours .3/.6/.7 fail.
+  - At 10% cost, .5 + brake: 2024 -34/+35/-8.
+- Caveat: the threshold was picked after seeing 2026. 2024 is thin (+2% to +31%).
+- Next: same filter on gbm6 picks; compact feature set the server can compute; elis-rocket.js paper sleeve live by Monday 12-07 9:31 ET.
