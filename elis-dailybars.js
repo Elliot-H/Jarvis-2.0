@@ -378,8 +378,8 @@ async function massiveOptVol(req, st, log) {
       while (url && pages++ < 40) { const j = await get(url); if (!j || j.refused) break; for (const c of j.results || []) cs.push(c); url = j.next_url || ''; }
     }
     const day = new Map();
-    for (let i = 0; i < cs.length; i += 10) {
-      await Promise.all(cs.slice(i, i + 10).map(async c => {
+    for (let i = 0; i < cs.length; i += 40) {
+      await Promise.all(cs.slice(i, i + 40).map(async c => {
         const end = c.expiration_date < to ? c.expiration_date : to;
         const j = await get(`/v2/aggs/ticker/${c.ticker}/range/1/day/${from}/${end}?adjusted=false&limit=50000`);
         for (const b of (j && j.results) || []) {
@@ -395,11 +395,12 @@ async function massiveOptVol(req, st, log) {
   try {
     for (let c0 = chunks.length * 50; c0 < req.syms.length; c0 += 50) {
       const out = {};
-      for (const T of req.syms.slice(c0, c0 + 50)) {
+      const grp = req.syms.slice(c0, c0 + 50);
+      for (let q = 0; q < grp.length; q += 3) await Promise.all(grp.slice(q, q + 3).map(async T => {
         try { out[T] = await Promise.race([one(T), new Promise((_, rej) => setTimeout(() => rej(new Error('symbol timeout 20 min')), 20 * 60e3))]); }
         catch (e) { fullStatus.errors++; fullStatus.lastError = `${T}: ${e.message}`.slice(0, 200); }
         fullStatus.done++;
-      }
+      }));
       const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
       for (let i = 0; i < parts; i++) { const r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error('publish ' + r); }
       chunks.push(parts); saveState(st); log(`massive optvol ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
