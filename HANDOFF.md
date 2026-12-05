@@ -1382,3 +1382,4 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Exits: intraday stop, then the ATR5 swing trail (daily) or the 10/20d MA trail.
   - Sizing: risk 0.5-1%/trade, cost 1-3%.
   - Pass bar: book positive every year 2024/25/26. Also check the blind split: rules picked on 2024-25, confirmed on 2026.
+- 00:05Z 12-06 boom gauge (rk_gauge.py): trade only while recently finished alerts paid off (avg > 0, or 3x share > 10%, over 40/60d). FAILS: no variant is positive in all 3 years on both sets (e.g., 2/mo avg-60d set 1: -8 / +76 / -39%; 12/mo x3-40d: -5 / +3 / -9% | -8 / +9 / 0%). Rocket stays watch-only. The intraday zoom study (m1a) is next.
