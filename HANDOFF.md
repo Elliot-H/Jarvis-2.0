@@ -1383,3 +1383,10 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Sizing: risk 0.5-1%/trade, cost 1-3%.
   - Pass bar: book positive every year 2024/25/26. Also check the blind split: rules picked on 2024-25, confirmed on 2026.
 - 00:05Z 12-06 boom gauge (rk_gauge.py): trade only while recently finished alerts paid off (avg > 0, or 3x share > 10%, over 40/60d). FAILS: no variant is positive in all 3 years on both sets (e.g., 2/mo avg-60d set 1: -8 / +76 / -39%; 12/mo x3-40d: -5 / +3 / -9% | -8 / +9 / 0%). Rocket stays watch-only. The intraday zoom study (m1a) is next.
+- 00:30Z 12-06 INTRADAY ZOOM RESULT (rk_intraday.py, m1a 1-min bars for 719 alert runs x 5 days; minute/daily price-scale check; 1% risk/trade, 1% cost):
+  - Opening-range breakouts (5/15/30 min, volume pace 1-3x): 2026 is negative in every variant (-27..-73%). 2024 mixed (-45..+52%). 2025 positive only through a few huge winners.
+  - Gap-and-hold: too few trades, all negative.
+  - VWAP reclaim: negative in all years.
+  - RVOL by 10:00 + new high of day: 2024 -12..-41%, 2025 +172..+1495%, 2026 -24..-44%.
+  - Win rates 1-21%: the tight intraday stops get hit almost always on these volatile names.
+  - NO rule passes. Rocket stays watch-only.
