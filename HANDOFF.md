@@ -1192,3 +1192,16 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - 60-day and 110% strikes are worse. Big-move picks: too few to judge (n 7-23/yr).
 - Conclusion: calls on Elis picks can beat the stock version ONLY if fills cost <= ~2% each way (limit orders near mid on liquid contracts). The fill cost decides everything, so a paper test with real fills is the next step.
 - Elis is unchanged.
+
+## 2026-12-05 07:00Z: Elis OPTIONS paper test LIVE (elis-options.js)
+- Paper account: options level 3 approved, options buying power $102k. The contracts API works.
+- Quotes: the OPRA feed is refused (agreement not signed). The indicative feed works (SPY sample 12.97/13.70). Indicative quotes are approximate; signing OPRA (Owner only, Alpaca dashboard) gives real quotes.
+- Rules:
+  - On each Elis swing20 buy: 1 call, 25-50 days out, at the money. Skip if bid is 0 or the spread is over 10% of mid.
+  - Buy at 9:45 with a limit at mid; reprice halfway to the ask after 2 min; cancel after 10 min.
+  - Sell when Elis's lot closes (limit at mid, market after 20 min or at 15:50), at bid >= 2x fill, or 4 days before expiry.
+  - Virtual $3,000 book at 5% per trade.
+  - book().fillCostVsMidPct = real fill cost vs mid. This is the number that decides the strategy (backtest: profitable only if <= ~2% each way).
+- Status: elis/options/status.json (15 min), /elis-report "options". Off switch: ELIS_OPTIONS=0.
+- First trades: Monday 12-07 at 9:45, if Elis buys.
+- Rocket paper sleeve is NOT deployed (not robust; see the entries above).
