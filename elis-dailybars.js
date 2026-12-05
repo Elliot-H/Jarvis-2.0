@@ -478,7 +478,7 @@ export async function rocketDaily(log = () => {}) {
       for (const [p, o] of [[`elis/rocket/bars/${d}.json.gz`, b], [`elis/rocket/news/${d}.json.gz`, n]]) {
         // files over 900 KB go out as numbered parts (p.part0, p.part1, ...) so each publish stays small
         const buf = zlib.gzipSync(Buffer.from(JSON.stringify(o))), parts = Math.ceil(buf.length / 900000);
-        for (let i = 0; i < parts; i++) { const r = await L.publish(`${p}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); if (r !== 'ok') throw new Error(`publish ${p}: ${r}`); }
+        for (let i = 0; i < parts; i++) { let r = ''; for (let t = 0; t < 6 && r !== 'ok'; t++) { if (t) await pause(4000 * t); r = await L.publish(`${p}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); } if (r !== 'ok') throw new Error(`publish ${p}: ${r}`); }
       }
       st.rocketDone.push(d); saveState(st); rocketStatus.last = d; rocketStatus.done++; log(`rocket data ${d}: ${Object.keys(b).length} bars, ${Object.keys(n).length} news tickers`);
     }
