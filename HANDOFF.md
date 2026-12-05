@@ -1095,3 +1095,18 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - Trailing exit (no target, 40% stop/trail, 120d, 4/mo at 15%), lab sets 1/2/3: 2024 +204/+129/+173; 2025 +567/+452/+509; 2026 +25/-29/-31.
 - 2026 picks are weak from June on (Jun, Aug, Sep, Oct average trades negative). Aug-Nov 2026 trades are not finished yet (measured at the last close).
 - Running now: rk_build2.py (new features turn20, gaphold, dsh, rng_exp) then rk_gbm3.py on 3 seed sets -> rk_gbm3.log, picks rk_gbm2_lab_*.pkl. Next: apply the trailing exit to those picks (rk_2026.py with the gbm2 file prefix).
+
+## 2026-12-05 04:00Z: Rocket new features, brake, recency
+- New features (rk_build2/rk_gbm3: turn20, gaphold, dsh, rng_exp), 2/mo, +100%/-30%/60d, 6% cost, sets 1/2/3:
+  - 2024: +263/+417/+248%
+  - 2025: +142/+139/+121%
+  - 2026: -19/-57/-14% (random -7/-13/-48)
+  - Better than the old features in 2024-25. 2026 is still negative.
+- The trailing exit on the new-feature picks is worse (2026 -47/-53/-43). Keep +100%/-30%/60d.
+- Model brake (rk_brake.py): skip new bets while the last 6 finished picks average below 0; paper-track them so the brake can release. New features, sets 1/2/3:
+  - 2024: +346/+416/+145%
+  - 2025: +110/+105/+90%
+  - 2026: +7/-37/+25%
+  - Closest so far: set 2 still fails 2026.
+- Training on only the last 12 months (rk_gbm4) is worse (set 2: +65/+15/-51). Dropped.
+- Next: the brake with lookback 5/6/7 and a -5% threshold on all sets; a seed-averaged model (9 seeds, one score) to reduce set-to-set swings; 3 picks/mo at 1/6.
