@@ -1320,3 +1320,9 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
      - Up to 2 new stocks/month (one per stock per 30d, skip if Elis holds it), 1/4 of the book each, buy at 9:31.
      - Exit: ATR5 trail = max(entry*(1-w), peak*(1-w)), w = clip(5 x avg daily range of the 20 days before entry, 25%, 60%). Checked each tick vs the latest price; sell at market when breached. Max hold 120 trading days.
      - status elis/rocket/status.json; tellOut on buys and sells; log every alert to measure the live 3x rate.
+- 21:20Z Rocket live step 1 DONE: rocketDaily() in elis-dailybars.js (server, every 30 min, after 17:30 ET for the current day) publishes:
+  - elis/rocket/bars/{date}.json.gz.partN: all stocks {T: [o,h,l,c,v,vw,n]}, ~12.6k tickers/day.
+  - elis/rocket/news/{date}.json.gz.partN: {T: [[utc, title, sentiment, ntick, publisher]]}, ~800 tickers, ~1.5k rows/day.
+  - Status: elis/rocket/data-status.json.
+  - Backfilled 2026-11-27..12-04. Publishes retry on GitHub 409.
+- NEXT: step 2 tools/rocket_live.py plus the committed model; step 3 the Actions workflow; step 4 elis-rocket.js.
