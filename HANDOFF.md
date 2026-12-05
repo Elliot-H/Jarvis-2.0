@@ -1269,3 +1269,5 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - Calls >= 3x puts: x1.8 / 1.0 / 1.4 / 1.3.
   - Stocks with NO options trading are more rocket-prone (x0.3-0.7 for "has options"). Flow can only help on the optionable half.
   - Mild but mostly steady. Rerun on full ov1, then add to big3.
+- 17:00Z: hold-while-volume-builds exit (rk_ride3.py: skip the trail stop while vsurge5 >= 1.5, hard floor 60% off the peak) is no better, slightly worse (caught 27-45% vs 40-55%). Keep the ATR5 trail as the runner exit.
+- ov1 at 550/1,478 symbols at 17:00Z, ~400/hr; ETA ~19:30Z.
