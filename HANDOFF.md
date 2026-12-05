@@ -1359,3 +1359,14 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - EVERY variant loses in 2024 and 2026 and wins only in 2025 (the speculative boom).
   - Rocket has an odds edge (3x rate ~1 in 8) but NO trading edge in 2 of 3 years. Stays watch-only.
   - Remaining idea: trade only when a causal "boom" gauge is on (e.g., the trailing 60d realized payoff of past alerts > 0), built into this exact sim.
+
+## 2026-12-05 23:30Z: Owner: "scan the internet, see how others do it, build the rocket formula, tell me when done"
+- Web findings:
+  - Kullamagi momentum breakouts and episodic pivots (stonkscapital systemized them; buying all earnings gaps had 0 edge).
+  - Minervini Trend Template: MarketInOut 2026 backtest lost money on all liquid US stocks, worst in small caps (rallies collapse).
+  - Multibagger academic study (Yartseva 2025): 10-baggers over years come from small, cheap, profitable, investing companies. A fundamentals, multi-year horizon, not a 60-day setup.
+- Systemized on our data (rk_qulla.py, 2023-26, risk-based sizing 0.5-1%/trade, cap 25%, <= 10 open):
+  - Breakout (top 3% 60d leaders, ADR >= 4%, $vol >= $1M, tight 10d range, above ma10 > ma20; buy-stop over the 10d high, 1 ADR stop, trail ma10/ma20): 200-336 trades/yr, 24-31% wins, avg -4.4..+0.6%. Book at 0.5% risk, 1% cost, ma20 trail: -39 / -22 / +12 / -25%.
+  - Episodic pivot (gap >= 10%, vol >= 3x, close in the upper half; stop at the day's low, trail ma20): avg +2.4 / +3.4 / -1.7 / -4.1%. Book 0.5% risk, 1% cost: +32 / -3 / -14 / -29%.
+- Conclusion: no published mechanical big-winner method has an edge on daily data in 2023-26 small caps. Same as our own models: 2025-only gains.
+- Rocket stays watch-only as an alert list.
