@@ -1347,3 +1347,15 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
 - About 1-3 trades per year do +100%, 0-1 do +200%. Medians -2..-36%. Worst drops 34-80%.
 - Cause: the 3x hit rate (~1 in 8) isn't enough at 2 picks/month. The best-score alerts are mostly losers; one runner can't pay for 15 losses at -25..-35% each.
 - elis-rocket.js now logs alerts only (no orders) unless ELIS_ROCKET_TRADE=1. Next: find a rule where the backtested book is positive in all 3 years on both sets before any buys.
+- 22:50Z rule variants (rk_rules2.py, 4% cost; book % per year 2024/25/26, sets 1 / 11):
+  - 6/mo at 1/12: -15/+199/-52 | -74/+210/-44.
+  - 12/mo at 1/20: -34/+66/-48 | -49/+177/-50.
+  - 25/mo at 1/30: -30/+61/-44 | -31/+163/-40.
+  - offath>.4: -46/+22/-31 | +15/+83/-30.
+  - News in 5d: -31/+45/-26 | -47/+65/-17.
+  - ret20>0: worse.
+  - 3x trail: -62/+50/-46 | -7/+220/-43.
+  - 25/mo + 3x trail: -49/+100/-36 | -30/+62/-16.
+  - EVERY variant loses in 2024 and 2026 and wins only in 2025 (the speculative boom).
+  - Rocket has an odds edge (3x rate ~1 in 8) but NO trading edge in 2 of 3 years. Stays watch-only.
+  - Remaining idea: trade only when a causal "boom" gauge is on (e.g., the trailing 60d realized payoff of past alerts > 0), built into this exact sim.
