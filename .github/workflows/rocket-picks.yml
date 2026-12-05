@@ -1,0 +1,35 @@
+name: Rocket alerts
+# Owner 2026-12-05: Rocket = second process hunting BIG winners (paper). Each weekday before the open: build the Rocket features from the
+# elis-reports data (server publishes elis/rocket/bars|news|si each evening), score with the committed models (tools/rocket_model_s*.txt),
+# publish elis/rocket/picks.json (read by elis-rocket.js on the server) and a dated copy.
+on:
+  schedule:
+    - cron: '41 11 * * 1-5'
+    - cron: '23 12 * * 1-5'
+  workflow_dispatch:
+concurrency: rocket-picks
+permissions:
+  contents: write
+jobs:
+  picks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --no-tags origin +elis-reports:refs/remotes/origin/elis-reports
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install --quiet lightgbm pandas numpy
+      - name: build alerts
+        run: python3 tools/rocket_live.py --ref origin/elis-reports --out rocket_picks.json
+      - name: publish
+        run: |
+          git config user.name "rocket-alerts"; git config user.email "rocket-alerts@users.noreply.github.com"
+          D=$(python3 -c "import json;print(json.load(open('rocket_picks.json'))['date'])")
+          git worktree add -B pub /tmp/rep origin/elis-reports
+          mkdir -p /tmp/rep/elis/rocket/picks
+          cp rocket_picks.json /tmp/rep/elis/rocket/picks.json
+          cp rocket_picks.json "/tmp/rep/elis/rocket/picks/$D.json"
+          cd /tmp/rep && git add elis/rocket && (git commit -qm "Rocket alerts $D" || echo "no change")
+          for i in 1 2 3 4 5 6 7 8; do git fetch -q origin +elis-reports:refs/remotes/origin/elis-reports && git rebase -q origin/elis-reports && git push -q origin pub:elis-reports && break; sleep 5; done
