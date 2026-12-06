@@ -1,11 +1,11 @@
 // Rocket (Owner 2026-12-04/05): the second process, hunting BIG winners (stocks that can triple). Paper only, its own virtual $3,000 book;
 // Elis (swing20) is untouched. Morning alerts come from tools/rocket_live.py (GitHub Actions) -> elis/rocket/picks.json.
-// Rules (tested 2024-2026 blind; about 1 in 8 alerts tripled within 60 days vs 1 in 250 for a random small stock):
-//   buy at the open after an alert day, best score first, at most 2 new stocks per calendar month, never a stock bought in the last 30 days,
-//   never one Elis holds; size = 1/4 of the book.
-//   Exit: trailing stop w = clip(5 x the stock's average daily range (20d), 25%, 60%) below max(entry, highest price since entry);
-//   checked every minute on the last trade price; also sold after 120 trading days. No fixed profit target (let runners run).
-// 2026-12-05 22:30Z: WATCH ONLY by default (alerts logged, no orders) until a rule set passes; ELIS_ROCKET_TRADE=1 turns buying on.
+// PATIENT 3x PLAN (Owner 2026-12-05 23:17: "seek out 2x and 3x only, patiently wait for the perfect setup"):
+//   buy only 'strong' alerts (top ~20% of Rocket alerts, about the top 0.04% of all daily scores), at the open after the alert day,
+//   at most 2 new stocks a month and 8 open, never a stock bought in the last 30 days or held by Elis; size = 10% of the book.
+//   Exit: sell at 3x the fill, or after 250 trading days. No stop (the backtest showed stops cut the runners before they ran).
+//   Backtest (tools/rk_patient.py, walk-forward 2024-26, 2 seed sets): 25-42% of buys reached 3x (median 18-164 days); average per buy
+//   +9..+70% per year; the losers mostly sit at -45..-90% after a year. 2026 buys are not finished yet.
 // Orders carry client_order_id elisr-YYYYMMDD-SYMBOL-*, so no other Elis code touches them. Off switch: ELIS_ROCKET=0.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,7 @@ import * as SW from './elis-swing20.js';
 import * as L from './elis-learn.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'rocket-state.json');
-const BOOK = Number(process.env.ELIS_ROCKET_BOOK || 3000), FRAC = 0.25, PER_MONTH = 2, MAX_HOLD = 120;
+const BOOK = Number(process.env.ELIS_ROCKET_BOOK || 3000), FRAC = 0.10, PER_MONTH = 2, MAX_HOLD = 250, MAX_OPEN = 8, TARGET = 3;
 const GH_REPO = () => process.env.GITHUB_REPO || 'Elliot-H/Jarvis-2.0';
 export const on = () => process.env.ELIS_ROCKET !== '0' && E.enabled() && E.BASE.includes('paper-api');
 export const status = { lastTick: '', error: '', picksDate: '', lastPublish: '' };
@@ -41,7 +41,7 @@ export function book(S = load()) {
   }
   const value = open.reduce((a, t) => a + (t.last || t.fill) * t.qty, 0), closed = S.trades.filter(t => t.status === 'closed');
   return { start: BOOK, cash: r2(cash), equity: r2(cash + value), open: open.length, closed: closed.length, wins: closed.filter(t => t.exitPx > t.fill).length,
-    best: closed.length ? r2(Math.max(...closed.map(t => (t.exitPx / t.fill - 1) * 100))) : null, perTrade: '1/4 of the book', perMonth: PER_MONTH };
+    best: closed.length ? r2(Math.max(...closed.map(t => (t.exitPx / t.fill - 1) * 100))) : null, perTrade: '10% of the book', perMonth: PER_MONTH, maxOpen: MAX_OPEN, target: `${TARGET}x`, maxHoldDays: MAX_HOLD };
 }
 async function tick() {
   const S = load();
@@ -62,14 +62,14 @@ async function tick() {
           const elisHeld = new Set((SW.state().lots || []).filter(l => ['open', 'pending'].includes(l.status)).map(l => l.sym));
           const recent = new Set(S.trades.filter(t => t.status !== 'skipped' && Date.parse(date) - Date.parse(t.entryDay) < 30 * 86400e3).map(t => t.sym));
           let slots = PER_MONTH - used; S.days[date].alerts = (P.alerts || []).length; S.days[date].slots = slots;
-          if (process.env.ELIS_ROCKET_TRADE !== '1') { slots = 0; S.days[date].mode = 'watch only (no orders): live rules lost money in 2024 backtests; see HANDOFF 12-05 22:30Z'; }
-          for (const a of (P.alerts || []).slice().sort((x, y) => y.score - x.score)) {
+          if (process.env.ELIS_ROCKET_TRADE === '0') { slots = 0; S.days[date].mode = 'watch only (ELIS_ROCKET_TRADE=0)'; }
+          const openNow = S.trades.filter(t => ['open', 'pending', 'selling'].includes(t.status)).length; slots = Math.min(slots, MAX_OPEN - openNow);
+          for (const a of (P.alerts || []).filter(x => x.strong).sort((x, y) => y.score - x.score)) {
             if (slots <= 0) break;
             if (elisHeld.has(a.s) || recent.has(a.s) || S.trades.some(t => t.sym === a.s && !['closed', 'skipped'].includes(t.status))) continue;
             const px = await lastPrice(a.s); const bk = book(S); const qty = Math.floor(Math.min(FRAC * bk.equity, bk.cash) / (px || 1e9));
             if (!px || qty < 1) { S.days[date].skip = `${a.s}: no price or too expensive`; continue; }
-            const w = Math.min(0.6, Math.max(0.25, 5 * (a.range20 || 0.1)));
-            const t = { sym: a.s, entryDay: date, alertDay: P.date, score: a.score, w: r2(w), qty, status: 'pending', ref: px };
+            const t = { sym: a.s, entryDay: date, alertDay: P.date, score: a.score, qty, status: 'pending', ref: px };
             const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: a.s, qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: cid(date, a.s, 'buy') }) });
             t.orderId = o.id; S.trades.push(t); slots--; recent.add(a.s);
           }
@@ -82,15 +82,14 @@ async function tick() {
         if (t.status === 'pending') {
           const o = await E.api(E.BASE, `/v2/orders/${t.orderId}`);
           if (o.status === 'filled') { t.fill = +o.filled_avg_price; t.qty = +o.filled_qty; t.peak = t.fill; t.status = 'open';
-            await E.tellOut(`Rocket BUY ${t.sym}`, `${t.qty} sh at $${t.fill} (paper, Rocket book). Trailing stop ${Math.round(t.w * 100)}% below its high; no fixed target, so a big run can keep going. Max hold ${MAX_HOLD} trading days.`); }
+            await E.tellOut(`Rocket BUY ${t.sym}`, `${t.qty} sh at $${t.fill} (paper, Rocket book, 10%). Patient plan: sells at 3x ($${r2(t.fill * TARGET)}) or after ${MAX_HOLD} trading days; no stop.`); }
           else if (['canceled', 'expired', 'rejected'].includes(o.status)) { t.status = 'skipped'; t.why = 'buy ' + o.status; }
         } else if (t.status === 'open') {
           const px = await lastPrice(t.sym); if (!px) continue;
           t.last = px; t.peak = Math.max(t.peak || t.fill, px);
-          const stop = Math.max(t.fill * (1 - t.w), t.peak * (1 - t.w)); t.stop = r2(stop);
           const held = await tradingDaysSince(t.entryDay, date);
-          if (px <= stop || held >= MAX_HOLD) {
-            t.why = px <= stop ? `trailing stop (${Math.round(t.w * 100)}% below the high of $${r2(t.peak)})` : `${MAX_HOLD}-day limit`;
+          if (px >= TARGET * t.fill || held >= MAX_HOLD) {
+            t.why = px >= TARGET * t.fill ? `hit the ${TARGET}x target` : `${MAX_HOLD}-day limit`;
             const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: t.sym, qty: String(t.qty), side: 'sell', type: 'market', time_in_force: 'day', client_order_id: cid(date, t.sym, 'sell') }) });
             t.exitId = o.id; t.status = 'selling';
           }

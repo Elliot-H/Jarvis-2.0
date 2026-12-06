@@ -1424,3 +1424,13 @@ Research queue (one per session, FOREGROUND, log each):
 - New model x2_10 (doubles within 10 days, rk_gbm13 on rk_U7, set 11): fails everywhere; every exit/size variant is negative at the median offset in all 3 years.
 - Earlier tonight: regime gauges, quick-profit (calendar luck), options on alerts, ignition, universe filters, intraday triggers, published methods: all fail.
 - CONCLUSION: there is no robust 2x/3x auto-trading rule in this data (2024-26 small caps, daily + minute + news + SI + filings + options). Rocket stays watch-only as an alert list. Recommend the Owner focus capital on Elis.
+
+## 2026-12-06 04:45Z: PATIENT 3x PLAN (Owner 23:17 ET: "seek out 2x and 3x only, patiently wait for the perfect setup")
+- tools/rk_patient.py: gate = alert score in the top 20% (or 10%) of all EARLIER alerts (causal expanding quantile); <= 2/month at 10%, <= 8 open; sell at +200% or after 250 trading days, no stop.
+- Top 20%, 2/mo, 3x/no stop/250d: buys 11-14/yr; 3x hit 31/31/29% (set 1) and 27/42/25% (set 11); avg per buy +33/+70/+9 | +22/+44/+15%; median days to 3x 27-153; losers' median -48..-90%.
+- Book: median over month offsets +40/+110/-2 | +204/+57/+11; worst offset +22/-9/-18 | +14/+45/+3.
+- 2026 is not finished (buys still open; a 250d hold can't be judged yet).
+- DEPLOYED as Rocket's live paper plan:
+  - rocket_live.py adds 'strong' (score >= the 99.96th percentile of the last 60 days, ≈ top 20% of alerts).
+  - elis-rocket.js buys only strong alerts (10%, <= 2/month, <= 8 open); sells at 3x or after 250 trading days; no stop.
+  - Trading ON by default (ELIS_ROCKET_TRADE=0 for watch-only). The workflow picks up the new 'strong' field on the next run.
