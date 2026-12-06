@@ -1397,3 +1397,8 @@ Research queue (one per session, FOREGROUND, log each):
 2. Ignition model: train on minute features of the FIRST day of past 2x/3x runs vs alert days that went nowhere (m1a has 3,519 stock-days). Features: first-hour rvol, range expansion, VWAP hold, close location, premarket activity. Predict the next 10-day 2x. Walk-forward by year.
 3. Halt/news scan: count LULD halts (minute-bar gaps) and catalyst headlines on alert days.
 4. Universe change: exclude stocks under $2 / heavy dilution (424B in 90d, shelf) from the alerts and recheck the exact live sim.
+- 00:40Z queue progress:
+  - Item 4, universe change (rk_univ.py; exclude price < $2, a 424B in 90d, a shelf, or share count +10% in 6m): FAIL. All variants lose in 2024 and mostly in 2026 (best: "shares +<10% 6m" set 1 -63 / +190 / +47 but set 11 -82 / +161 / -46).
+  - Item 2, ignition (rk_ignite.py, 2,285 alert-days, 12 minute-chart features, label 2x in 20d): FAIL, no signal. Test-year 2x rate by score decile is flat/noisy (2025 base 10.9%, top decile 6.2%; 2026 base 4.4%, top 2.9%).
+  - Item 3 (halts/news) skipped: news showed no lift before (rk_newscat).
+  - Item 1, OTM calls on alerts: ro1 requested 00:15Z (1,159 alert entries, sets 1+11, massive_elisopt: 30/60d x 100/105/110% strikes, daily + entry-day minute). ETA ~02:00Z.
