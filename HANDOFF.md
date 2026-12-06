@@ -1409,3 +1409,9 @@ Research queue (one per session, FOREGROUND, log each):
   (5) a 2025-like regime detector from market-wide data (IWM vs SPY momentum, count of +100% movers in the last 20d, retail-flow proxies such as total small-cap $ volume), tested in the exact sim;
   (6) shorter holds: sell at the first +50% or after 10 days, to bank early pops;
   (7) monitor the live watch-only alerts (elis/rocket/status.json alerts) for the realized 3x rate.
+- 02:20Z quick-profit holds (rk_short.py: tp30-120%, stops 15/25/30%, holds 5-20d):
+  - "Pass" region tp120/sl25/hold8-12 at 4% cost: 2024 +81..+516%, 2025 +10..+1091%, 2026 +3..+29% on both sets.
+  - Without each year's single best trade (e.g., JAN 2024-07, +1014%), most years go negative.
+  - CALENDAR TEST: the alerts are taken first-come in each calendar month, so buys land on the month's first trading days. Starting the "month" on day 6/11/16/21/26 makes the results NEGATIVE almost everywhere (e.g., day 6: -14 / -19 / -42 | -19 / -16 / -15%).
+  - The pass is calendar luck. REJECTED. Told the Owner it looked promising, so correct that now.
+- Lesson for every future test: randomize or shift the selection window. Results must hold for any month-start offset.
