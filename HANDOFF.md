@@ -1434,3 +1434,4 @@ Research queue (one per session, FOREGROUND, log each):
   - rocket_live.py adds 'strong' (score >= the 99.96th percentile of the last 60 days, ≈ top 20% of alerts).
   - elis-rocket.js buys only strong alerts (10%, <= 2/month, <= 8 open); sells at 3x or after 250 trading days; no stop.
   - Trading ON by default (ELIS_ROCKET_TRADE=0 for watch-only). The workflow picks up the new 'strong' field on the next run.
+- 2026-12-06 16:10Z daily check: the patient plan is live and healthy (status: book $3,000, 10%/trade, target 3x, 250d, no errors). picks.json for 12-04 has strong alerts AMRO and CD (bought Monday 9:31 if still eligible). The theme and x2_10 ideas were already tested last night (fail). Next sessions: Mon 10:05 ET Rocket check, Mon 10:20 ET options check.
