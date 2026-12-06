@@ -1,12 +1,14 @@
 {
  "date": "2026-12-04",
- "generated": "2026-12-05T21:37:42.667564+00:00",
+ "generated": "2026-12-06T04:21:36.961392+00:00",
  "threshold": 0.11696490534445222,
+ "threshold_strong": 0.23611333169763374,
  "universe": 2931,
  "alerts": [
   {
    "s": "AMRO",
    "score": 0.3669,
+   "strong": true,
    "close": 6.239999771118164,
    "range20": 0.1068,
    "offath": 0.722,
@@ -17,6 +19,7 @@
   {
    "s": "CD",
    "score": 0.2511,
+   "strong": true,
    "close": 3.8399999141693115,
    "range20": 0.2131,
    "offath": 0.272,
@@ -27,6 +30,7 @@
   {
    "s": "SKYA",
    "score": 0.2256,
+   "strong": false,
    "close": 2.809999942779541,
    "range20": 0.2395,
    "offath": 0.264,
@@ -37,6 +41,7 @@
   {
    "s": "PUSA",
    "score": 0.1268,
+   "strong": false,
    "close": 1.6200000047683716,
    "range20": 0.1466,
    "offath": 0.247,
@@ -47,6 +52,7 @@
   {
    "s": "RDIB",
    "score": 0.1261,
+   "strong": false,
    "close": 9.819999694824219,
    "range20": 0.0576,
    "offath": 0.26,
@@ -57,6 +63,7 @@
   {
    "s": "STAK",
    "score": 0.1178,
+   "strong": false,
    "close": 2.640000104904175,
    "range20": 0.3356,
    "offath": 0.22,
