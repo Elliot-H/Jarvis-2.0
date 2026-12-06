@@ -1,6 +1,6 @@
 # Elis learning report
 
-2026-12-06T04:17:53.887Z
+2026-12-06T04:29:48.699Z
 
 Kept current settings (730 sessions, tested on the last 220 it did not learn from).
 Unseen days: win rate 43% -> 40%, avg -0.11R -> -0.23R, avg win 1.35R -> 1.18R.
@@ -2005,7 +2005,7 @@ From you: None. Tell Jarvis "adopt Elis proposal" (or say no) - Elis applies it 
   ],
   "text": "Searched 14,287 formulas on strong 30-min moves (stop 0.4 x daily range, out after 30 min, costs included).\nStrong move alone, unseen days: going with it -0.06R avg (42% wins), against it -0.04R (44% wins), 8486 cases.\n1. go WITH the strong move when: vol-normal + t-midday + mkt-against-move\n   unseen: 0.35R avg, 55% wins, 121 cases | training: 0.22R, 47% wins, 259 cases\n2. go AGAINST the strong move when: shooting star + vwap-with-move-far\n   unseen: 0.32R avg, 49% wins, 61 cases | training: 0.11R, 45% wins, 165 cases\n3. go AGAINST the strong move when: shooting star + vwap-with-move-far + no-recent-news\n   unseen: 0.3R avg, 48% wins, 60 cases | training: 0.11R, 45% wins, 165 cases\n4. go WITH the strong move when: vwap-with-move-far + t-midday + mkt-against-move\n   unseen: 0.13R avg, 44% wins, 177 cases | training: 0.2R, 50% wins, 313 cases\n5. go WITH the strong move when: t-midday + mkt-against-move\n   unseen: 0.08R avg, 44% wins, 283 cases | training: 0.17R, 50% wins, 486 cases\n6. go WITH the strong move when: t-midday + mkt-against-move + no-recent-news\n   unseen: 0.08R avg, 44% wins, 282 cases | training: 0.17R, 50% wins, 486 cases\n7. go WITH the strong move when: no-indecision + t-midday + mkt-against-move\n   unseen: 0.08R avg, 44% wins, 276 cases | training: 0.18R, 50% wins, 474 cases\n8. go WITH the strong move when: three black crows + mkt-against-move\n   unseen: 0.07R avg, 43% wins, 232 cases | training: 0.16R, 46% wins, 415 cases\n9. go WITH the strong move when: three black crows + mkt-against-move + no-recent-news\n   unseen: 0.07R avg, 43% wins, 232 cases | training: 0.16R, 46% wins, 415 cases\n10. go AGAINST the strong move when: bullish engulfing + vol-normal + t-midday\n   unseen: 0.13R avg, 52% wins, 54 cases | training: 0.13R, 49% wins, 152 cases"
  },
- "at": "2026-12-06T04:17:44.969Z",
+ "at": "2026-12-06T04:29:40.195Z",
  "sessions": 730,
  "candidates": 11059,
  "firstDay": "2024-01-02",
