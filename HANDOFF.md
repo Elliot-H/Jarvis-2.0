@@ -1390,3 +1390,10 @@ Also queued: SEC 8-K item 2.02 earnings dates (data request sec1, kind sec_earn,
   - RVOL by 10:00 + new high of day: 2024 -12..-41%, 2025 +172..+1495%, 2026 -24..-44%.
   - Win rates 1-21%: the tight intraday stops get hit almost always on these volatile names.
   - NO rule passes. Rocket stays watch-only.
+
+## 2026-12-06 00:10Z: Owner: "I'm not going to hold your hand anymore. Catch as many 2x/3x buys monthly with accurate calls." Work autonomously; message him ONLY when a version passes (book positive every year 2024/25/26 on both seed sets, with costs).
+Research queue (one per session, FOREGROUND, log each):
+1. Asymmetric payoff: buy OTM calls (~30-60d) on Rocket alerts that have options (Massive Options Developer data via massive_elisopt-style job). Loss capped at the premium, upside large on runners. Size 0.5-1% per alert.
+2. Ignition model: train on minute features of the FIRST day of past 2x/3x runs vs alert days that went nowhere (m1a has 3,519 stock-days). Features: first-hour rvol, range expansion, VWAP hold, close location, premarket activity. Predict the next 10-day 2x. Walk-forward by year.
+3. Halt/news scan: count LULD halts (minute-bar gaps) and catalyst headlines on alert days.
+4. Universe change: exclude stocks under $2 / heavy dilution (424B in 90d, shelf) from the alerts and recheck the exact live sim.
