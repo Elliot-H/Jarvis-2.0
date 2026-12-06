@@ -1402,3 +1402,10 @@ Research queue (one per session, FOREGROUND, log each):
   - Item 2, ignition (rk_ignite.py, 2,285 alert-days, 12 minute-chart features, label 2x in 20d): FAIL, no signal. Test-year 2x rate by score decile is flat/noisy (2025 base 10.9%, top decile 6.2%; 2026 base 4.4%, top 2.9%).
   - Item 3 (halts/news) skipped: news showed no lift before (rk_newscat).
   - Item 1, OTM calls on alerts: ro1 requested 00:15Z (1,159 alert entries, sets 1+11, massive_elisopt: 30/60d x 100/105/110% strikes, daily + entry-day minute). ETA ~02:00Z.
+- 01:40Z item 1 DONE (the 02:10Z scheduled session should only confirm this and move on): OTM/ATM calls on Rocket alerts (rk_optalert.py, ro1) FAIL.
+  - Few alerts have options in 2024 (n 0-8). 2026 is negative in nearly every variant (set 1 30d ATM, exit with the stock: 2025 +10% book at 0.5%, 2026 -5%).
+  - The one positive 2026 cell (set 11 30d x1.1 x3-exit, n 8) is noise.
+- QUEUE EMPTY. Learned: every flag/trigger/payoff variant makes money only in 2025 (the speculative boom). New ideas, slower cadence (one per day):
+  (5) a 2025-like regime detector from market-wide data (IWM vs SPY momentum, count of +100% movers in the last 20d, retail-flow proxies such as total small-cap $ volume), tested in the exact sim;
+  (6) shorter holds: sell at the first +50% or after 10 days, to bank early pops;
+  (7) monitor the live watch-only alerts (elis/rocket/status.json alerts) for the realized 3x rate.
