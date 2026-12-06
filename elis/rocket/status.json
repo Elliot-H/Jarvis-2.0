@@ -1,5 +1,5 @@
 {
- "at": "2026-12-06T01:17:12.269Z",
+ "at": "2026-12-06T01:32:58.638Z",
  "book": {
   "start": 3000,
   "cash": 3000,
@@ -12,10 +12,10 @@
   "perMonth": 2
  },
  "status": {
-  "lastTick": "2026-12-06T01:16:12.484Z",
+  "lastTick": "",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-06T01:02:13.964Z ok"
+  "lastPublish": ""
  },
  "trades": [],
  "days": {},
