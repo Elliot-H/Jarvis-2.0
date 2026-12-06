@@ -1415,3 +1415,5 @@ Research queue (one per session, FOREGROUND, log each):
   - CALENDAR TEST: the alerts are taken first-come in each calendar month, so buys land on the month's first trading days. Starting the "month" on day 6/11/16/21/26 makes the results NEGATIVE almost everywhere (e.g., day 6: -14 / -19 / -42 | -19 / -16 / -15%).
   - The pass is calendar luck. REJECTED. Told the Owner it looked promising, so correct that now.
 - Lesson for every future test: randomize or shift the selection window. Results must hold for any month-start offset.
+- 02:55Z idea (5), regime gauges (rk_regime2.py; n100s = 10d avg count of +100%/20d stocks, dvt = small-cap $vol 20d/120d, breadth = share above 50d MA, each "on" when above its trailing-250d median; month offsets 1-26; 4% cost): FAIL. The median over offsets is negative in 2024 and 2026 for every gate (best: dvt 2/mo median -52 / +199 / -34 | -54 / +147 / -22).
+- Switching to a DAILY cadence: one new idea per day plus monitoring the live watch-only alerts.
