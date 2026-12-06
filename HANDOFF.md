@@ -1417,3 +1417,10 @@ Research queue (one per session, FOREGROUND, log each):
 - Lesson for every future test: randomize or shift the selection window. Results must hold for any month-start offset.
 - 02:55Z idea (5), regime gauges (rk_regime2.py; n100s = 10d avg count of +100%/20d stocks, dvt = small-cap $vol 20d/120d, breadth = share above 50d MA, each "on" when above its trailing-250d median; month offsets 1-26; 4% cost): FAIL. The median over offsets is negative in 2024 and 2026 for every gate (best: dvt 2/mo median -52 / +199 / -34 | -54 / +147 / -22).
 - Switching to a DAILY cadence: one new idea per day plus monitoring the live watch-only alerts.
+
+## 2026-12-06 04:00Z: Owner: "figure it out tonight". Batch run with the robust harness (tools/rk_robust.py: month offsets 1-26, both sets, 4% cost, without the best trade)
+- Baseline big3 alerts: ATR5 exit and tp100/sl25/10d both fail (2024 and 2026 negative at the median offset).
+- Hot theme (SIC2 group 20d return top 20%) and group runners >= 2: fail. Hot theme + ATR5 has set 1 2024 +188% / set 11 +724%, but 2026 -59 / -65%.
+- New model x2_10 (doubles within 10 days, rk_gbm13 on rk_U7, set 11): fails everywhere; every exit/size variant is negative at the median offset in all 3 years.
+- Earlier tonight: regime gauges, quick-profit (calendar luck), options on alerts, ignition, universe filters, intraday triggers, published methods: all fail.
+- CONCLUSION: there is no robust 2x/3x auto-trading rule in this data (2024-26 small caps, daily + minute + news + SI + filings + options). Rocket stays watch-only as an alert list. Recommend the Owner focus capital on Elis.
