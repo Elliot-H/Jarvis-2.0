@@ -658,6 +658,32 @@ async function alpacaIgnite(req, st, log) {
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 
+// SEC filings for Rocket (2026-12-07; GitHub Actions is refused by SEC, so the server pulls). Runs beside the data-job lane.
+// Request elis/rocket/sec_req.json {id, syms, from}; result elis/rocket/sec_filings.json.gz {SYM: [[acceptanceDateTime, form, items], ...]}.
+export const secStatus = { id: '', running: false, done: 0, total: 0, error: '' };
+export async function secFilingsNow(log = () => {}) {
+  if (secStatus.running) return; const raw = await ghRaw('elis/rocket/sec_req.json').catch(() => null); if (!raw) return;
+  const req = JSON.parse(raw.toString()), st = loadState(); if (st.secDone === req.id) return;
+  Object.assign(secStatus, { id: req.id, running: true, done: 0, total: req.syms.length, error: '' });
+  const UA = `Elis research ${process.env.ELIS_SEC_CONTACT || 'Elliot-H@users.noreply.github.com'}`;
+  const sec = async url => { for (let t = 0; t < 4; t++) { try { const r = await fetch(url, { headers: { 'User-Agent': UA, Accept: 'application/json' }, signal: AbortSignal.timeout(30000) }); if (r.ok) return r.json(); if (r.status === 404) return null; secStatus.error = `${r.status}`; } catch (e) { secStatus.error = e.message; } await pause(2000 * (t + 1)); } return null; };
+  try {
+    const map = await sec('https://www.sec.gov/files/company_tickers.json'); if (!map) throw new Error('ticker map refused ' + secStatus.error);
+    const cik = {}; for (const v of Object.values(map)) cik[String(v.ticker).toUpperCase()] = String(v.cik_str).padStart(10, '0');
+    const out = {}, from = req.from || '2023-12-01';
+    for (const s of req.syms) {
+      const c = cik[s] || cik[s.replace('.', '-')]; secStatus.done++; if (!c) continue;
+      const j = await sec(`https://data.sec.gov/submissions/CIK${c}.json`); await pause(130); if (!j) continue;
+      const rows = []; const take = r => { for (let i = 0; i < (r.form || []).length; i++) if (r.filingDate[i] >= from) rows.push([r.acceptanceDateTime[i], r.form[i], r.items?.[i] || '']); };
+      take(j.filings?.recent || {});
+      for (const f of j.filings?.files || []) if ((f.filingTo || '') >= from) { const k = await sec(`https://data.sec.gov/submissions/${f.name}`); await pause(130); if (k) take(k); }
+      out[s] = rows.sort();
+    }
+    const r = await L.publish('elis/rocket/sec_filings.json.gz', zlib.gzipSync(Buffer.from(JSON.stringify(out)))); if (r !== 'ok') throw new Error('publish ' + r);
+    st.secDone = req.id; saveState(st); log(`sec filings ${req.id}: ${Object.keys(out).length} companies`);
+  } catch (e) { secStatus.error = e.message; } finally { secStatus.running = false; }
+}
+
 // ===== SEC EDGAR earnings-release dates (8-K item 2.02), free; polite: identified User-Agent, <= 5 requests/second =====
 // Finnhub insider transactions (Owner's free key in Railway FINNHUB_API_KEY; free tier ~60 calls/min).
 // Keeps open-market buys (P) and sells (S): [filingDate, transactionDate, code, shares changed, price]. 1,000 stocks per chunk, resumes after restarts.
