@@ -1455,3 +1455,8 @@ Research queue (one per session, FOREGROUND, log each):
   - But NOT for PROFIT: every entry (chase at +15/30/50%, 20 target/stop combos, trailing stops, first-pullback flag breaks, buy-the-open on gappers) averages about -1% to -5% per trade; isolated positive cells don't repeat across years.
   - Fading pops (short at +30/50%, cover at close/day 1/day 3, stops 20-50%, 3% cost): about -3% to +2%; not consistent.
 - Verdict: no accurate pop formula from price, volume, trades and our news timestamps. Only remaining lever: faster news (wire press releases within seconds), which earlier tests showed our feeds lack.
+
+## 2026-12-07 03:50Z: SPEED TEST (Owner: "then find instant speed")
+- tools/rk_wire.py (GlobeNewswire + Benzinga via Massive, 2024-26) and rk_wire2.py (Alpaca real-time feed timestamps, an2, 2026-05..11): first release of the day on 1-min sampled stock-days, buy the NEXT minute open +1%, exits grid, 2% cost.
+- Every year/session: -0.6% to -5% per trade. If the stock had not moved yet when the item hit (< 3% vs prior close), it reached +20% only 0.2-0.8% of the time; when it did pop, the price had already run +10-30% before the timestamp.
+- Verdict: being first on our news feeds does not catch pops; moves start before or without the headline. A paid feed (Benzinga Pro uses the same Benzinga timestamps that the 2026-12-04 Alpaca/Benzinga test already lost on) would not change it. The pros' edge is sub-second order-flow/tape execution, not available at minute level through Alpaca.
