@@ -1,10 +1,10 @@
 {
- "at": "2026-12-07T14:39:42.874Z",
+ "at": "2026-12-07T14:56:58.369Z",
  "book": {
   "start": 3000,
-  "cash": 2685.1,
-  "equity": 3000.94,
-  "open": 1,
+  "cash": 2382.23,
+  "equity": 3024.5,
+  "open": 2,
   "closed": 0,
   "wins": 0,
   "best": null,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "",
+  "lastTick": "2026-12-07T14:55:58.589Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": ""
+  "lastPublish": "2026-12-07T14:56:00.371Z github 409"
  },
  "trades": [
   {
@@ -31,8 +31,8 @@
    "ref": 6.365,
    "orderId": "35d2637b-36a7-4e4c-94eb-db5493a130b6",
    "fill": 6.7,
-   "peak": 6.72,
-   "last": 6.72
+   "peak": 7.5,
+   "last": 7.5
   },
   {
    "sym": "CD",
@@ -40,9 +40,12 @@
    "alertDay": "2026-12-04",
    "score": 0.2511,
    "qty": 78,
-   "status": "pending",
+   "status": "open",
    "ref": 3.835,
-   "orderId": "ac0d6a56-ff4c-4206-9d54-03fa1b3b2032"
+   "orderId": "ac0d6a56-ff4c-4206-9d54-03fa1b3b2032",
+   "fill": 3.882949,
+   "peak": 3.882949,
+   "last": 3.715
   }
  ],
  "days": {
