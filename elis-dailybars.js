@@ -152,6 +152,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'massive_elisopt' || req.kind === 'massive_popopt') return massiveElisOpt(req, st, log);
   if (req.kind === 'alpaca_min1') return alpacaMin1(req, st, log);
   if (req.kind === 'alpaca_min1d') return alpacaMin1d(req, st, log);
+  if (req.kind === 'databento_pop') return databentoPop(req, st, log);
   if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
     const out = {};
     for (const p of req.paths || []) { try { const j = await get(p); out[p] = JSON.stringify(j).slice(0, 3000); } catch (e) { out[p] = 'ERROR ' + e.message; } }
@@ -565,6 +566,42 @@ async function alpacaMin1d(req, st, log) {
     }
     const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, items: total, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.fullDone = req.id; saveState(st); log(`alpaca min1d ${req.id}: done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
+
+// Order flow at each pop trigger (Rocket why #2, 2026-12-07): Nasdaq ITCH trades 5 min before T, top-of-book 2 min, 10-level book at T.
+// req.items = [[sym, date, T_ms], ...]; output {"SYM|date": {numeric features}} per 200-item chunk. Resumable. Cost capped by DATABENTO_BUDGET_USD.
+async function databentoPop(req, st, log) {
+  const DB = await import('./elis-databento.js');
+  const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks;
+  Object.assign(fullStatus, { id: req.id, running: true, done: chunks.length * 200, total: req.items.length, errors: 0 });
+  const ts = r => Date.parse(r.ts_event || r.ts_recv || 0);
+  const one = async ([s, d, T]) => {
+    const [tr, top, deep] = await Promise.all([DB.range('trades', s, T - 300e3, T, 60000), DB.range('bbo-1s', s, T - 120e3, T, 200), DB.range('mbp-10', s, T - 2000, T, 2000)]);
+    if (!tr || !tr.length) return null;
+    const w = ms => tr.filter(t => ts(t) >= T - ms), sz = a => a.reduce((x, t) => x + (+t.size || 0), 0);
+    const t1 = w(60e3), t5 = tr, big = tr.filter(t => +t.size >= 1000);
+    const lastBook = deep?.at(-1); let bid = 0, ask = 0, bid1 = 0, ask1 = 0, bpx = 0, apx = 0;
+    if (lastBook) for (let i = 0; i < 10; i++) { const k = String(i).padStart(2, '0'); bid += +lastBook[`bid_sz_${k}`] || 0; ask += +lastBook[`ask_sz_${k}`] || 0; if (!i) { bid1 = +lastBook.bid_sz_00 || 0; ask1 = +lastBook.ask_sz_00 || 0; bpx = +lastBook.bid_px_00 || 0; apx = +lastBook.ask_px_00 || 0; } }
+    const r3 = x => x == null || !Number.isFinite(x) ? null : Math.round(x * 1000) / 1000;
+    return { n1: t1.length, n5: t5.length, v1: sz(t1), v5: sz(t5), f1: r3(DB.flowOf(t1)), f5: r3(DB.flowOf(t5)), fbig: r3(DB.flowOf(t5, 1000)), nbig: big.length,
+      odd: r3(t5.filter(t => +t.size < 100).length / t5.length), avgsz: r3(sz(t5) / t5.length), ofi30: r3(DB.ofi((top || []).filter(r => ts(r) >= T - 30e3))), ofi120: r3(DB.ofi(top || [])),
+      book10: r3(bid + ask ? (bid - ask) / (bid + ask) : null), book1: r3(bid1 + ask1 ? (bid1 - ask1) / (bid1 + ask1) : null), spread: r3(bpx > 0 && apx > 0 ? (apx - bpx) / ((apx + bpx) / 2) * 1e4 : null),
+      askdepth: Math.round(ask * (apx || 0)), biddepth: Math.round(bid * (bpx || 0)) };
+  };
+  try {
+    for (let c0 = chunks.length * 200; c0 < req.items.length; c0 += 200) {
+      const out = {}, group = req.items.slice(c0, c0 + 200);
+      for (let i = 0; i < group.length; i += 8) await Promise.all(group.slice(i, i + 8).map(async it => {
+        try { out[`${it[0]}|${it[1]}`] = await one(it); } catch (e) { fullStatus.errors++; fullStatus.lastError = `${it[0]} ${it[1]}: ${e.message}`.slice(0, 200); }
+        fullStatus.done++;
+      }));
+      const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000) || 1;
+      for (let i = 0; i < parts; i++) { let r = ''; for (let t = 0; t < 6 && r !== 'ok'; t++) { if (t) await pause(4000 * t); r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); } if (r !== 'ok') throw new Error('publish ' + r); }
+      chunks.push(parts); saveState(st); log(`databento pop ${req.id}: ${fullStatus.done}/${fullStatus.total} ~$${DB.spentUSD()}`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, items: req.items.length, errors: fullStatus.errors, lastError: fullStatus.lastError, spent: DB.spentUSD(), at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`databento pop ${req.id}: done`); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 

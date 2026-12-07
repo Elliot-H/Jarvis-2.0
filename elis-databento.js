@@ -22,7 +22,7 @@ export const budget = () => +(process.env.DATABENTO_BUDGET_USD || 20);
 export const spentUSD = () => Math.round(st.bytes / 1e9 * PRICE_PER_GB * 100) / 100;
 export const status = () => ({ keySet: !!key(), enabled: enabled(), dataset: DATASET, calls: st.calls, fails: st.fails, estSpentUSD: spentUSD(), budgetUSD: budget(), capped: st.capped, last: st.last, authFailed: !!(st.authFailed && st.authFailedKey === fp()) });
 let onCap = null; export const setOnCap = f => { onCap = f; };
-async function range(schema, sym, startMs, endMs, limit = 20000) {
+export async function range(schema, sym, startMs, endMs, limit = 20000) {
   if (!enabled()) return null;
   if (spentUSD() >= budget()) { if (!st.capped) { st.capped = true; save(); onCap?.(`Databento spending cap reached (~$${spentUSD()} of $${budget()}); Elis stopped calling it. Raise DATABENTO_BUDGET_USD in Railway to continue.`); } return null; }
   const q = new URLSearchParams({ dataset: DATASET, symbols: sym, schema, start: new Date(startMs).toISOString(), end: new Date(endMs).toISOString(), stype_in: 'raw_symbol', encoding: 'csv', pretty_px: 'true', pretty_ts: 'true', limit: String(limit) });
