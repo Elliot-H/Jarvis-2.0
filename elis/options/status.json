@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T14:39:30.448Z",
+ "at": "2026-12-07T14:54:58.366Z",
  "book": {
   "start": 3000,
   "equity": 3000,
@@ -13,7 +13,7 @@
    "sell": null,
    "n": 0
   },
-  "skipped": 0
+  "skipped": 1
  },
  "check": {
   "options_approved_level": 3,
@@ -33,7 +33,7 @@
   "at": "2026-12-07T14:39:30.440Z"
  },
  "status": {
-  "lastTick": "",
+  "lastTick": "2026-12-07T14:53:58.586Z",
   "error": "",
   "check": {
    "options_approved_level": 3,
@@ -52,9 +52,40 @@
    "contractsApi": "ok",
    "at": "2026-12-07T14:39:30.440Z"
   },
-  "lastPublish": "",
+  "lastPublish": "2026-12-07T14:39:32.340Z ok",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
  },
- "trades": [],
- "quotes": []
+ "trades": [
+  {
+   "sym": "MSTR",
+   "entryDay": "2026-12-07",
+   "stockFill": 62.99,
+   "status": "skipped",
+   "q0": {
+    "bid": 8.119,
+    "ask": 9.48,
+    "mid": 8.7995,
+    "feed": "indicative",
+    "t": "2026-12-07T14:45:58.925389588Z"
+   },
+   "contract": "MSTR270108C00065000",
+   "strike": 65,
+   "exp": "2027-01-08",
+   "why": "MSTR270108C00065000 spread 15% of mid"
+  }
+ ],
+ "quotes": [
+  {
+   "at": "2026-12-07T14:45:59.870Z",
+   "sym": "MSTR270108C00065000",
+   "q": {
+    "bid": 8.119,
+    "ask": 9.48,
+    "mid": 8.7995,
+    "feed": "indicative",
+    "t": "2026-12-07T14:45:58.925389588Z"
+   },
+   "why": "MSTR270108C00065000 spread 15% of mid"
+  }
+ ]
 }
