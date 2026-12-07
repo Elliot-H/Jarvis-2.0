@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T23:17:03.887Z",
+ "at": "2026-12-07T23:32:04.992Z",
  "rules": {
   "book": 3000,
   "risk": 0.01,
@@ -32,10 +32,15 @@
   "verdict": "testing: 0/100 trades"
  },
  "status": {
-  "lastTick": "2026-12-07T23:17:03.887Z",
+  "lastTick": "2026-12-07T23:32:04.991Z",
   "error": "",
-  "lastPublish": ""
+  "lastPublish": "2026-12-07T23:17:05.618Z ok"
  },
  "trades": [],
- "days": {}
+ "days": {
+  "2026-12-07": {
+   "trading": true,
+   "noted": true
+  }
+ }
 }
