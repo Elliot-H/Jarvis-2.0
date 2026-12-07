@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T06:35:01.325Z",
+ "at": "2026-12-07T06:49:55.260Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -545,7 +545,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-07T06:35:00.668Z",
+  "lastTick": "2026-12-07T06:49:54.617Z",
   "dry": {
    "signal": "2026-12-04",
    "candidates": 1348,
@@ -648,11 +648,11 @@
   }
  },
  "busy": true,
- "busySince": 1796625300452,
+ "busySince": 1796626194391,
  "dataJob": {
   "id": "ig1",
   "running": true,
-  "done": 260,
+  "done": 290,
   "total": 730,
   "errors": 0,
   "lastError": ""
