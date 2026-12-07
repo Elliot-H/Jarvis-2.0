@@ -1435,3 +1435,8 @@ Research queue (one per session, FOREGROUND, log each):
   - elis-rocket.js buys only strong alerts (10%, <= 2/month, <= 8 open); sells at 3x or after 250 trading days; no stop.
   - Trading ON by default (ELIS_ROCKET_TRADE=0 for watch-only). The workflow picks up the new 'strong' field on the next run.
 - 2026-12-06 16:10Z daily check: the patient plan is live and healthy (status: book $3,000, 10%/trade, target 3x, 250d, no errors). picks.json for 12-04 has strong alerts AMRO and CD (bought Monday 9:31 if still eligible). The theme and x2_10 ideas were already tested last night (fail). Next sessions: Mon 10:05 ET Rocket check, Mon 10:20 ET options check.
+- 2026-12-07 00:45Z: Owner asked for the current math ("are we at 80%?"). Answer: no.
+  - Patient plan (big3, top 20% gate) set 1/11: reached 2x 27-31 / 67-77 / 29-33%; reached 3x 27-31 / 31-42 / 25-29%; avg per buy +22..+33 / +44..+70 / +9..+15% (2024 / 25 / 26).
+  - New model x3_250 (3x within 250 days, rk_gbm14 on rk_U8; set 1 only, set 11 OOM): NOT better. Top-20% gate 3x hit 10-33 / 46-50 / 0-8%; 2026 book -21..-29% vs big3 -17..+3%.
+  - Keep big3 for the live plan.
+  - Note: at 4% cost, 10%/buy, the big3 top-20% book over offsets 1/11/21 is 2024 +32..+66%, 2025 +111..+159%, 2026 -17..+3% (2026 unfinished).
