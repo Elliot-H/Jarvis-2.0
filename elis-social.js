@@ -99,7 +99,7 @@ export async function sthistNow(log = () => {}) {
           msgs.push(...m.map(x => [x.created_at, x.entities?.sentiment?.basic || '', x.user?.followers || 0])); if (!j?.cursor?.more || !m.length || Date.parse(m.at(-1).created_at) < ms - 3 * 86400e3) break; max = j.cursor.max; } }
       S.out[k] = msgs.length ? msgs : [[null]]; histStatus.done++;
       if (histStatus.done % 10 === 0) { fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(CF, JSON.stringify(S)); }
-      if (histStatus.done % 100 === 0) await L.publish(`elis/rocket/sthist-${req.id}.json`, JSON.stringify(S.out)).catch(() => {});
+      if (histStatus.done % 25 === 0) await L.publish(`elis/rocket/sthist-${req.id}.json`, JSON.stringify(S.out)).catch(() => {});
     }
     const r = await L.publish(`elis/rocket/sthist-${req.id}.json`, JSON.stringify(S.out)); if (r !== 'ok') throw new Error('publish ' + r);
     S.done = true; fs.writeFileSync(CF, JSON.stringify(S)); log(`sthist ${req.id} done`);
