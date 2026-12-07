@@ -151,6 +151,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'massive_optvol') return massiveOptVol(req, st, log);
   if (req.kind === 'massive_elisopt') return massiveElisOpt(req, st, log);
   if (req.kind === 'alpaca_min1') return alpacaMin1(req, st, log);
+  if (req.kind === 'alpaca_min1d') return alpacaMin1d(req, st, log);
   if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
     const out = {};
     for (const p of req.paths || []) { try { const j = await get(p); out[p] = JSON.stringify(j).slice(0, 3000); } catch (e) { out[p] = 'ERROR ' + e.message; } }
@@ -527,6 +528,36 @@ async function alpacaMin1(req, st, log) {
     }
     const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, items: req.items.length, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.fullDone = req.id; saveState(st); log(`alpaca min1 ${req.id}: done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
+
+// 1-min SIP bars for many stocks per date (multi-symbol endpoint: far fewer calls). req.dates = [[date, [syms]], ...].
+// Output per chunk of 20 dates: {"SYM|date": [[utcMinute, o, h, l, c, v, trades], ...]}, 08:00-21:00Z. Resumable.
+async function alpacaMin1d(req, st, log) {
+  const E = await import('./elis.js'), P = x => Number(Number(x).toPrecision(5)), D = req.dates || [], CH = 20;
+  const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks;
+  const total = D.reduce((a, x) => a + x[1].length, 0);
+  Object.assign(fullStatus, { id: req.id, running: true, done: D.slice(0, chunks.length * CH).reduce((a, x) => a + x[1].length, 0), total, errors: 0 });
+  try {
+    for (let c0 = chunks.length * CH; c0 < D.length; c0 += CH) {
+      const out = {};
+      for (const [d, syms] of D.slice(c0, c0 + CH)) {
+        for (let i = 0; i < syms.length; i += 50) {
+          const g = syms.slice(i, i + 50); let pt = '', pages = 0;
+          try {
+            do { const j = await E.api(E.DATA, `/v2/stocks/bars?symbols=${g.map(encodeURIComponent).join(',')}&timeframe=1Min&start=${d}T08:00:00Z&end=${d}T21:00:00Z&adjustment=split&feed=sip&limit=10000${pt ? '&page_token=' + pt : ''}`, {}, true);
+              for (const [s, bs] of Object.entries(j.bars || {})) { const k = `${s}|${d}`; (out[k] = out[k] || []).push(...bs.map(b => [Number(b.t.slice(11, 13)) * 60 + Number(b.t.slice(14, 16)), P(b.o), P(b.h), P(b.l), P(b.c), Math.round(b.v), b.n || 0])); }
+              pt = j.next_page_token || ''; } while (pt && pages++ < 60);
+          } catch (e) { fullStatus.errors++; fullStatus.lastError = `${d}: ${e.message}`.slice(0, 200); }
+          fullStatus.done += g.length;
+        }
+      }
+      const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000);
+      for (let i = 0; i < parts; i++) { let r = ''; for (let t = 0; t < 6 && r !== 'ok'; t++) { if (t) await pause(4000 * t); r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); } if (r !== 'ok') throw new Error('publish ' + r); }
+      chunks.push(parts); saveState(st); log(`alpaca min1d ${req.id}: ${fullStatus.done}/${fullStatus.total}`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, items: total, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`alpaca min1d ${req.id}: done`); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 
