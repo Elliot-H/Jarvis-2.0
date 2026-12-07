@@ -1,0 +1,22 @@
+name: SEC filings for Rocket
+# 2026-12-07: exact-time company disclosures (8-K/6-K/424B/S-1...) for every Rocket symbol since 2023-12 -> elis-reports elis/rocket/sec_filings.json.gz
+on:
+  workflow_dispatch:
+concurrency: sec-filings
+permissions:
+  contents: write
+jobs:
+  pull:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - run: git fetch --no-tags origin +elis-reports:refs/remotes/origin/elis-reports
+      - run: python3 tools/sec_filings.py
+      - name: publish
+        run: |
+          git config user.name "rocket-alerts"; git config user.email "rocket-alerts@users.noreply.github.com"
+          git worktree add -B pub /tmp/rep origin/elis-reports
+          mkdir -p /tmp/rep/elis/rocket && cp sec_filings.json.gz /tmp/rep/elis/rocket/sec_filings.json.gz
+          cd /tmp/rep && git add elis/rocket && (git commit -qm "SEC filings for Rocket" || echo "no change")
+          for i in 1 2 3 4 5 6 7 8; do git fetch -q origin +elis-reports:refs/remotes/origin/elis-reports && git rebase -q origin/elis-reports && git push -q origin pub:elis-reports && break; sleep 5; done
