@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:06:50.402Z",
+ "at": "2026-12-07T03:24:43.690Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -545,7 +545,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-07T03:06:49.738Z",
+  "lastTick": "2026-12-07T03:24:43.013Z",
   "dry": {
    "signal": "2026-12-04",
    "candidates": 1348,
@@ -632,8 +632,7 @@
     ],
     "siRows": 312638
    }
-  },
-  "lastPublish": "2026-12-07T03:05:51.937Z github 409"
+  }
  },
  "rules": {
   "P": {
@@ -649,14 +648,14 @@
   }
  },
  "busy": true,
- "busySince": 1796612809521,
+ "busySince": 1796613882779,
  "dataJob": {
-  "id": "po1",
-  "running": false,
-  "done": 500,
-  "total": 3096,
+  "id": "db1",
+  "running": true,
+  "done": 13,
+  "total": 5436,
   "errors": 0,
-  "lastError": "publish github 409"
+  "lastError": ""
  },
  "brake": {
   "peak": 3000
