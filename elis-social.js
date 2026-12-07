@@ -9,15 +9,15 @@ export const status = { lastTick: '', error: '', movers: 0, streams: 0, lastPubl
 const ST = 'https://api.stocktwits.com/api/2';
 const day = { date: '', trending: [], movers: {} };
 const getJ = async u => { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Elis research)', Accept: 'application/json' }, signal: AbortSignal.timeout(20000) }); if (!r.ok) throw new Error(`${r.status} ${u.split('?')[0]}`); return r.json(); };
-let assets = null, assetsAt = 0, lastTrend = 0, lastScan = 0, lastPub = 0;
+let lastTrend = 0, lastScan = 0, lastPub = 0;
 
 async function scanMovers() {
-  if (!assets || Date.now() - assetsAt > 6 * 3600e3) { assets = (await E.api(E.BASE, '/v2/assets?status=active&asset_class=us_equity')).filter(a => a.tradable && /^[A-Z]{1,5}$/.test(a.symbol)).map(a => a.symbol); assetsAt = Date.now(); }
-  const out = [];
-  for (let i = 0; i < assets.length; i += 400) {
-    const snap = await E.api(E.DATA, `/v2/stocks/snapshots?symbols=${assets.slice(i, i + 400).join(',')}&feed=sip`, {}, true);
-    for (const [s, x] of Object.entries(snap || {})) { const pc = x?.prevDailyBar?.c, px = x?.latestTrade?.p; if (pc >= 0.5 && px && px / pc - 1 >= 0.10) out.push({ s, pc, px, v: x?.dailyBar?.v || x?.minuteBar?.v || 0 }); }
-  }
+  // Alpaca's plan refuses recent SIP snapshots (403), so movers come from Massive's gainers snapshot (covers premarket; may lag ~15 min)
+  const key = (process.env.MASSIVE_API_KEY || process.env.POLYGON_API_KEY || '').trim(), base = process.env.MASSIVE_BASE || 'https://api.polygon.io';
+  const r = await fetch(`${base}/v2/snapshot/locale/us/markets/stocks/gainers?apiKey=${key}`, { signal: AbortSignal.timeout(30000) });
+  if (!r.ok) throw new Error(`massive gainers ${r.status}`);
+  const j = await r.json(), out = [];
+  for (const t of j.tickers || []) { const pc = t.prevDay?.c, px = t.lastTrade?.p || t.min?.c || t.day?.c; if (pc >= 0.5 && px && px / pc - 1 >= 0.10) out.push({ s: t.ticker, pc, px, v: t.min?.av || t.day?.v || 0 }); }
   return out.sort((a, b) => b.px / b.pc - a.px / a.pc);
 }
 
