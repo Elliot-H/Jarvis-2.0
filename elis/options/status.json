@@ -1,5 +1,5 @@
 {
- "at": "2026-12-07T03:19:49.527Z",
+ "at": "2026-12-07T03:23:13.990Z",
  "book": {
   "start": 3000,
   "equity": 3000,
@@ -18,7 +18,7 @@
  "check": {
   "options_approved_level": 3,
   "options_trading_level": 3,
-  "options_buying_power": "102388.93",
+  "options_buying_power": "102387.06",
   "spy": {
    "contract": "SPY261231C00728000",
    "q": {
@@ -30,15 +30,15 @@
    }
   },
   "contractsApi": "ok",
-  "at": "2026-12-07T03:04:20.742Z"
+  "at": "2026-12-07T03:23:13.989Z"
  },
  "status": {
-  "lastTick": "2026-12-07T03:18:49.741Z",
+  "lastTick": "",
   "error": "",
   "check": {
    "options_approved_level": 3,
    "options_trading_level": 3,
-   "options_buying_power": "102388.93",
+   "options_buying_power": "102387.06",
    "spy": {
     "contract": "SPY261231C00728000",
     "q": {
@@ -50,9 +50,9 @@
     }
    },
    "contractsApi": "ok",
-   "at": "2026-12-07T03:04:20.742Z"
+   "at": "2026-12-07T03:23:13.989Z"
   },
-  "lastPublish": "2026-12-07T03:04:22.147Z ok",
+  "lastPublish": "",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
  },
  "trades": [],
