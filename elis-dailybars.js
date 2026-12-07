@@ -671,7 +671,11 @@ export async function secFilingsNow(log = () => {}) {
     const map = await sec('https://www.sec.gov/files/company_tickers.json'); if (!map) throw new Error('ticker map refused ' + secStatus.error);
     const cik = {}; for (const v of Object.values(map)) cik[String(v.ticker).toUpperCase()] = String(v.cik_str).padStart(10, '0');
     const out = {}, from = req.from || '2023-12-01';
+    const CF = path.join(DIR, `sec-${req.id}.json`); let cache = {}; try { cache = JSON.parse(fs.readFileSync(CF, 'utf8')); } catch {}
+    Object.assign(out, cache);
     for (const s of req.syms) {
+      if (out[s]) { secStatus.done++; continue; }
+      if (secStatus.done % 300 === 0) try { fs.writeFileSync(CF, JSON.stringify(out)); } catch {}
       const c = cik[s] || cik[s.replace('.', '-')]; secStatus.done++; if (!c) continue;
       const j = await sec(`https://data.sec.gov/submissions/CIK${c}.json`); await pause(130); if (!j) continue;
       const rows = []; const take = r => { for (let i = 0; i < (r.form || []).length; i++) if (r.filingDate[i] >= from) rows.push([r.acceptanceDateTime[i], r.form[i], r.items?.[i] || '']); };
@@ -679,7 +683,9 @@ export async function secFilingsNow(log = () => {}) {
       for (const f of j.filings?.files || []) if ((f.filingTo || '') >= from) { const k = await sec(`https://data.sec.gov/submissions/${f.name}`); await pause(130); if (k) take(k); }
       out[s] = rows.sort();
     }
-    const r = await L.publish('elis/rocket/sec_filings.json.gz', zlib.gzipSync(Buffer.from(JSON.stringify(out)))); if (r !== 'ok') throw new Error('publish ' + r);
+    const buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000) || 1;
+    for (let i = 0; i < parts; i++) { let r = ''; for (let t = 0; t < 6 && r !== 'ok'; t++) { if (t) await pause(4000 * t); r = await L.publish(`elis/rocket/sec_filings.json.gz.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); } if (r !== 'ok') throw new Error('publish ' + r); }
+    const r = await L.publish('elis/rocket/sec_filings.json', JSON.stringify({ id: req.id, parts, companies: Object.keys(out).length, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.secDone = req.id; saveState(st); log(`sec filings ${req.id}: ${Object.keys(out).length} companies`);
   } catch (e) { secStatus.error = e.message; } finally { secStatus.running = false; }
 }
