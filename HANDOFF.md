@@ -1440,3 +1440,9 @@ Research queue (one per session, FOREGROUND, log each):
   - New model x3_250 (3x within 250 days, rk_gbm14 on rk_U8; set 1 only, set 11 OOM): NOT better. Top-20% gate 3x hit 10-33 / 46-50 / 0-8%; 2026 book -21..-29% vs big3 -17..+3%.
   - Keep big3 for the live plan.
   - Note: at 4% cost, 10%/buy, the big3 top-20% book over offsets 1/11/21 is 2024 +32..+66%, 2025 +111..+159%, 2026 -17..+3% (2026 unfinished).
+
+## 2026-12-07 01:30Z: 1–3 day pop study (Owner: pops happen in 1 day, then pull back)
+- Events: stocks doubling within 3 days from the next open: 217–285/yr (2022–25), 138 in 2026. From the prior close (incl. gap): 256–350/yr.
+- Model rk_gbm15 (target x2_3, walk-forward, sets 1 and 11). Top-20 alerts per year: peak ≥ +100% next day only 0–10%; most years 0–5%.
+- Trades (4% cost): buy next open, sell 2x or same-day close; and buy at close, sell next day 2x/close. Nearly all cells negative (2024 and 2026 all negative; 2025 mixed). Causal gate + 2x-or-day-3: negative except 2025.
+- Verdict: FAIL. Daily data can't see same-day pops in advance; they are news-driven. Next: intraday ignition (1-min bars + news timestamp), buy after the first leg, sell into the pop.
