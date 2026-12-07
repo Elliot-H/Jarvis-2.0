@@ -626,7 +626,7 @@ async function alpacaIgnite(req, st, log) {
         try {
           const daily = await multi(syms, `timeframe=1Day&start=${pd}&end=${pd}`, 20); const pc = {};
           for (const [k, bs] of Object.entries(daily)) if (bs.length && bs[bs.length - 1].c >= 0.5) pc[k] = bs[bs.length - 1].c;
-          const t4 = new Date(E.etMs(d, 240)).toISOString(), t930 = new Date(E.etMs(d, 570)).toISOString(), t16 = new Date(E.etMs(d, 960)).toISOString();
+          const t4 = new Date(E.etMs(d, 240)).toISOString(), t930 = new Date(E.etMs(d, 570)).toISOString(), t16 = new Date(E.etMs(d, 690)).toISOString();   // to 11:30 ET (runs peak a median 64 min after ignition)
           const pre = await multi(Object.keys(pc), `timeframe=1Min&start=${t4}&end=${t930}`);
           const ign = [];
           for (const [k, bs] of Object.entries(pre)) { const p = pc[k]; const i = bs.findIndex(b => b.c >= p * 1.10); if (i < 0) continue;
@@ -634,7 +634,7 @@ async function alpacaIgnite(req, st, log) {
           if (!ign.length) continue;
           const full = await multi(ign.map(x => x.k), `timeframe=1Min&start=${t4}&end=${t16}`);
           ign.sort((a, b) => b.dv - a.dv);
-          for (const [n, x] of ign.entries()) {
+          await Promise.all(ign.map(async (x, n) => {
             const rec = { pc: pc[x.k], ign: x.t, m: (full[x.k] || []).map(um), s: [] };
             if (n < 15) {
               const sec = new Map(); let pt = '', pages = 0;
@@ -642,10 +642,10 @@ async function alpacaIgnite(req, st, log) {
                 for (const tr of j.trades || []) { const sc = Math.floor((Date.parse(tr.t) - x.t) / 1000); const b = sec.get(sc);
                   if (!b) sec.set(sc, [sc, tr.p, tr.p, tr.p, tr.p, tr.s, 1]); else { b[2] = Math.max(b[2], tr.p); b[3] = Math.min(b[3], tr.p); b[4] = tr.p; b[5] += tr.s; b[6]++; } }
                 pt = j.next_page_token || ''; } while (pt && ++pages < 12);
-              rec.s = [...sec.values()].map(b => [b[0], P(b[1]), P(b[2]), P(b[3]), P(b[4]), b[5], b[6]]);
+              rec.s = [...sec.values()].map(b => [b[0], P(b[1]), P(b[2]), P(b[3]), P(b[4]), b[5], b[6]]);   // raw (unadjusted) trade prices
             }
             out[`${x.k}|${d}`] = rec;
-          }
+          }));
         } catch (e) { fullStatus.errors++; fullStatus.lastError = `${d}: ${e.message}`.slice(0, 200); }
         fullStatus.done++;
       }
