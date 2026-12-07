@@ -38,6 +38,12 @@ for key, b in MB.items():
             at = np.where(nxt[:, 2] >= e * (1 + tg))[0]; as_ = np.where(nxt[:, 3] <= e * (1 - st))[0]
             a_t = at[0] if len(at) else 10**6; a_s = as_[0] if len(as_) else 10**6
             ex[f's{int(tg*100)}_{int(st*100)}'] = tg if a_t < a_s else (-st if a_s < 10**6 else nxt[-1, 4] / e - 1)
+    for tg in (1.0, 2.0):          # hold to the 16:00 close for the 2x / 3x target (no stop, or a 25% / 40% stop)
+        for st in (0.25, 0.4, 9):
+            at = np.where(full[:, 2] >= e * (1 + tg))[0]; as_ = np.where(full[:, 3] <= e * (1 - st))[0]
+            a_t = at[0] if len(at) else 10**6; a_s = as_[0] if len(as_) else 10**6
+            ex[f'c{int(tg*100)}_{int(st*100)}'] = tg if a_t < a_s else (-st if a_s < 10**6 else full[-1, 4] / e - 1)
+        ex[f'cpk{int(tg*100)}'] = full[:, 2].max() / e - 1
     for trl in (0.1, 0.15, 0.2, 0.3):   # trailing stop from the highest price since the buy, held up to the 16:00 close
         pk = np.maximum.accumulate(full[:, 2]); hs = np.where(full[:, 3] <= pk * (1 - trl))[0]
         ex[f'tr{int(trl*100)}'] = (pk[hs[0]] * (1 - trl) / e - 1) if len(hs) else full[-1, 4] / e - 1
