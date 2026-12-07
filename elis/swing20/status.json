@@ -1,21 +1,21 @@
 {
- "at": "2026-12-07T15:23:20.188Z",
+ "at": "2026-12-07T15:53:20.258Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2896.3,
-  "cash": 1625.91,
-  "realized": 14.27,
-  "unrealized": -117.97,
-  "closed": 1,
-  "right": 1,
+  "equity": 2908.73,
+  "cash": 2020.65,
+  "realized": 31.07,
+  "unrealized": -122.34,
+  "closed": 2,
+  "right": 2,
   "rightPct": 100,
   "open": [
    {
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 37.2,
+    "px": 36.85,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 308.58,
+    "px": 308.56,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
@@ -33,7 +33,7 @@
     "sym": "ASST",
     "qty": 19,
     "fill": 15.229999,
-    "px": 10.63,
+    "px": 10.78,
     "tp": 16.25,
     "stop": 9.9,
     "exitDay": "2026-12-30"
@@ -42,19 +42,10 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 52.86,
+    "px": 52.83,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
-   },
-   {
-    "sym": "MSTR",
-    "qty": 6,
-    "fill": 62.99,
-    "px": 63.99,
-    "tp": 65.76,
-    "stop": 40.94,
-    "exitDay": "2027-01-05"
    }
   ]
  },
@@ -162,14 +153,17 @@
    "refPx": 64.4000015258789,
    "tpPct": 0.04395,
    "hold": 20,
-   "status": "open",
-   "why": "",
+   "status": "closed",
+   "why": "take profit +4.4%",
    "exitDay": "2027-01-05",
    "entryId": "7d80d4c1-3693-4d2a-be82-8e8a06303c39",
    "fill": 62.99,
    "stopPx": 40.94,
    "tpPx": 65.76,
-   "ocoId": "16e367fe-d6c9-458a-a79c-9112b1c22f7a"
+   "ocoId": "16e367fe-d6c9-458a-a79c-9112b1c22f7a",
+   "exitPx": 65.79,
+   "pnl": 16.8,
+   "closedDay": "2026-12-07"
   }
  ],
  "picks": {
@@ -592,7 +586,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-07T15:23:19.508Z",
+  "lastTick": "2026-12-07T15:53:19.647Z",
   "dry": {
    "signal": "2026-12-04",
    "candidates": 1348,
@@ -679,7 +673,8 @@
     ],
     "siRows": 312638
    }
-  }
+  },
+  "lastPublish": "2026-12-07T15:23:21.776Z ok"
  },
  "rules": {
   "P": {
@@ -695,7 +690,7 @@
   }
  },
  "busy": true,
- "busySince": 1796656999417,
+ "busySince": 1796658799423,
  "dataJob": {
   "id": "",
   "running": false,
