@@ -1504,3 +1504,12 @@ Research queue (one per session, FOREGROUND, log each):
   - Unverified live: Massive full-snapshot access on the Starter plan (falls back to the Alpaca screener), IEX coverage of small caps for the opening range (SIP correction at 9:51). First check Tue 12-08 ~10:00 ET: days[date].cands and status.error.
 - Model 3 = Rocket: research continues (find 2x/3x another way); nothing trades.
 - Note: tests/elis-swing20.test.mjs fails an assertion (actual 0.03 vs expected 0.02) on main before this change too; not touched here.
+
+## 2026-12-08 00:00Z: MODEL 2 PAUSED - look-ahead found in the ORB hold-to-close test
+- Rebuilt the data in a fresh container (/home/claude/rk: build.py from full-v1 daily + full-pm1/pm3 minute chunks via a blob-less partial clone of elis-reports + sparse checkout, ~25 s; orbx.py = ORB entry/exit stats per gap-up day; ana.py).
+- Coverage: pm1+pm3 hold ~43% of all gap>=8% days ($1+, $300k+/day), flat across outcome buckets (not outcome-biased).
+- Model 2 rule with info known at the open (prior close $1-20, 50d $vol <= e^15.5 from days before, premarket vol >= 5x): -0.18 / +0.39 / -0.47 R per trade 2024/25/26 (w/o best -0.28/-0.24/-0.54), wins 20-25%, ~120-145 trades/yr.
+- Why the 19:30Z test was positive: rk_daystrats.py took ldv from rk_U, and rk_U rows are filtered on the SAME day's close (c >= 1, offath = c / cummax(h) incl. that day, dv50 incl. that day). Same-day filters vs prior-day filters on the rebuilt data: R 0.00/+2.54/-0.02 vs -0.39/-0.13/-0.21. CAUTION: every rk_U-based Rocket study (rk_pop, rk_preign v2, rk_gap, rk_daystrats) shares this universe look-ahead.
+- elis-support.js now OFF unless ELIS_SUPPORT=1. No trades were placed (first session would have been 12-08).
+- Rocket tail of Model 2 (orbx): reach 2x from the ORB entry 2-6% of trades in any filter (gap>=20/40%, rvol>=20/50, price<5); +50%/2x targets negative. FAIL.
+- Day-2 continuation (day 1 >= +50% closing in top 20% of range; buy day-2 open +1%; 2x target / -10% stop / day-2 close): -3.9/-4.1/-5.0/+2.3% per trade 2023-26, 2x within 3 days 3-10%. FAIL.

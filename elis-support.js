@@ -17,7 +17,7 @@
 // and premarket volume from Alpaca SIP history, live opening range and breakouts from Alpaca's real-time IEX feed.
 // A stock already at >= 5x by ~9:10 is watched from 9:35; one that reaches 5x only by 9:30 is confirmed at 9:46 and then
 // bought only if still within 5% of the breakout level. At 9:51 the opening range is corrected from SIP bars.
-// Orders carry client_order_id elisp-YYYYMMDD-SYMBOL-*. On unless ELIS_SUPPORT=0.
+// Orders carry client_order_id elisp-YYYYMMDD-SYMBOL-*. OFF unless ELIS_SUPPORT=1 (see note at on()).
 import fs from 'node:fs';
 import path from 'node:path';
 import * as E from './elis.js';
@@ -27,7 +27,9 @@ const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_P
 export const RULES = { book: Number(process.env.ELIS_SUPPORT_BOOK || 3000), risk: 0.01, gap: 0.08, pmin: 1, pmax: 20, dvMax: Math.exp(15.5), rvol: 5,
   maxRisk: 0.20, maxDay: 4, lateChase: 0.05, entryEnd: 690, exitAt: 955, pass: { trades: 100, avgR: 0.15, maxDrop: 15 } };
 const R_ = RULES;
-export const on = () => process.env.ELIS_SUPPORT !== '0' && E.enabled() && E.BASE.includes('paper-api');
+// PAUSED 2026-12-07 23:59Z: honest rebuild (prior-day info only) is negative; the earlier +R came from a universe filtered on the
+// gap day's own close (look-ahead). On only with ELIS_SUPPORT=1.
+export const on = () => process.env.ELIS_SUPPORT === '1' && E.enabled() && E.BASE.includes('paper-api');
 export const status = { lastTick: '', error: '', lastPublish: '' };
 const load = () => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { trades: [], days: {} }; } };
 const save = s => { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(SF + '.tmp', JSON.stringify(s)); fs.renameSync(SF + '.tmp', SF); } catch (e) { E.noteOut('support save failed: ' + e.message); } };
