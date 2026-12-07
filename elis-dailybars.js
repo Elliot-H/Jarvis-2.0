@@ -135,7 +135,7 @@ export const allDone = () => { const st = loadState(); return !!st.types && YEAR
 // headlines that mark an earnings report (results, quarter numbers, beats/misses)
 const EARN_RE = /\b(earnings|quarterly results|q[1-4] (results|revenue|eps|loss|profit)|(first|second|third|fourth)[- ]quarter (results|earnings|revenue|loss|profit)|eps (beat|miss|tops|misses)|reports? (q[1-4]|quarterly))\b/i;
 export const fullStatus = { id: '', running: false, done: 0, total: 0, errors: 0, lastError: '' };
-async function ghRaw(p) {
+export async function ghRaw(p) {
   const r = await fetch(`https://api.github.com/repos/${process.env.GITHUB_REPO || 'Elliot-H/Jarvis-2.0'}/contents/${p}?ref=elis-reports`, { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw' }, signal: AbortSignal.timeout(60000) });
   if (r.status === 404) return null; if (!r.ok) throw new Error(`github ${r.status} ${p}`); return Buffer.from(await r.arrayBuffer());
 }

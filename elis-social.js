@@ -31,13 +31,13 @@ async function tick() {
   const now = E.et(); status.lastTick = new Date().toISOString();
   if (now.min < 240 || now.min > 690) return;
   if (day.date !== now.date) Object.assign(day, { date: now.date, trending: [], movers: {} });
-  if (Date.now() - lastTrend > 5 * 60e3) { lastTrend = Date.now(); try { const j = await getJ(`${ST}/trending/symbols.json`); day.trending.push([new Date().toISOString(), (j.symbols || []).map(x => x.symbol)]); } catch (e) { status.error = e.message; } }
+  if (Date.now() - lastTrend > 10 * 60e3) { lastTrend = Date.now(); try { const j = await getJ(`${ST}/trending/symbols.json`); day.trending.push([new Date().toISOString(), (j.symbols || []).map(x => x.symbol)]); } catch (e) { status.error = e.message; } }
   if (Date.now() - lastScan > 5 * 60e3) {
     lastScan = Date.now(); const mv = await scanMovers(); status.movers = mv.length; let calls = 0;
     for (const m of mv.slice(0, 40)) {
       const rec = day.movers[m.s] = day.movers[m.s] || { pc: m.pc, first: new Date().toISOString(), px: [], st: [] };
       rec.px.push([new Date().toISOString(), m.px, m.v]);
-      const lastSt = rec.st.at(-1); if (calls >= 12 || (lastSt && Date.now() - Date.parse(lastSt.at) < 15 * 60e3)) continue;
+      const lastSt = rec.st.at(-1); if (calls >= 6 || (lastSt && Date.now() - Date.parse(lastSt.at) < 15 * 60e3)) continue;
       try { rec.st.push(await stream(m.s)); calls++; status.streams++; } catch (e) { status.error = e.message; if (/429/.test(e.message)) break; }
     }
   }
@@ -50,5 +50,58 @@ let timer = null, busy = false;
 export function start() {
   if (timer || process.env.ELIS_SOCIAL === '0') return false;
   timer = setInterval(() => { if (busy) return; busy = true; tick().catch(e => { status.error = e.message; }).finally(() => { busy = false; publish().catch(() => {}); }); }, 60e3);
+  setInterval(() => sthistNow(m => console.log('[elis-social] ' + m)).catch(() => {}), 5 * 60e3);
   return true;
+}
+
+// ===== StockTwits HISTORY for past Rocket ignitions (Owner 2026-12-07: "scroll StockTwits backwards"). Side lane, resumable.
+// Request elis/rocket/sthist_req.json {id, items: [[sym, ignitionUtcMs], ...]}. StockTwits message ids rise with time, so
+// first map id -> time (interpolation search on SPY's stream, cached per day), then for each ignition fetch the stream with
+// max = the id at the ignition: the messages posted BEFORE it (1 page = up to 30). Throttled to 1 call / 30 s while the live logger runs (4:00-11:30 ET), else 1 / 18 s (StockTwits allows ~200/hour per IP); backs off on 429.
+// Output elis/rocket/sthist-{id}.json {"SYM|ms": [[created_at, sentiment, followers], ...]}.
+import fs from 'node:fs';
+import path from 'node:path';
+const SDIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis');
+export const histStatus = { id: '', running: false, done: 0, total: 0, calls: 0, error: '' };
+let lastCall = 0;
+async function stGet(u) {
+  for (let t = 0; t < 6; t++) {
+    const live = E.et().min >= 240 && E.et().min <= 690, wait = (live ? 30e3 : 18e3) - (Date.now() - lastCall); if (wait > 0) await new Promise(r => setTimeout(r, wait)); lastCall = Date.now(); histStatus.calls++;
+    try { return await getJ(u); } catch (e) { histStatus.error = e.message; if (/429/.test(e.message)) await new Promise(r => setTimeout(r, 5 * 60e3)); else if (/404/.test(e.message)) return null; }
+  }
+  return null;
+}
+async function idAt(ms, cache) {
+  const key = new Date(ms).toISOString().slice(0, 13); if (cache[key]) return cache[key];
+  let lo = 0, hi = 0, loT = 0, hiT = 0;
+  const probe = async id => { const j = await stGet(`${ST}/streams/symbol/SPY.json?max=${id}`); const m = j?.messages?.[0]; return m ? [m.id, Date.parse(m.created_at)] : null; };
+  const now = await probe(2e9); if (!now) return null; [hi, hiT] = now; lo = 1; loT = Date.parse('2010-01-01');
+  for (const [i, t] of Object.entries(cache.pts || {})) { const id = +i; if (t <= ms && t > loT) { lo = id; loT = t; } if (t >= ms && t < hiT) { hi = id; hiT = t; } }
+  for (let k = 0; k < 9 && hi - lo > 2000; k++) {
+    const guess = Math.round(lo + (hi - lo) * Math.min(0.98, Math.max(0.02, (ms - loT) / Math.max(1, hiT - loT))));
+    const p = await probe(guess); if (!p) break; (cache.pts = cache.pts || {})[p[0]] = p[1];
+    if (p[1] <= ms) { lo = p[0]; loT = p[1]; } else { hi = guess; hiT = p[1]; }
+  }
+  return (cache[key] = hi);
+}
+export async function sthistNow(log = () => {}) {
+  if (histStatus.running) return; const raw = await (await import('./elis-dailybars.js')).ghRaw('elis/rocket/sthist_req.json').catch(() => null);
+  if (!raw) return; const req = JSON.parse(raw.toString());
+  const CF = path.join(SDIR, `sthist-${req.id}.json`); let S = {}; try { S = JSON.parse(fs.readFileSync(CF, 'utf8')); } catch {}
+  if (S.done) return; S.out = S.out || {}; S.cache = S.cache || {};
+  Object.assign(histStatus, { id: req.id, running: true, total: req.items.length, done: Object.keys(S.out).length, error: '' });
+  try {
+    for (const [sym, ms] of req.items) {
+      const k = `${sym}|${ms}`; if (S.out[k]) continue;
+      const id = await idAt(ms, S.cache); let msgs = [];
+      if (id) { let max = id;
+        for (let p = 0; p < 1; p++) { const j = await stGet(`${ST}/streams/symbol/${sym}.json?max=${max}`); const m = (j?.messages || []).filter(x => Date.parse(x.created_at) <= ms);
+          msgs.push(...m.map(x => [x.created_at, x.entities?.sentiment?.basic || '', x.user?.followers || 0])); if (!j?.cursor?.more || !m.length || Date.parse(m.at(-1).created_at) < ms - 3 * 86400e3) break; max = j.cursor.max; } }
+      S.out[k] = msgs.length ? msgs : [[null]]; histStatus.done++;
+      if (histStatus.done % 10 === 0) { fs.mkdirSync(SDIR, { recursive: true }); fs.writeFileSync(CF, JSON.stringify(S)); }
+      if (histStatus.done % 100 === 0) await L.publish(`elis/rocket/sthist-${req.id}.json`, JSON.stringify(S.out)).catch(() => {});
+    }
+    const r = await L.publish(`elis/rocket/sthist-${req.id}.json`, JSON.stringify(S.out)); if (r !== 'ok') throw new Error('publish ' + r);
+    S.done = true; fs.writeFileSync(CF, JSON.stringify(S)); log(`sthist ${req.id} done`);
+  } catch (e) { histStatus.error = e.message; } finally { histStatus.running = false; }
 }

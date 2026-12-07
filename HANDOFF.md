@@ -1486,3 +1486,4 @@ Research queue (one per session, FOREGROUND, log each):
   - Speed: buying 0 s vs 60 s after the ignition minute: +50% rate 26.5% vs 24.5% (small).
   - GBM on all ignitions (rk_ign_model.py, all choices on 2024): negative blind (-2.6/-5.7%).
 - 2026-12-07 14:40Z: Owner: social buzz is the missing factor. Built elis-social.js (live StockTwits logger for premarket movers, free API) so social data accrues from today; AltIndex (daily Reddit/StockTwits mentions since 2021) would give history if the Owner subscribes.
+- 14:55Z: StockTwits history backfill (elis-social.js sthistNow, side lane): for 794 flagged ignitions 2024-26 (jump>=10%, ldv<=15.5; rk_sthist_items.pkl) fetch the 30 StockTwits messages before each ignition via max=id (id->time by interpolation search on SPY). Throttled 30 s/18 s per call (~200/h limit) -> ~6-8 h. Output elis/rocket/sthist-sh1.json (partial every 100).
