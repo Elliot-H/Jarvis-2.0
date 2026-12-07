@@ -71,14 +71,15 @@ async function stGet(u) {
   }
   return null;
 }
+// id -> time: interpolation search with a plain halving every 3rd step; cache keys carry 'v2:' because earlier ids were not converged.
 async function idAt(ms, cache) {
-  const key = 'v2:' + new Date(ms).toISOString().slice(0, 13); if (cache[key]) return cache[key];   // v2: earlier cached ids were not converged
+  const key = 'v2:' + new Date(ms).toISOString().slice(0, 13); if (cache[key]) return cache[key];
   let lo = 0, hi = 0, loT = 0, hiT = 0;
   const probe = async id => { const j = await stGet(`${ST}/streams/symbol/SPY.json${id ? `?max=${id}` : ''}`); const m = j?.messages?.[0]; histStatus.lastProbe = m ? [id, m.id, m.created_at] : [id, 'none']; return m ? [m.id, Date.parse(m.created_at)] : null; };
   const now = cache.now && Date.now() - cache.now[2] < 6 * 3600e3 ? cache.now : await probe(0).then(p => p && (cache.now = [...p, Date.now()])); if (!now) return null; hi = now[0]; hiT = now[1]; lo = 1; loT = Date.parse('2010-01-01');
   for (const [i, t] of Object.entries(cache.pts || {})) { const id = +i; if (t <= ms && t > loT) { lo = id; loT = t; } if (t >= ms && t < hiT) { hi = id; hiT = t; } }
   for (let k = 0; k < 30 && hi - lo > 200 && hiT - ms > 2 * 3600e3; k++) {
-    const f = Math.min(0.98, Math.max(0.02, (ms - loT) / Math.max(1, hiT - loT))), guess = Math.round(lo + (hi - lo) * (k % 3 === 2 ? 0.5 : f));   // interpolation, every 3rd step a plain halving
+    const f = Math.min(0.98, Math.max(0.02, (ms - loT) / Math.max(1, hiT - loT))), guess = Math.round(lo + (hi - lo) * (k % 3 === 2 ? 0.5 : f));
     const p = await probe(guess); if (!p) break; (cache.pts = cache.pts || {})[p[0]] = p[1];
     if (p[1] <= ms) { lo = p[0]; loT = p[1]; } else { hi = guess; hiT = p[1]; }
   }
