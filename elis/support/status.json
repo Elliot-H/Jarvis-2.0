@@ -1,0 +1,41 @@
+{
+ "at": "2026-12-07T23:17:03.887Z",
+ "rules": {
+  "book": 3000,
+  "risk": 0.01,
+  "gap": 0.08,
+  "pmin": 1,
+  "pmax": 20,
+  "dvMax": 5389698.476283012,
+  "rvol": 5,
+  "maxRisk": 0.2,
+  "maxDay": 4,
+  "lateChase": 0.05,
+  "entryEnd": 690,
+  "exitAt": 955,
+  "pass": {
+   "trades": 100,
+   "avgR": 0.15,
+   "maxDrop": 15
+  }
+ },
+ "book": {
+  "start": 3000,
+  "equity": 3000,
+  "cash": 3000,
+  "open": 0,
+  "closed": 0,
+  "wins": 0,
+  "avgR": null,
+  "worstDropPct": 0,
+  "pnl": 0,
+  "verdict": "testing: 0/100 trades"
+ },
+ "status": {
+  "lastTick": "2026-12-07T23:17:03.887Z",
+  "error": "",
+  "lastPublish": ""
+ },
+ "trades": [],
+ "days": {}
+}
