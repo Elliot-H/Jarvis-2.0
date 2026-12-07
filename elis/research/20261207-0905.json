@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-07T08:52:30.274273Z",
+ "live": {
+  "rule": {
+   "minUp": 0.55,
+   "w": 2.0,
+   "vmin": 0.02,
+   "rmin": 0.015,
+   "tpk": 0.75,
+   "tpMin": 0.03,
+   "tpMax": 0.12,
+   "stop": 0.35,
+   "size": 0.1
+  },
+  "result": {
+   "2024": [
+    226,
+    85.8,
+    19.7
+   ],
+   "2025": [
+    250,
+    85.2,
+    16.2
+   ],
+   "2026": [
+    227,
+    89.4,
+    20.5
+   ]
+  }
+ },
+ "tested": 1457,
+ "better": 0,
+ "top": [],
+ "note": "better = >= live accuracy and >= live profit in every year 2024-2026 (and >= 80% of its trades); not yet adopted - reviewed before going live"
+}
