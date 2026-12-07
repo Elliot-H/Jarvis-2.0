@@ -622,7 +622,7 @@ async function alpacaIgnite(req, st, log) {
   try {
     for (let c0 = chunks.length * CH; c0 < D.length; c0 += CH) {
       const out = {};
-      for (const [d, pd] of D.slice(c0, c0 + CH)) {
+      await Promise.all(D.slice(c0, c0 + CH).map(async ([d, pd]) => {
         try {
           const daily = await multi(syms, `timeframe=1Day&start=${pd}&end=${pd}`, 20); const pc = {};
           for (const [k, bs] of Object.entries(daily)) if (bs.length && bs[bs.length - 1].c >= 0.5) pc[k] = bs[bs.length - 1].c;
@@ -631,12 +631,12 @@ async function alpacaIgnite(req, st, log) {
           const ign = [];
           for (const [k, bs] of Object.entries(pre)) { const p = pc[k]; const i = bs.findIndex(b => b.c >= p * 1.10); if (i < 0) continue;
             ign.push({ k, t: Date.parse(bs[i].t) + 60e3, dv: bs.reduce((a, b) => a + b.v * b.vw, 0) }); }
-          if (!ign.length) continue;
+          if (!ign.length) { fullStatus.done++; return; }
           const full = await multi(ign.map(x => x.k), `timeframe=1Min&start=${t4}&end=${t16}`);
           ign.sort((a, b) => b.dv - a.dv);
           await Promise.all(ign.map(async (x, n) => {
             const rec = { pc: pc[x.k], ign: x.t, m: (full[x.k] || []).map(um), s: [] };
-            if (n < 15) {
+            if (n < 8) {
               const sec = new Map(); let pt = '', pages = 0;
               do { const j = await E.api(E.DATA, `/v2/stocks/${x.k}/trades?start=${new Date(x.t - 60e3).toISOString()}&end=${new Date(x.t + 45 * 60e3).toISOString()}&feed=sip&limit=10000${pt ? '&page_token=' + pt : ''}`, {}, true);
                 for (const tr of j.trades || []) { const sc = Math.floor((Date.parse(tr.t) - x.t) / 1000); const b = sec.get(sc);
@@ -648,7 +648,7 @@ async function alpacaIgnite(req, st, log) {
           }));
         } catch (e) { fullStatus.errors++; fullStatus.lastError = `${d}: ${e.message}`.slice(0, 200); }
         fullStatus.done++;
-      }
+      }));
       const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000) || 1;
       for (let i = 0; i < parts; i++) { let r = ''; for (let t = 0; t < 6 && r !== 'ok'; t++) { if (t) await pause(4000 * t); r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); } if (r !== 'ok') throw new Error('publish ' + r); }
       chunks.push(parts); saveState(st); log(`alpaca ignite ${req.id}: ${fullStatus.done}/${fullStatus.total} days`);
