@@ -153,6 +153,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'alpaca_min1') return alpacaMin1(req, st, log);
   if (req.kind === 'alpaca_min1d') return alpacaMin1d(req, st, log);
   if (req.kind === 'databento_pop') return databentoPop(req, st, log);
+  if (req.kind === 'alpaca_ignite') return alpacaIgnite(req, st, log);
   if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
     const out = {};
     for (const p of req.paths || []) { try { const j = await get(p); out[p] = JSON.stringify(j).slice(0, 3000); } catch (e) { out[p] = 'ERROR ' + e.message; } }
@@ -602,6 +603,58 @@ async function databentoPop(req, st, log) {
     }
     const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, items: req.items.length, errors: fullStatus.errors, lastError: fullStatus.lastError, spent: DB.spentUSD(), at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
     st.fullDone = req.id; saveState(st); log(`databento pop ${req.id}: done`); return 'ok';
+  } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
+}
+
+// ROCKET IGNITION SCAN (Owner 2026-12-06 23:10: "to-the-second premarket and spike analysis"). For each trading day in req.days
+// ([[day, prevDay], ...]) over req.syms: prior close (daily bar, split-adjusted), 4:00-9:30 ET 1-min bars for every stock; an IGNITION is
+// the first premarket minute whose close is >= +10% over the prior close (price >= $0.50). For every ignition: the full day 4:00-16:00
+// in 1-min bars; for the 15 biggest by premarket dollar volume also every trade from 1 min before to 45 min after the ignition,
+// aggregated to 1-second bars [sec from ignition, o, h, l, c, v, trades]. Output per 10-day chunk {"SYM|day": {pc, ign, m, s}}. Resumable.
+async function alpacaIgnite(req, st, log) {
+  const E = await import('./elis.js'), P = x => Number(Number(x).toPrecision(5)), D = req.days || [], CH = 10, syms = req.syms || [];
+  const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks;
+  Object.assign(fullStatus, { id: req.id, running: true, done: chunks.length * CH, total: D.length, errors: 0 });
+  const multi = async (list, q, maxPages = 200) => { const out = {}; for (let i = 0; i < list.length; i += 400) { let pt = '', pages = 0;
+    do { const j = await E.api(E.DATA, `/v2/stocks/bars?symbols=${list.slice(i, i + 400).join(',')}&${q}&adjustment=split&feed=sip&limit=10000${pt ? '&page_token=' + pt : ''}`, {}, true);
+      for (const [k, bs] of Object.entries(j.bars || {})) (out[k] = out[k] || []).push(...bs); pt = j.next_page_token || ''; } while (pt && ++pages < maxPages); } return out; };
+  const um = b => { const t = Date.parse(b.t); return [Math.round(t / 60e3), P(b.o), P(b.h), P(b.l), P(b.c), Math.round(b.v), b.n || 0]; };
+  try {
+    for (let c0 = chunks.length * CH; c0 < D.length; c0 += CH) {
+      const out = {};
+      for (const [d, pd] of D.slice(c0, c0 + CH)) {
+        try {
+          const daily = await multi(syms, `timeframe=1Day&start=${pd}&end=${pd}`, 20); const pc = {};
+          for (const [k, bs] of Object.entries(daily)) if (bs.length && bs[bs.length - 1].c >= 0.5) pc[k] = bs[bs.length - 1].c;
+          const t4 = new Date(E.etMs(d, 240)).toISOString(), t930 = new Date(E.etMs(d, 570)).toISOString(), t16 = new Date(E.etMs(d, 960)).toISOString();
+          const pre = await multi(Object.keys(pc), `timeframe=1Min&start=${t4}&end=${t930}`);
+          const ign = [];
+          for (const [k, bs] of Object.entries(pre)) { const p = pc[k]; const i = bs.findIndex(b => b.c >= p * 1.10); if (i < 0) continue;
+            ign.push({ k, t: Date.parse(bs[i].t) + 60e3, dv: bs.reduce((a, b) => a + b.v * b.vw, 0) }); }
+          if (!ign.length) continue;
+          const full = await multi(ign.map(x => x.k), `timeframe=1Min&start=${t4}&end=${t16}`);
+          ign.sort((a, b) => b.dv - a.dv);
+          for (const [n, x] of ign.entries()) {
+            const rec = { pc: pc[x.k], ign: x.t, m: (full[x.k] || []).map(um), s: [] };
+            if (n < 15) {
+              const sec = new Map(); let pt = '', pages = 0;
+              do { const j = await E.api(E.DATA, `/v2/stocks/${x.k}/trades?start=${new Date(x.t - 60e3).toISOString()}&end=${new Date(x.t + 45 * 60e3).toISOString()}&feed=sip&limit=10000${pt ? '&page_token=' + pt : ''}`, {}, true);
+                for (const tr of j.trades || []) { const sc = Math.floor((Date.parse(tr.t) - x.t) / 1000); const b = sec.get(sc);
+                  if (!b) sec.set(sc, [sc, tr.p, tr.p, tr.p, tr.p, tr.s, 1]); else { b[2] = Math.max(b[2], tr.p); b[3] = Math.min(b[3], tr.p); b[4] = tr.p; b[5] += tr.s; b[6]++; } }
+                pt = j.next_page_token || ''; } while (pt && ++pages < 12);
+              rec.s = [...sec.values()].map(b => [b[0], P(b[1]), P(b[2]), P(b[3]), P(b[4]), b[5], b[6]]);
+            }
+            out[`${x.k}|${d}`] = rec;
+          }
+        } catch (e) { fullStatus.errors++; fullStatus.lastError = `${d}: ${e.message}`.slice(0, 200); }
+        fullStatus.done++;
+      }
+      const k = chunks.length, buf = zlib.gzipSync(Buffer.from(JSON.stringify(out))), parts = Math.ceil(buf.length / 900000) || 1;
+      for (let i = 0; i < parts; i++) { let r = ''; for (let t = 0; t < 6 && r !== 'ok'; t++) { if (t) await pause(4000 * t); r = await L.publish(`elis/daily/full-${req.id}-c${k}.part${i}`, buf.subarray(i * 900000, (i + 1) * 900000)); } if (r !== 'ok') throw new Error('publish ' + r); }
+      chunks.push(parts); saveState(st); log(`alpaca ignite ${req.id}: ${fullStatus.done}/${fullStatus.total} days`);
+    }
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, chunks, days: D.length, errors: fullStatus.errors, lastError: fullStatus.lastError, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('manifest ' + r);
+    st.fullDone = req.id; saveState(st); log(`alpaca ignite ${req.id}: done`); return 'ok';
   } catch (e) { fullStatus.lastError = e.message; throw e; } finally { fullStatus.running = false; }
 }
 
