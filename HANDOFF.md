@@ -1485,3 +1485,4 @@ Research queue (one per session, FOREGROUND, log each):
   - 1-sec 'top 8 by premarket $ volume' subset looked great (+8/+39/+11%) but the ranking used premarket volume AFTER the ignition = look-ahead; causal $-volume flag is negative in 2025/26. Discarded.
   - Speed: buying 0 s vs 60 s after the ignition minute: +50% rate 26.5% vs 24.5% (small).
   - GBM on all ignitions (rk_ign_model.py, all choices on 2024): negative blind (-2.6/-5.7%).
+- 2026-12-07 14:40Z: Owner: social buzz is the missing factor. Built elis-social.js (live StockTwits logger for premarket movers, free API) so social data accrues from today; AltIndex (daily Reddit/StockTwits mentions since 2021) would give history if the Owner subscribes.
