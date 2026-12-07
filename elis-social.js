@@ -74,8 +74,8 @@ async function stGet(u) {
 async function idAt(ms, cache) {
   const key = new Date(ms).toISOString().slice(0, 13); if (cache[key]) return cache[key];
   let lo = 0, hi = 0, loT = 0, hiT = 0;
-  const probe = async id => { const j = await stGet(`${ST}/streams/symbol/SPY.json?max=${id}`); const m = j?.messages?.[0]; return m ? [m.id, Date.parse(m.created_at)] : null; };
-  const now = await probe(2e9); if (!now) return null; [hi, hiT] = now; lo = 1; loT = Date.parse('2010-01-01');
+  const probe = async id => { const j = await stGet(`${ST}/streams/symbol/SPY.json${id ? `?max=${id}` : ''}`); const m = j?.messages?.[0]; histStatus.lastProbe = m ? [id, m.id, m.created_at] : [id, 'none']; return m ? [m.id, Date.parse(m.created_at)] : null; };
+  const now = cache.now && Date.now() - cache.now[2] < 6 * 3600e3 ? cache.now : await probe(0).then(p => p && (cache.now = [...p, Date.now()])); if (!now) return null; hi = now[0]; hiT = now[1]; lo = 1; loT = Date.parse('2010-01-01');
   for (const [i, t] of Object.entries(cache.pts || {})) { const id = +i; if (t <= ms && t > loT) { lo = id; loT = t; } if (t >= ms && t < hiT) { hi = id; hiT = t; } }
   for (let k = 0; k < 9 && hi - lo > 2000; k++) {
     const guess = Math.round(lo + (hi - lo) * Math.min(0.98, Math.max(0.02, (ms - loT) / Math.max(1, hiT - loT))));
@@ -92,7 +92,7 @@ export async function sthistNow(log = () => {}) {
   Object.assign(histStatus, { id: req.id, running: true, total: req.items.length, done: Object.keys(S.out).length, error: '' });
   try {
     for (const [sym, ms] of req.items) {
-      const k = `${sym}|${ms}`; if (S.out[k]) continue;
+      const k = `${sym}|${ms}`; if (S.out[k] && !(S.out[k].length === 1 && S.out[k][0][0] === null && !S.retried?.[k])) continue; if (S.out[k]) (S.retried = S.retried || {})[k] = 1;
       const id = await idAt(ms, S.cache); let msgs = [];
       if (id) { let max = id;
         for (let p = 0; p < 1; p++) { const j = await stGet(`${ST}/streams/symbol/${sym}.json?max=${max}`); const m = (j?.messages || []).filter(x => Date.parse(x.created_at) <= ms);
