@@ -5,7 +5,7 @@
 // Buy premarket at 8:00 (limit last +1.5%, cancel if unfilled by 8:15), sell limit +20% (extended hours), else sell at 10:30.
 // Backtest after 1.5% slippage + 2% cost: +1.8% / +3.5% / +2.8% per trade in 2024 / 2025 / 2026 (32 / 31 / 22 trades);
 // best of ~900 variants tried, so part may be luck: this paper run is the real test.
-// Orders carry client_order_id elisq-YYYYMMDD-SYMBOL-*. Off switch: ELIS_ROCKET8=0.
+// Orders carry client_order_id elisq-YYYYMMDD-SYMBOL-*. OFF by default (Owner 2026-12-06 21:44: "stop building"); on only with ELIS_ROCKET8=1.
 import fs from 'node:fs';
 import path from 'node:path';
 import * as E from './elis.js';
@@ -13,7 +13,7 @@ import * as L from './elis-learn.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'rocket8-state.json');
 const BOOK = Number(process.env.ELIS_ROCKET8_BOOK || 3000), FRAC = 0.10, MAX_DAY = 3, GAP = 0.10, PREVOL = 2, TGT = 0.20, SLIP = 0.015;
-export const on = () => process.env.ELIS_ROCKET8 !== '0' && E.enabled() && E.BASE.includes('paper-api');
+export const on = () => process.env.ELIS_ROCKET8 === '1' && E.enabled() && E.BASE.includes('paper-api');
 export const status = { lastTick: '', error: '', lastScan: null, lastPublish: '' };
 const load = () => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { trades: [], days: {} }; } };
 const save = s => { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(SF + '.tmp', JSON.stringify(s)); fs.renameSync(SF + '.tmp', SF); } catch (e) { E.noteOut('rocket8 save failed: ' + e.message); } };
