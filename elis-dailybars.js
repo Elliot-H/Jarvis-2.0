@@ -577,7 +577,7 @@ async function databentoPop(req, st, log) {
   Object.assign(fullStatus, { id: req.id, running: true, done: chunks.length * 200, total: req.items.length, errors: 0 });
   const ts = r => Date.parse(r.ts_event || r.ts_recv || 0);
   const one = async ([s, d, T]) => {
-    const [tr, top, deep] = await Promise.all([DB.range('trades', s, T - 300e3, T, 60000), DB.range('bbo-1s', s, T - 120e3, T, 200), DB.range('mbp-10', s, T - 2000, T, 2000)]);
+    const [tr, top] = await Promise.all([DB.range('trades', s, T - 300e3, T, 60000), DB.range('bbo-1s', s, T - 120e3, T, 200)]), deep = (top || []).slice(-1);
     if (!tr || !tr.length) return null;
     const w = ms => tr.filter(t => ts(t) >= T - ms), sz = a => a.reduce((x, t) => x + (+t.size || 0), 0);
     const t1 = w(60e3), t5 = tr, big = tr.filter(t => +t.size >= 1000);
@@ -592,7 +592,7 @@ async function databentoPop(req, st, log) {
   try {
     for (let c0 = chunks.length * 200; c0 < req.items.length; c0 += 200) {
       const out = {}, group = req.items.slice(c0, c0 + 200);
-      for (let i = 0; i < group.length; i += 8) await Promise.all(group.slice(i, i + 8).map(async it => {
+      for (let i = 0; i < group.length; i += 16) await Promise.all(group.slice(i, i + 16).map(async it => {
         try { out[`${it[0]}|${it[1]}`] = await one(it); } catch (e) { fullStatus.errors++; fullStatus.lastError = `${it[0]} ${it[1]}: ${e.message}`.slice(0, 200); }
         fullStatus.done++;
       }));
