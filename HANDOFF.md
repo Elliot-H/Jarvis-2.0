@@ -1513,3 +1513,7 @@ Research queue (one per session, FOREGROUND, log each):
 - elis-support.js now OFF unless ELIS_SUPPORT=1. No trades were placed (first session would have been 12-08).
 - Rocket tail of Model 2 (orbx): reach 2x from the ORB entry 2-6% of trades in any filter (gap>=20/40%, rvol>=20/50, price<5); +50%/2x targets negative. FAIL.
 - Day-2 continuation (day 1 >= +50% closing in top 20% of range; buy day-2 open +1%; 2x target / -10% stop / day-2 close): -3.9/-4.1/-5.0/+2.3% per trade 2023-26, 2x within 3 days 3-10%. FAIL.
+- 2026-12-08 00:30Z MODEL 2 REVIEW (Owner: "review and correct model 2"); scripts tools/m2_*.py (run from /home/claude/rk):
+  - DATA BUG: 21% of gap-day rows have minute prices on a different split scale than the daily bars (minute open / daily prior close disagrees with the daily gap by > 3%). Those rows create fake gaps and fake +100-300% winners. EVERY minute-data study (rk_pop, rk_preign, rk_ign, rk_gap, rk_daystrats, orbx) must drop rows where |minute 9:30 open / (pc*(1+gap)) - 1| >= 3%.
+  - A first honest grid (16k variants, picked on 2024) looked strong (+1.5..+2.5R blind) but its profit came entirely from mismatched rows; on consistent rows the picked rule is -0.95/-1.36/-1.11R.
+  - Clean grid with realistic costs (0.5% entry slip, 0.25% extra on stop fills, 0.2% fees; 1,692 variants of price/$vol/rvol/gap/open-vs-premarket-high/OR size/ATH): 0 positive in all 3 years, 0 positive without the top 3 trades. VERDICT: the 5-min ORB on gap-ups has no edge; Model 2 cannot be corrected and stays OFF.
