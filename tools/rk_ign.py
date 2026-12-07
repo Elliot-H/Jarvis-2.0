@@ -5,16 +5,11 @@
 import pandas as pd, numpy as np, json, gzip, subprocess, sys, os, pickle
 sh = lambda p: subprocess.run(['git', '-C', '/tmp/er', 'show', f'FETCH_HEAD:{p}'], capture_output=True, check=True).stdout
 ID = sys.argv[1] if len(sys.argv) > 1 else 'ig1'
-cache = f'{ID}_raw.pkl'
-if os.path.exists(cache): G = pickle.load(open(cache, 'rb'))
-else:
-    m = json.loads(sh(f'elis/daily/full-{ID}.json')); G = {}
-    for k, n in enumerate(m['chunks']): G.update(json.loads(gzip.decompress(b''.join(sh(f'elis/daily/full-{ID}-c{k}.part{i}') for i in range(n)))))
-    pickle.dump(G, open(cache, 'wb'), protocol=5)
-print('ignitions', len(G), flush=True)
+m_ = json.loads(sh(f'elis/daily/full-{ID}.json'))
+
 UU = pd.read_pickle('rk_U.pkl')[['s', 'd', 'range20', 'logdv']].sort_values(['s', 'd'])
 UU[['r20', 'ldv']] = UU.groupby('s')[['range20', 'logdv']].shift(1); INFO = {(s, d): (r, l) for s, d, r, l in zip(UU.s, UU.d, UU.r20, UU.ldv)}; del UU
-N = pd.concat([pd.read_pickle('news.pkl')[['s', 't']], pd.read_pickle('an2_news.pkl')[['s', 't']]]); N['u'] = pd.to_datetime(N.t, utc=True).astype('int64') // 10**9
+N = pd.concat([pd.read_pickle('news.pkl')[['s', 't']], pd.read_pickle('an2_news.pkl')[['s', 't']]]); N['u'] = pd.to_datetime(N.t, utc=True).dt.as_unit('s').astype('int64')
 NT = {s: np.sort(g.u.values) for s, g in N.groupby('s')}; del N
 TG = (0.1, 0.2, 0.3, 0.5, 1.0); ST = (0.05, 0.1, 0.15, 0.25, 9)
 def exits(path, e, prefix, ex):
@@ -25,7 +20,12 @@ def exits(path, e, prefix, ex):
             a_t = at[0] if len(at) else 10**9; a_s = as_[0] if len(as_) else 10**9
             ex[f'{prefix}{int(tg*100)}_{int(st*100)}'] = tg if a_t < a_s else (-st if a_s < 10**9 else path[-1, 3] / e - 1)
 rows = []
-for key, v in G.items():
+def chunks():
+    for k, n in enumerate(m_['chunks']):
+        G = json.loads(gzip.decompress(b''.join(sh(f'elis/daily/full-{ID}-c{k}.part{i}') for i in range(n))))
+        yield from G.items()
+        del G
+for key, v in chunks():
     s, d = key.split('|'); pc = v['pc']; ign = v['ign']; mb = np.array(v['m'], float)
     if not len(mb) or pc <= 0: continue
     t_ign = ign // 60000                                   # minute index right after the ignition minute
