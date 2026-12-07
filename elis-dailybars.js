@@ -149,7 +149,7 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'alpaca_news') return alpacaNews(req, st, log);
   if (req.kind === 'alpaca_options') return alpacaOptions(req, st, log);
   if (req.kind === 'massive_optvol') return massiveOptVol(req, st, log);
-  if (req.kind === 'massive_elisopt') return massiveElisOpt(req, st, log);
+  if (req.kind === 'massive_elisopt' || req.kind === 'massive_popopt') return massiveElisOpt(req, st, log);
   if (req.kind === 'alpaca_min1') return alpacaMin1(req, st, log);
   if (req.kind === 'alpaca_min1d') return alpacaMin1d(req, st, log);
   if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
@@ -421,8 +421,15 @@ async function massiveElisOpt(req, st, log) {
   const chunks = st.fullId === req.id ? (st.fullChunks || []) : []; st.fullId = req.id; st.fullChunks = chunks;
   Object.assign(fullStatus, { id: req.id, running: true, done: chunks.length * 100, total: req.items.length, errors: 0 });
   const one = async ([s, d, px]) => {
-    const j = await get(`/v3/reference/options/contracts?underlying_ticker=${s}&as_of=${d}&contract_type=call&expiration_date.gte=${addDays(d, 21)}&expiration_date.lte=${addDays(d, 75)}&strike_price.gte=${(px * 0.95).toFixed(2)}&strike_price.lte=${(px * 1.15).toFixed(2)}&limit=1000`);
+    const pop = req.kind === 'massive_popopt';   // pop study: nearest weekly expiries, strikes at/above the trigger price, same-day minute bars only
+    const j = await get(`/v3/reference/options/contracts?underlying_ticker=${s}&as_of=${d}&contract_type=call&expiration_date.gte=${pop ? d : addDays(d, 21)}&expiration_date.lte=${addDays(d, pop ? 20 : 75)}&strike_price.gte=${(px * (pop ? 0.85 : 0.95)).toFixed(2)}&strike_price.lte=${(px * (pop ? 1.4 : 1.15)).toFixed(2)}&limit=1000`);
     const all = (j && j.results) || []; const pick = [];
+    if (pop) {
+      const exps = [...new Set(all.map(c => c.expiration_date))].sort().slice(0, 2);
+      for (const ex of exps) { const atE = all.filter(c => c.expiration_date === ex); for (const k of [0.9, 1.0, 1.1, 1.25]) { const c = atE.slice().sort((a, b) => Math.abs(a.strike_price - px * k) - Math.abs(b.strike_price - px * k))[0]; if (c && !pick.find(x => x.symbol === c.ticker)) pick.push({ symbol: c.ticker, strike: c.strike_price, exp: ex, k }); } }
+      await Promise.all(pick.map(async x => { const mj = await get(`/v2/aggs/ticker/${x.symbol}/range/1/minute/${d}/${d}?adjusted=false&limit=50000`); x.min = ((mj && mj.results) || []).map(b => [b.t, b.o, b.h, b.l, b.c, b.v, b.vw]); }));
+      return pick;
+    }
     for (const target of [30, 60]) {
       const exps = [...new Set(all.map(c => c.expiration_date))].filter(e => e >= addDays(d, target - 7)).sort(); const ex = exps[0]; if (!ex) continue;
       const atE = all.filter(c => c.expiration_date === ex);
