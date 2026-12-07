@@ -1446,3 +1446,12 @@ Research queue (one per session, FOREGROUND, log each):
 - Model rk_gbm15 (target x2_3, walk-forward, sets 1 and 11). Top-20 alerts per year: peak ≥ +100% next day only 0–10%; most years 0–5%.
 - Trades (4% cost): buy next open, sell 2x or same-day close; and buy at close, sell next day 2x/close. Nearly all cells negative (2024 and 2026 all negative; 2025 mixed). Causal gate + 2x-or-day-3: negative except 2025.
 - Verdict: FAIL. Daily data can't see same-day pops in advance; they are news-driven. Next: intraday ignition (1-min bars + news timestamp), buy after the first leg, sell into the pop.
+
+## 2026-12-07 03:10Z: MINUTE-DATA POP STUDY (Owner: "get into the micro data, read the chart, build-up, volume, news")
+- New data job `alpaca_min1d` (elis-dailybars.js): multi-symbol 1-min SIP bars per date, 08:00-21:00Z, [utcMin,o,h,l,c,v,trades]; ~10 min per 30k stock-days. Requests: pm1 = all +30% days 2024-26 + 15% sample of +15..30% days (33,246; rk_pop_items.pkl, weights); pm2 = 30k random normal days (w ~106; rk_pop_ctrl.pkl); pm3 = every gap-up >= 8% day not yet fetched (21,352; rk_gap_items.pkl). Local arrays: elis-gbm/pm{1,2,3}_arr.pkl.
+- Scripts (tools/): rk_pop.py (trigger = first regular minute >= +15/30/50% over prior close; features at that minute; exits grid, trailing, first-pullback flag break), rk_pop_model.py (walk-forward GBM), rk_pre.py (premarket-only model on all days), rk_gap.py (premarket model on all gap >= 8% days, complete).
+- Results (test years 2025, 2026 unseen; 1% slippage + 2% cost):
+  - The tell exists for ODDS: top-scored +15% triggers run another +50% ~24% of the time vs 4% base; +30% triggers 23-34% vs 10-11%; gappers 18-24% vs 5%. Consistent in both years. Key features: premarket high, trades in last 5 min, 5-min momentum, time of day, gap, news recency.
+  - But NOT for PROFIT: every entry (chase at +15/30/50%, 20 target/stop combos, trailing stops, first-pullback flag breaks, buy-the-open on gappers) averages about -1% to -5% per trade; isolated positive cells don't repeat across years.
+  - Fading pops (short at +30/50%, cover at close/day 1/day 3, stops 20-50%, 3% cost): about -3% to +2%; not consistent.
+- Verdict: no accurate pop formula from price, volume, trades and our news timestamps. Only remaining lever: faster news (wire press releases within seconds), which earlier tests showed our feeds lack.
