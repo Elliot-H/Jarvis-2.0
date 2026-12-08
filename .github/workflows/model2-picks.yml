@@ -4,6 +4,8 @@ name: Elis Model 2 picks
 # (read by elis-model2.js on the server at 9:31) plus a dated copy.
 on:
   schedule:
+    - cron: '17 23 * * 1-5'   # evening, after the server's closing bars (GitHub drops some scheduled runs, so 4 tries)
+    - cron: '47 1 * * 2-6'
     - cron: '41 11 * * 1-5'
     - cron: '23 12 * * 1-5'
   workflow_dispatch:
