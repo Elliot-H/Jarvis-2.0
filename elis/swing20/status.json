@@ -1,12 +1,12 @@
 {
- "at": "2026-12-08T14:09:04.340Z",
+ "at": "2026-12-08T14:39:04.611Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2900.44,
-  "cash": 2020.65,
+  "equity": 2893.67,
+  "cash": 1620.53,
   "realized": 31.07,
-  "unrealized": -130.63,
+  "unrealized": -137.4,
   "closed": 2,
   "right": 2,
   "rightPct": 100,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 36.64,
+    "px": 36.485,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 311.61,
+    "px": 313.67,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
@@ -33,7 +33,7 @@
     "sym": "ASST",
     "qty": 19,
     "fill": 15.229999,
-    "px": 10.295,
+    "px": 10.11,
     "tp": 16.25,
     "stop": 9.9,
     "exitDay": "2026-12-30"
@@ -42,10 +42,19 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 52.53,
+    "px": 52.905,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
+   },
+   {
+    "sym": "INIO",
+    "qty": 28,
+    "fill": 14.29,
+    "px": 14.05,
+    "tp": 15.72,
+    "stop": 10.72,
+    "exitDay": "2026-12-21"
    }
   ]
  },
@@ -164,6 +173,25 @@
    "exitPx": 65.79,
    "pnl": 16.8,
    "closedDay": "2026-12-07"
+  },
+  {
+   "v": "P",
+   "sym": "INIO",
+   "p": 0.733,
+   "signal": "2026-12-07",
+   "entryDay": "2026-12-08",
+   "qty": 28,
+   "refPx": 14.300000190734863,
+   "tpPct": 0.1,
+   "hold": 10,
+   "status": "open",
+   "why": "",
+   "exitDay": "2026-12-21",
+   "entryId": "fb6c0806-4154-4889-ba1e-5a829d61dc61",
+   "fill": 14.29,
+   "stopPx": 10.72,
+   "tpPx": 15.72,
+   "ocoId": "1cdc87dd-4797-4b8f-8946-98b57d0723bd"
   }
  ],
  "picks": {
@@ -569,7 +597,8 @@
    ],
    "scored": 1348,
    "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
-   "at": "2026-12-08T12:00:49.223Z"
+   "at": "2026-12-08T12:00:49.223Z",
+   "entered": true
   }
  },
  "shadow": {
@@ -607,7 +636,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-08T14:09:03.798Z",
+  "lastTick": "2026-12-08T14:39:03.967Z",
   "dry": {
    "signal": "2026-12-07",
    "candidates": 1348,
@@ -695,7 +724,7 @@
     "siRows": 290818
    }
   },
-  "lastPublish": "2026-12-08T13:39:05.961Z ok"
+  "lastPublish": "2026-12-08T14:09:06.189Z ok"
  },
  "rules": {
   "P": {
@@ -711,7 +740,7 @@
   }
  },
  "busy": true,
- "busySince": 1796738943598,
+ "busySince": 1796740743749,
  "dataJob": {
   "id": "",
   "running": false,
