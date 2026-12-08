@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T14:44:03.588Z",
+ "at": "2026-12-08T14:52:38.439Z",
  "book": {
   "start": 3000,
   "equity": 3000,
@@ -13,24 +13,24 @@
    "sell": null,
    "n": 0
   },
-  "skipped": 1
+  "skipped": 2
  },
  "check": {
   "options_approved_level": 3,
   "options_trading_level": 3,
-  "options_buying_power": "102128.15",
+  "options_buying_power": "102121.1",
   "spy": {
-   "contract": "SPY270108C00724000",
+   "contract": "SPY270108C00726000",
    "q": {
-    "bid": 15.56,
-    "ask": 15.67,
-    "mid": 15.615,
+    "bid": 14.78,
+    "ask": 15.34,
+    "mid": 15.059999999999999,
     "feed": "indicative",
-    "t": "2026-12-08T14:44:01.638438045Z"
+    "t": "2026-12-08T14:52:36.967904673Z"
    }
   },
   "contractsApi": "ok",
-  "at": "2026-12-08T14:44:03.588Z"
+  "at": "2026-12-08T14:52:38.439Z"
  },
  "status": {
   "lastTick": "",
@@ -38,19 +38,19 @@
   "check": {
    "options_approved_level": 3,
    "options_trading_level": 3,
-   "options_buying_power": "102128.15",
+   "options_buying_power": "102121.1",
    "spy": {
-    "contract": "SPY270108C00724000",
+    "contract": "SPY270108C00726000",
     "q": {
-     "bid": 15.56,
-     "ask": 15.67,
-     "mid": 15.615,
+     "bid": 14.78,
+     "ask": 15.34,
+     "mid": 15.059999999999999,
      "feed": "indicative",
-     "t": "2026-12-08T14:44:01.638438045Z"
+     "t": "2026-12-08T14:52:36.967904673Z"
     }
    },
    "contractsApi": "ok",
-   "at": "2026-12-08T14:44:03.588Z"
+   "at": "2026-12-08T14:52:38.439Z"
   },
   "lastPublish": "",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
@@ -72,6 +72,23 @@
    "strike": 65,
    "exp": "2027-01-08",
    "why": "MSTR270108C00065000 spread 15% of mid"
+  },
+  {
+   "sym": "INIO",
+   "entryDay": "2026-12-08",
+   "stockFill": 14.29,
+   "status": "skipped",
+   "q0": {
+    "bid": 0.22,
+    "ask": 3.15,
+    "mid": 1.685,
+    "feed": "indicative",
+    "t": "2026-12-08T14:45:38.57561699Z"
+   },
+   "contract": "INIO270115C00015000",
+   "strike": 15,
+   "exp": "2027-01-15",
+   "why": "INIO270115C00015000 spread 174% of mid"
   }
  ],
  "quotes": [
@@ -86,6 +103,18 @@
     "t": "2026-12-07T14:45:58.925389588Z"
    },
    "why": "MSTR270108C00065000 spread 15% of mid"
+  },
+  {
+   "at": "2026-12-08T14:45:52.993Z",
+   "sym": "INIO270115C00015000",
+   "q": {
+    "bid": 0.22,
+    "ask": 3.15,
+    "mid": 1.685,
+    "feed": "indicative",
+    "t": "2026-12-08T14:45:38.57561699Z"
+   },
+   "why": "INIO270115C00015000 spread 174% of mid"
   }
  ]
 }
