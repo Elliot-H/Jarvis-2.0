@@ -154,6 +154,12 @@ export async function fullNow({ log = () => {}, par = 8 } = {}) {
   if (req.kind === 'alpaca_min1d') return alpacaMin1d(req, st, log);
   if (req.kind === 'databento_pop') return databentoPop(req, st, log);
   if (req.kind === 'alpaca_ignite') return alpacaIgnite(req, st, log);
+  if (req.kind === 'alpaca_assets') { const E = await import('./elis.js');   // shortability snapshot: {SYM: [shortable, easy_to_borrow, marginable]} for all active US equities
+    const list = await E.api(E.BASE, '/v2/assets?status=active&asset_class=us_equity'), out = {};
+    for (const x of list || []) out[x.symbol] = [x.shortable ? 1 : 0, x.easy_to_borrow ? 1 : 0, x.marginable ? 1 : 0];
+    const r = await L.publish(`elis/daily/full-${req.id}.json`, JSON.stringify({ id: req.id, n: Object.keys(out).length, assets: out, at: new Date().toISOString() })); if (r !== 'ok') throw new Error('publish ' + r);
+    st.fullDone = req.id; saveState(st); log(`alpaca assets ${req.id}: ${Object.keys(out).length}`); return 'ok';
+  }
   if (req.kind === 'massive_probe') {   // fetch a few Massive paths and publish the first part of each answer (plan checks)
     const out = {};
     for (const p of req.paths || []) { try { const j = await get(p); out[p] = JSON.stringify(j).slice(0, 3000); } catch (e) { out[p] = 'ERROR ' + e.message; } }
