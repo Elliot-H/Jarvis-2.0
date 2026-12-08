@@ -4,6 +4,8 @@ name: Rocket alerts
 # publish elis/rocket/picks.json (read by elis-rocket.js on the server) and a dated copy.
 on:
   schedule:
+    - cron: '17 23 * * 1-5'
+    - cron: '47 1 * * 2-6'
     - cron: '41 11 * * 1-5'
     - cron: '23 12 * * 1-5'
   workflow_dispatch:
