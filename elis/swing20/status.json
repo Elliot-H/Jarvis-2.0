@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T02:55:58.702Z",
+ "at": "2026-12-08T03:11:06.950Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -586,7 +586,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-08T02:55:58.143Z",
+  "lastTick": "2026-12-08T03:11:06.425Z",
   "dry": {
    "signal": "2026-12-07",
    "candidates": 1348,
@@ -650,14 +650,14 @@
     },
     {
      "s": "NVDA",
-     "p": 0.718,
-     "big": 0.549,
+     "p": 0.715,
+     "big": 0.553,
      "reg": 0,
-     "combo": 2.462,
+     "combo": 2.5,
      "c": 130.8699951171875,
      "vol20": 0.0866,
-     "t15": 0.621,
-     "t10": 0.632
+     "t15": 0.619,
+     "t10": 0.633
     }
    ],
    "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
@@ -665,15 +665,16 @@
     "si": [
      {
       "s": "NVDA",
-      "p": 0.609,
-      "big": 0.526,
+      "p": 0.602,
+      "big": 0.552,
       "c": 130.8699951171875,
       "vol20": 0.0866
      }
     ],
     "siRows": 290818
    }
-  }
+  },
+  "lastPublish": "2026-12-08T03:10:08.118Z github 409"
  },
  "rules": {
   "P": {
@@ -689,12 +690,12 @@
   }
  },
  "busy": true,
- "busySince": 1796698557937,
+ "busySince": 1796699466229,
  "dataJob": {
-  "id": "",
-  "running": false,
-  "done": 0,
-  "total": 0,
+  "id": "sq2",
+  "running": true,
+  "done": 392,
+  "total": 720,
   "errors": 0,
   "lastError": ""
  },
