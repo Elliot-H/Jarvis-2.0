@@ -1426,7 +1426,8 @@ function investTick() {
     return deliver("Would you like an update on today's investments, sir?", 'Jarvis', true);
   }
   if (v.eod && !v.eodSent && mins >= INVEST_EOD_MIN && mins < INVEST_EOD_MIN + 120) { v.eodSent = true; saveState(); return deliver(`End of day, sir. ${investSummary(true)}`, 'Elis'); }
-  if (v.asked && !v.eod && !v.declined && !v.reasked && !(state.pendingQ?.type === 'invest' && Date.now() - state.pendingQ.at < 10 * 60e3)) { v.declined = true; saveState(); }   // no answer counts as 'not now'
+  // No answer to the morning question counts as 'not now': he is asked again when he leaves work.
+  if (v.asked && !v.eod && !v.declined && !v.reasked && !(state.pendingQ?.type === 'invest' && Date.now() - state.pendingQ.at < 10 * 60e3)) { v.declined = true; saveState(); }
   const leftShop = state.departed && placeKey(state.departed.place) === 'shop' && Date.now() - state.departed.at < 30 * 60e3;
   if (v.declined && !v.reasked && !pending && mins >= 780 && (leftShop || mins >= INVEST_REASK_MIN) && mins < 1260) {
     v.reasked = true; state.pendingQ = { type: 'invest', at: Date.now(), again: true }; saveState();
