@@ -62,7 +62,7 @@ async function tick() {
           const elisHeld = new Set((SW.state().lots || []).filter(l => ['open', 'pending'].includes(l.status)).map(l => l.sym));
           const recent = new Set(S.trades.filter(t => t.status !== 'skipped' && Date.parse(date) - Date.parse(t.entryDay) < 30 * 86400e3).map(t => t.sym));
           let slots = PER_MONTH - used; S.days[date].alerts = (P.alerts || []).length; S.days[date].slots = slots;
-          if (process.env.ELIS_ROCKET_TRADE === '0') { slots = 0; S.days[date].mode = 'watch only (ELIS_ROCKET_TRADE=0)'; }
+          if (process.env.ELIS_ROCKET_TRADE !== '1') { slots = 0; S.days[date].mode = 'watch only (2026-12-08 review: no honest edge; new buys only with ELIS_ROCKET_TRADE=1)'; }   // open lots are still managed below
           const openNow = S.trades.filter(t => ['open', 'pending', 'selling'].includes(t.status)).length; slots = Math.min(slots, MAX_OPEN - openNow);
           for (const a of (P.alerts || []).filter(x => x.strong).sort((x, y) => y.score - x.score)) {
             if (slots <= 0) break;
