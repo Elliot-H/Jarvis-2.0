@@ -141,6 +141,7 @@ async function tick() {
     }
     await manage(S, date, now);
     const eq = book(S).equity; S.peak = Math.max(S.peak || R_.book, eq); S.maxDrop = Math.max(S.maxDrop || 0, 1 - eq / S.peak);
+    S.daily = { ...(S.daily || {}), [date]: eq };
     status.error = '';
   } catch (e) { status.error = e.message; } finally { save(S); }
 }
@@ -158,5 +159,11 @@ export function start() {
   return true;
 }
 export const state = () => load();
+// for the Jarvis ELIS panel (sent with Model 1's HUD message)
+export function hudInfo() {
+  const S = load(), B = book(S), days = Object.keys(S.daily || {}).sort();
+  return { on: on(), start: R_.book, equity: B.equity, lifetime: r2(B.equity - R_.book), open: S.trades.filter(t => ['open', 'pending', 'selling'].includes(t.status)).map(t => t.sym),
+    closed: B.closed, doubles: B.doubles, wins: B.wins, avgPct: B.avgPct, verdict: B.verdict, series: days.map(d => ({ d, cum: r2(S.daily[d] - R_.book) })) };
+}
 export const _tick = () => tick();
 export const summaryText = () => { const b = book(); return `Model 2: book $${b.equity} (start $${b.start}), ${b.open} open, ${b.closed} closed, ${b.doubles} hit 2x, avg ${b.avgPct ?? '-'}% per trade, worst drop ${b.worstDropPct}%. ${b.verdict}.`; };

@@ -1,4 +1,5 @@
 // node tests/elis-wave.test.mjs — Wave strategy: rank() + a full simulated day against a fake Alpaca (no network).
+process.env.ELIS_PHONE = '1';   // this test checks the phone messages
 process.env.ALPACA_KEY_ID = 'PKTEST'; process.env.ALPACA_SECRET = 'x'.repeat(40); process.env.ELIS_STRATEGIES = 'wave';
 const E = await import('../elis.js'), WV = await import('../elis-wave.js');
 const assert = (c, m) => { if (!c) { console.error('FAIL', m); process.exit(1); } };

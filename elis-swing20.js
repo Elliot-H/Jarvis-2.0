@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as E from './elis.js';
+import * as M2 from './elis-model2.js';
 import * as DB from './elis-dailybars.js';
 import * as L from './elis-learn.js';
 import zlib from 'node:zlib';
@@ -456,7 +457,7 @@ async function sendHud(S) {
     const days = Object.keys(S.daily).sort(), prev = days.filter(d => d < date).at(-1), today = B.equity - (prev ? S.daily[prev] : BOOK_START);
     const msg = { type: 'elis', mode: E.mode(), book: true, start: BOOK_START, equity: B.equity, today: Math.round(today * 100) / 100, lifetime: Math.round((B.equity - BOOK_START) * 100) / 100,
       right: B.right, closed: B.closed, rightPct: B.rightPct, open: B.open.map(o => o.sym), cash: B.cash, rule: `+daily swing (2-12%) / -${VERS.P.stop * 100}% / 20d`,
-      series: days.map(d => ({ d, cum: Math.round((S.daily[d] - BOOK_START) * 100) / 100 })) };
+      series: days.map(d => ({ d, cum: Math.round((S.daily[d] - BOOK_START) * 100) / 100 })), m2: (() => { try { return M2.hudInfo(); } catch { return null; } })() };
     lastMsg = msg; E.hudSend(msg);
   } catch (e) { E.noteOut('swing20 hud: ' + e.message); }
 }
