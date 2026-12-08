@@ -1534,3 +1534,5 @@ Research queue (one per session, FOREGROUND, log each):
   - Elis Model 1: checked, tools/honest.py already fixes this shift (line 10-14) before building labels/returns. Only the Rocket rk_* and Model 2 studies missed it.
   - Re-checks with fixed dates: Model 2 rule -0.01/-0.01/-0.26R (w/o top3 negative) -> still OFF. Perfect Storm premarket model (prior-day features from PXf): top 12/yr 2x 0-17%, +50% 8-42% -> no laser-sharp tell. (A first run with shifted features showed 67-100% 2x: pure leak.)
   - Clean census rule B (v1 only, no joins) is internally consistent; unaffected except DST-transition days.
+- 2026-12-08 02:20Z PERFECT STORM PASS BAR (Owner): peak outcome distribution of picks must look like 3x+ 50% / 2x-3x 20% / +50-99% 10% / +20-49% 5% / +5-19% 3% / 0-4% 2% / never up 10%. Current best (premarket ignition model, top 2/month, 2025-26 blind, 48 picks): 10/8/21/27/10/6/17%.
+  - Stepped exits replayed minute by minute on those 48 picks (thirds at +20/+50/2x, trails 25-30%, all at +20%; stop -10%): avg -2.0..+0.4% per trade, 65-77% losers, 2025 positive / 2026 negative. Premarket swings hit the -10% stop before the run. No fix via exits.
