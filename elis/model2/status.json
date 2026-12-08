@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T15:22:39.632Z",
+ "at": "2026-12-08T15:27:27.292Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -31,7 +31,7 @@
   "lastTick": "",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-08T15:22:26.534Z github 409"
+  "lastPublish": "2026-12-08T15:27:14.193Z github 409"
  },
  "trades": [],
  "days": {
