@@ -82,7 +82,7 @@ async function tick() {
         if (t.status === 'pending') {
           const o = await E.api(E.BASE, `/v2/orders/${t.orderId}`);
           if (o.status === 'filled') { t.fill = +o.filled_avg_price; t.qty = +o.filled_qty; t.peak = t.fill; t.status = 'open';
-            await E.tellOut(`Rocket BUY ${t.sym}`, `${t.qty} sh at $${t.fill} (paper, Rocket book, 10%). Patient plan: sells at 3x ($${r2(t.fill * TARGET)}) or after ${MAX_HOLD} trading days; no stop.`); }
+            await E.tellOut(`Perfect Storm BUY ${t.sym}`, `${t.qty} sh at $${t.fill} (paper, Rocket book, 10%). Patient plan: sells at 3x ($${r2(t.fill * TARGET)}) or after ${MAX_HOLD} trading days; no stop.`); }
           else if (['canceled', 'expired', 'rejected'].includes(o.status)) { t.status = 'skipped'; t.why = 'buy ' + o.status; }
         } else if (t.status === 'open') {
           const px = await lastPrice(t.sym); if (!px) continue;
@@ -97,7 +97,7 @@ async function tick() {
           const o = await E.api(E.BASE, `/v2/orders/${t.exitId}`);
           if (o.status === 'filled') { t.exitPx = +o.filled_avg_price; t.status = 'closed'; t.closedDay = date;
             const pct = (t.exitPx / t.fill - 1) * 100;
-            await E.tellOut(`Rocket SOLD ${t.sym}`, `${t.why}: $${t.fill} -> $${t.exitPx} (${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%, best price $${r2(t.peak)}). Rocket book $${book(S).equity}.`); }
+            await E.tellOut(`Perfect Storm SOLD ${t.sym}`, `${t.why}: $${t.fill} -> $${t.exitPx} (${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%, best price $${r2(t.peak)}). Rocket book $${book(S).equity}.`); }
           else if (['canceled', 'expired', 'rejected'].includes(o.status)) { t.status = 'open'; delete t.exitId; }
         }
       } catch (e) { E.noteOut(`rocket ${t.sym}: ${e.message}`); }

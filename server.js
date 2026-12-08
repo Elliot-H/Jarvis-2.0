@@ -1413,7 +1413,7 @@ function investSummary(eod = false) {
   if (closed.length) parts.push(`${closed.length} closed today: ${closed.map(l => `${l.sym} ${l.exitPx >= l.fill ? '+' : ''}${((l.exitPx / l.fill - 1) * 100).toFixed(1)}%`).join(', ')}.`);
   if (!eod && near.length) parts.push(`${near.length} ${near.length === 1 ? 'is' : 'are'} close to target and may close today (${near.map(o => o.sym).join(', ')}).`);
   parts.push(`Account ${money(bk.equity)}, ${bk.closed} closed so far, ${bk.right} right.`);
-  try { const rs = elisRocket.state(), rb = elisRocket.book(rs), rt = (rs.trades || []).filter(t => t.status === 'open'); if (rt.length) parts.push(`Rocket holds ${rt.map(t => t.sym).join(', ')}, book ${money(rb.equity ?? rb.cash ?? 0)}.`); } catch {}
+  try { const rs = elisRocket.state(), rb = elisRocket.book(rs), rt = (rs.trades || []).filter(t => t.status === 'open'); if (rt.length) parts.push(`Perfect Storm holds ${rt.map(t => t.sym).join(', ')}, book ${money(rb.equity ?? rb.cash ?? 0)}.`); } catch {}
   return parts.join(' ');
 }
 function investTick() {
