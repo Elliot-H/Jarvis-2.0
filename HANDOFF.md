@@ -1561,3 +1561,10 @@ Research queue (one per session, FOREGROUND, log each):
   - Choose 2022-24, blind 2025-26: [age >= 587 d, price < $1.56, vol20 >= 5.4%] -> 2025 blind +17.1%, 2026 blind -9.6% (2026 negative every month, real). FAIL on 2026.
   - Choose 2022-24 + 2026, blind 2025: PERFECT STORM v1 = days-to-cover >= 5.3 & market cap < ~$485M & float >= 74% of shares & 20-day volatility >= 6% & listed 3.5-9.2 years. Per trade +21.4/+24.3/+23.1/+18.5(blind)/+6.3%; w/o top3 +18.4/+21.6/+21.5/+17.4/+4.6%; 777 trades (~13/month); outcome: 2x 23%, +50-89% 5%, +20-49% 11%, 0-19% 13%, lost 0-14% 11%, 15-29% 3%, stop 34%; avg +17.8%.
   - Caveats: float flag uses the current fl1 snapshot (mild look-ahead; without it 2026 = 0.0%); only 2025 truly blind; 2026 weaker. Presented to the Owner; not built.
+
+## 2026-12-08 05:30Z: ELIS MODEL 2 = 2X HUNTER (Owner OK 22:54 ET: "Ugh ok")
+- elis-model2.js (server, paper, own $3,000 book, on unless ELIS_MODEL2=0), tools/model2_live.py (picks from elis-reports data; validated: identical picks to the backtest on 2025-04-11/04-22/05-02), .github/workflows/model2-picks.yml (weekdays 11:41/12:23 UTC, publishes elis/model2/picks.json + dated copy).
+- Trade: 9:31-11:00 once a day, market buy 5% of book equity capped at 2% of dv50 and cash, skip held symbols, max 30 open; on fill an Alpaca OCO (GTC) limit 2x / stop -30%; at 15:50 counts trading days, after 60 cancels the OCO (checks no leg filled) and sells at market. tellOut on buy/sell. Status /elis-report `model2`, published elis/model2/status.json; elis_status reports model1/model2/model3.
+- Test: tests/elis-model2.test.mjs (picks, sizing/cap, OCO prices, 2x fill, stop fill, 60-day exit) PASSED. Unverified live: Alpaca OCO acceptance for small caps (sub-$1 price precision), Actions run of model2_live.py (needs ~5-10 min, pandas only).
+- First live picks: 2026-12-07 close -> 0 setups (30 stocks up 10%+ in range, none passed all flags).
+- elis-support.js stays OFF (ELIS_SUPPORT=1 only).
