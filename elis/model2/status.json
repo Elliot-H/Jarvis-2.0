@@ -1,0 +1,37 @@
+{
+ "at": "2026-12-08T04:01:18.111Z",
+ "rules": {
+  "book": 3000,
+  "frac": 0.05,
+  "dvCap": 0.02,
+  "target": 2,
+  "stop": 0.3,
+  "holdDays": 60,
+  "maxOpen": 30,
+  "pass": {
+   "trades": 50,
+   "avgPct": 5,
+   "maxDrop": 40
+  }
+ },
+ "book": {
+  "start": 3000,
+  "cash": 3000,
+  "equity": 3000,
+  "open": 0,
+  "closed": 0,
+  "wins": 0,
+  "doubles": 0,
+  "avgPct": null,
+  "worstDropPct": 0,
+  "verdict": "testing: 0/50 trades"
+ },
+ "status": {
+  "lastTick": "",
+  "error": "",
+  "picksDate": "",
+  "lastPublish": "2026-12-08T04:01:04.917Z github 409"
+ },
+ "trades": [],
+ "days": {}
+}
