@@ -1,9 +1,9 @@
 {
- "at": "2026-12-08T14:24:03.664Z",
+ "at": "2026-12-08T14:39:03.858Z",
  "book": {
   "start": 3000,
   "cash": 2382.23,
-  "equity": 3091.28,
+  "equity": 3089.72,
   "open": 2,
   "closed": 0,
   "wins": 0,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-08T14:23:03.885Z",
+  "lastTick": "2026-12-08T14:38:04.057Z",
   "error": "",
-  "picksDate": "",
-  "lastPublish": "2026-12-08T14:09:05.403Z ok"
+  "picksDate": "2026-12-07",
+  "lastPublish": "2026-12-08T14:24:06.462Z ok"
  },
  "trades": [
   {
@@ -45,7 +45,7 @@
    "orderId": "ac0d6a56-ff4c-4206-9d54-03fa1b3b2032",
    "fill": 3.882949,
    "peak": 5.01,
-   "last": 5.005
+   "last": 4.985
   }
  ],
  "days": {
@@ -53,6 +53,12 @@
    "at": "2026-12-07T14:31:55.968Z",
    "alerts": 6,
    "slots": 2
+  },
+  "2026-12-08": {
+   "at": "2026-12-08T14:31:03.951Z",
+   "alerts": 4,
+   "slots": 0,
+   "mode": "watch only (2026-12-08 review: no honest edge; new buys only with ELIS_ROCKET_TRADE=1)"
   }
  },
  "alerts": [
@@ -91,6 +97,30 @@
    "s": "STAK",
    "score": 0.1178,
    "close": 2.640000104904175
+  },
+  {
+   "d": "2026-12-07",
+   "s": "AMRO",
+   "score": 0.3699,
+   "close": 6.75
+  },
+  {
+   "d": "2026-12-07",
+   "s": "CD",
+   "score": 0.1927,
+   "close": 4.989999771118164
+  },
+  {
+   "d": "2026-12-07",
+   "s": "PUSA",
+   "score": 0.1212,
+   "close": 1.6399999856948853
+  },
+  {
+   "d": "2026-12-07",
+   "s": "XTND",
+   "score": 0.121,
+   "close": 2.450000047683716
   }
  ]
 }
