@@ -3,7 +3,8 @@
 // sold when Elis sells the stock averaged +7 / +3 / +9% per trade at 2% fill cost each way, but ~0% at 5%. Fill cost decides it, so this
 // sleeve's main job is to MEASURE real fills: every quote (bid/ask/mid) and fill is logged.
 // Rules: when Elis swing20 buys a stock, buy 1 call on it at 9:45 ET (expiry 25-50 days out, strike nearest the price; bid > 0 and
-// spread <= 10% of mid, else skip and log why). Limit at mid, one reprice halfway to the ask after 2 min, cancel after 10 min.
+// spread <= 10% of mid, else skip and log why; 2026-12-08: on the estimated (indicative) feed a 10-40% spread is tried anyway as a
+// 'probe' at the mid, because those quotes look wider than the real market; probe fills show what the real cost is). Limit at mid, one reprice halfway to the ask after 2 min, cancel after 10 min.
 // Sell when Elis's stock lot closes (limit at mid, market at 15:50 if unfilled), when the call reaches +100%, or 3 trading days before expiry.
 // Virtual book: $3,000, each trade counts as 5% of the book (the backtest sizing); the real paper order is always 1 contract.
 // Orders carry client_order_id elisx-YYYYMMDD-SYMBOL-*, so no other Elis code sees them.
@@ -14,7 +15,7 @@ import * as SW from './elis-swing20.js';
 import * as L from './elis-learn.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'options-state.json');
-const BOOK = Number(process.env.ELIS_OPT_BOOK || 3000), FRAC = Number(process.env.ELIS_OPT_FRAC || 0.05), MAXSPREAD = 0.10;
+const BOOK = Number(process.env.ELIS_OPT_BOOK || 3000), FRAC = Number(process.env.ELIS_OPT_FRAC || 0.05), MAXSPREAD = 0.10, PROBE_MAX = Number(process.env.ELIS_OPT_PROBE_MAX || 0.40);
 export const on = () => process.env.ELIS_OPTIONS !== '0' && E.enabled() && E.BASE.includes('paper-api');
 export const status = { lastTick: '', error: '', check: null, lastPublish: '' };
 const load = () => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { trades: [], quotes: [] }; } };
@@ -38,8 +39,9 @@ async function chooseCall(sym, px, date) {
   const c = cs.filter(x => x.expiration_date === exp).sort((a, b) => Math.abs(a.strike_price - px) - Math.abs(b.strike_price - px))[0];
   const q = await quote(c.symbol); if (!q) return { why: `no quote for ${c.symbol} (${status.lastQuoteError || 'empty'})`, c };
   if (!(q.bid > 0)) return { why: `${c.symbol} bid is 0`, c, q };
-  const spread = (q.ask - q.bid) / q.mid; if (spread > MAXSPREAD) return { why: `${c.symbol} spread ${(spread * 100).toFixed(0)}% of mid`, c, q };
-  return { c, q, exp };
+  const spread = (q.ask - q.bid) / q.mid, probe = spread > MAXSPREAD && q.feed === 'indicative' && spread <= PROBE_MAX;
+  if (spread > MAXSPREAD && !probe) return { why: `${c.symbol} spread ${(spread * 100).toFixed(0)}% of mid`, c, q };
+  return { c, q, exp, probe };
 }
 export function book(S = load()) {
   let eq = BOOK; const closed = S.trades.filter(t => t.status === 'closed');
@@ -72,7 +74,7 @@ async function tick() {
     if (now.min >= 9 * 60 + 45 && now.min < 15 * 60) for (const l of lots.filter(l => l.entryDay === date && ['open', 'pending'].includes(l.status))) {
       if (S.trades.some(t => t.sym === l.sym && t.entryDay === date)) continue;
       const t = { sym: l.sym, entryDay: date, stockFill: l.fill || l.refPx, status: 'skipped' }; S.trades.push(t);
-      try { const ch = await chooseCall(l.sym, l.fill || l.refPx, date); t.q0 = ch.q; t.contract = ch.c?.symbol; t.strike = ch.c ? +ch.c.strike_price : null; t.exp = ch.exp || ch.c?.expiration_date;
+      try { const ch = await chooseCall(l.sym, l.fill || l.refPx, date); t.q0 = ch.q; t.contract = ch.c?.symbol; t.strike = ch.c ? +ch.c.strike_price : null; t.exp = ch.exp || ch.c?.expiration_date; if (ch.probe) t.probe = true;
         S.quotes.push({ at: new Date().toISOString(), sym: t.contract || l.sym, q: ch.q || null, why: ch.why || 'ok' });
         if (ch.why) { t.why = ch.why; E.noteOut(`options ${l.sym}: skipped, ${ch.why}`); continue; }
         t.limit = r2(ch.q.mid); t.qty = 1; t.status = 'pending'; await placeBuy(S, t, date);
