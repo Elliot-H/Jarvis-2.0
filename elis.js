@@ -394,6 +394,7 @@ export const _tick = () => tick();
 // shared with elis-wave.js
 export { api, BASE, DATA, riskOk };
 // Owner 2026-12-07: no trading alerts to the phone; everything shows on the Jarvis ELIS panel. ELIS_PHONE=1 turns phone alerts back on.
-export const tellOut = (t, b) => (process.env.ELIS_PHONE === '1' ? tell(t, b) : (note(`${t}: ${b}`), setTimeout(() => sendHud(true), 3000), Promise.resolve()));
+// Owner 2026-12-08: trade news goes into the two-step daily investment update (server.js investTick), so per-trade phone pushes are off unless ELIS_TWOSTEP=0.
+export const tellOut = (t, b) => (process.env.ELIS_PHONE === '1' && process.env.ELIS_TWOSTEP === '0' ? tell(t, b) : (note(`${t}: ${b}`), setTimeout(() => sendHud(true), 3000), Promise.resolve()));
 export const noteOut = m => note(m);
 export const strategyOn = name => (clean(env.ELIS_STRATEGIES) || 'sweep,wave').split(',').map(x => x.trim()).includes(name);

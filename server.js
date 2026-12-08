@@ -117,7 +117,7 @@ function writeStateFile() {
 }
 const saveState = () => { try { writeStateFile(); } catch (e) { console.warn('state save failed: ' + e.message); } pushBackup(); };
 // ---------- phone backup: the phone keeps a copy of Jarvis's memory, so a redeploy that wipes data/ loses nothing ----------
-const BACKUP_KEYS = ['mute', 'speakers', 'spotifyRefresh', 'places', 'reminders', 'seededReminders', 'calendarColors', 'watchlist', 'lastPlace', 'talkModel', 'workDay', 'meal', 'shopAsk', 'placeSeeds', 'seededMoves', 'arrived', 'followups', 'outboxToken', 'reviewLink', 'followupTemplate', 'vehicles', 'seededTruck', 'tradeLog', 'memory', 'at', 'atSince', 'atInit', 'leftAt', 'lastCheck', 'notLeft', 'heading', 'alertCfg', 'cgLast', 'coinIds', 'silent', 'silentAt', 'quiet', 'finHold', 'family', 'sigWatch', 'wlHide', 'wlHideSeeded', 'trail', 'vAsked', 'nightSeeded', 'copilot', 'recs', 'cEntry', 'gaming', 'maintLast', 'devLast', 'social', 'pres', 'presLog', 'sigPlaces', 'sigIgnore', 'roadAlerts', 'lights', 'companions'];
+const BACKUP_KEYS = ['mute', 'speakers', 'spotifyRefresh', 'places', 'reminders', 'seededReminders', 'calendarColors', 'watchlist', 'lastPlace', 'talkModel', 'workDay', 'meal', 'invest', 'shopAsk', 'placeSeeds', 'seededMoves', 'arrived', 'followups', 'outboxToken', 'reviewLink', 'followupTemplate', 'vehicles', 'seededTruck', 'tradeLog', 'memory', 'at', 'atSince', 'atInit', 'leftAt', 'lastCheck', 'notLeft', 'heading', 'alertCfg', 'cgLast', 'coinIds', 'silent', 'silentAt', 'quiet', 'finHold', 'family', 'sigWatch', 'wlHide', 'wlHideSeeded', 'trail', 'vAsked', 'nightSeeded', 'copilot', 'recs', 'cEntry', 'gaming', 'maintLast', 'devLast', 'social', 'pres', 'presLog', 'sigPlaces', 'sigIgnore', 'roadAlerts', 'lights', 'companions'];
 const backupOf = () => Object.fromEntries(BACKUP_KEYS.filter(k => state[k] !== undefined).map(k => [k, state[k]]));
 let lastBackup = null;
 function pushBackup() {
@@ -976,6 +976,7 @@ async function bucketAnswer(text) {
   if (q.type === 'vscan_explain') return vscanExplainAnswer(q, text);
   if (q.type === 'stay' || q.type === 'stay_music') return stayAnswer(q, text);
   if (q.type === 'meal') return mealAnswer(q, text);
+  if (q.type === 'invest') return investAnswer(q, text);
   if (q.type === 'copilot') return copilotAnswer(q, text);
   if (q.type === 'driveplan') return drivePlanAnswer(q, text);
   const r = state.reminders.find(x => x.id === q.id);
@@ -1396,6 +1397,55 @@ async function mealAnswer(q, text) {
   return true;
 }
 handlers.meal_answer = async ({ kind }) => mealSet(['both', 'coffee', 'none'].includes(kind) ? kind : 'none');
+// ---------- investment updates, two-step (Owner 2026-12-08) ----------
+// Weekdays at INVEST_ASK_MIN (10:15 ET, after Elis's opening buys) Jarvis asks once: "Would you like an update on today's investments?"
+// Yes -> a short summary (Elis buys today, trades closed today, trades near their target) and an end-of-day update at INVEST_EOD_MIN (16:15).
+// No -> he is asked again when he leaves the shop in the afternoon (or at INVEST_REASK_MIN, 17:30, if no departure is seen). Per-trade phone
+// pushes from Elis/Rocket are off while this is on (elis.js tellOut); ELIS_TWOSTEP=0 restores them.
+const INVEST_ASK_MIN = Number(process.env.INVEST_ASK_MIN ?? 615), INVEST_EOD_MIN = Number(process.env.INVEST_EOD_MIN ?? 975), INVEST_REASK_MIN = Number(process.env.INVEST_REASK_MIN ?? 1050);
+const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+function investSummary(eod = false) {
+  const st = elisSwing20.state(), bk = elisSwing20.book(st), day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
+  const bought = st.lots.filter(l => l.entryDay === day && l.fill), closed = st.lots.filter(l => l.closedDay === day);
+  const near = (bk.open || []).filter(o => o.px && o.tp && o.px >= o.tp * 0.985 && !closed.some(c => c.sym === o.sym));
+  const parts = [];
+  parts.push(bought.length ? `Elis bought ${bought.length} today (${bought.map(l => l.sym).join(', ')}).` : 'Elis made no new buy today.');
+  if (closed.length) parts.push(`${closed.length} closed today: ${closed.map(l => `${l.sym} ${l.exitPx >= l.fill ? '+' : ''}${((l.exitPx / l.fill - 1) * 100).toFixed(1)}%`).join(', ')}.`);
+  if (!eod && near.length) parts.push(`${near.length} ${near.length === 1 ? 'is' : 'are'} close to target and may close today (${near.map(o => o.sym).join(', ')}).`);
+  parts.push(`Account ${money(bk.equity)}, ${bk.closed} closed so far, ${bk.right} right.`);
+  try { const rs = elisRocket.state(), rb = elisRocket.book(rs), rt = (rs.trades || []).filter(t => t.status === 'open'); if (rt.length) parts.push(`Rocket holds ${rt.map(t => t.sym).join(', ')}, book ${money(rb.equity ?? rb.cash ?? 0)}.`); } catch {}
+  return parts.join(' ');
+}
+function investTick() {
+  const c = nowCtx(), mins = minsNow(), wd = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' });
+  if (['Sat', 'Sun'].includes(wd) || process.env.INVEST_ASK === '0') return;
+  if (state.invest?.day !== c.day) state.invest = { day: c.day };
+  const v = state.invest, pending = state.pendingQ && Date.now() - state.pendingQ.at < 10 * 60e3;
+  if (!v.asked && mins >= INVEST_ASK_MIN && mins < INVEST_ASK_MIN + 90 && !pending) {
+    v.asked = true; state.pendingQ = { type: 'invest', at: Date.now() }; saveState();
+    return deliver("Would you like an update on today's investments, sir?", 'Jarvis', true);
+  }
+  if (v.eod && !v.eodSent && mins >= INVEST_EOD_MIN && mins < INVEST_EOD_MIN + 120) { v.eodSent = true; saveState(); return deliver(`End of day, sir. ${investSummary(true)}`, 'Elis'); }
+  const leftShop = state.departed && placeKey(state.departed.place) === 'shop' && Date.now() - state.departed.at < 30 * 60e3;
+  if (v.declined && !v.reasked && !pending && mins >= 780 && (leftShop || mins >= INVEST_REASK_MIN) && mins < 1260) {
+    v.reasked = true; state.pendingQ = { type: 'invest', at: Date.now(), again: true }; saveState();
+    return deliver("Heading out, sir. Would you like today's investment update now?", 'Jarvis', true);
+  }
+}
+function investAnswer(q, text) {
+  const t = norm(text).replace(/^(hey )?jarvis /, '');
+  if (t.split(' ').length > 8) { state.pendingQ = null; saveState(); return false; }
+  const yes = SHOP_NO.test(t) || /^(not now|later|maybe later)\b/.test(t) ? false : SHOP_YES.test(t) || /^(go ahead|tell me|let s hear|update me|please)\b/.test(t) ? true : null;
+  if (yes === null) return false;
+  state.pendingQ = null; const v = state.invest || (state.invest = { day: nowCtx().day });
+  let reply;
+  if (yes) { v.eod = true; let sum = ''; try { sum = investSummary(false); } catch (e) { sum = 'I could not read the books just now.'; } reply = `${sum} I will update you at the end of the day.`; }
+  else { if (q.again) reply = 'Very good, sir. No update today.'; else { v.declined = true; reply = 'Very good, sir. I will ask again when you leave work.'; } }
+  saveState(); broadcast({ type: 'log', role: 'user', text }); remember('user', text); remember('jarvis', reply); broadcast({ type: 'say', text: reply, speak: true });
+  return true;
+}
+if (!process.env.JARVIS_SMOKE) { setInterval(investTick, 60_000); setTimeout(investTick, 20_000); }
+
 if (!process.env.JARVIS_SMOKE) { setInterval(mealTick, 60_000); setTimeout(mealTick, 15_000); }
 
 // ---------- comings and goings: arrive / leave events from any location update (app open, or the app's background reports) ----------
