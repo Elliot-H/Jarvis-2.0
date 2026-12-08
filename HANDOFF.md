@@ -1564,6 +1564,7 @@ Research queue (one per session, FOREGROUND, log each):
 
 ## 2026-12-08 05:30Z: ELIS MODEL 2 = 2X HUNTER (Owner OK 22:54 ET: "Ugh ok")
 - elis-model2.js (server, paper, own $3,000 book, on unless ELIS_MODEL2=0), tools/model2_live.py (picks from elis-reports data; validated: identical picks to the backtest on 2025-04-11/04-22/05-02), .github/workflows/model2-picks.yml (weekdays 11:41/12:23 UTC, publishes elis/model2/picks.json + dated copy).
+- 2026-12-08 04:10Z Owner asked for a premarket check: 8:30-9:25 heads-up message (setups + premarket move); at 9:31 skip if price is 10%+ above/below the pick close (backtest: gap <= -10% avg -9.3%, >= +10% avg -0.6%, n 14/10) or Alpaca news since the close matches offering/placement/ATM/warrants/reverse split.
 - Trade: 9:31-11:00 once a day, market buy 5% of book equity capped at 2% of dv50 and cash, skip held symbols, max 30 open; on fill an Alpaca OCO (GTC) limit 2x / stop -30%; at 15:50 counts trading days, after 60 cancels the OCO (checks no leg filled) and sells at market. tellOut on buy/sell. Status /elis-report `model2`, published elis/model2/status.json; elis_status reports model1/model2/model3.
 - Test: tests/elis-model2.test.mjs (picks, sizing/cap, OCO prices, 2x fill, stop fill, 60-day exit) PASSED. Unverified live: Alpaca OCO acceptance for small caps (sub-$1 price precision), Actions run of model2_live.py (needs ~5-10 min, pandas only).
 - First live picks: 2026-12-07 close -> 0 setups (30 stocks up 10%+ in range, none passed all flags).

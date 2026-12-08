@@ -2,6 +2,7 @@
 // Picks: tools/model2_live.py (GitHub Actions each weekday morning) -> elis/model2/picks.json, made from yesterday's close:
 //   close $1-10, up >= 10%, 50d $ volume <= $20M, days-to-cover >= 5.3, market cap < ~$485M, float >= 74% of shares,
 //   20-day volatility >= 6%, listed 3.5-9.2 years.
+// Open check: skip if the stock opens 10%+ above or below yesterday's close, or has offering/dilution/reverse-split news since the close.
 // Trade: buy at the open (9:31) 5% of the book, capped at 2% of the stock's 50-day $ volume; then a broker OCO (GTC):
 //   sell limit at 2x the fill, stop at -30%. After 60 trading days: cancel the OCO and sell at market.
 // Backtest (tools/storm_layer.py, 2022-26): +17.8% per trade, 2x hit 23%, stop 34%; 2025 (never used to choose) +18.5%, 2026 +6.3%.
@@ -13,8 +14,9 @@ import * as E from './elis.js';
 import * as L from './elis-learn.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'model2-state.json');
-export const RULES = { book: Number(process.env.ELIS_MODEL2_BOOK || 3000), frac: 0.05, dvCap: 0.02, target: 2, stop: 0.30, holdDays: 60, maxOpen: 30,
+export const RULES = { book: Number(process.env.ELIS_MODEL2_BOOK || 3000), frac: 0.05, dvCap: 0.02, target: 2, stop: 0.30, holdDays: 60, maxOpen: 30, gapSkip: 0.10,
   pass: { trades: 50, avgPct: 5, maxDrop: 40 } };
+const DILUTE = /offering|pricing of|priced .*(shares|units)|registered direct|private placement|at-the-market|warrants? to purchase|reverse (stock )?split/i;
 const R_ = RULES, GH_REPO = () => process.env.GITHUB_REPO || 'Elliot-H/Jarvis-2.0';
 export const on = () => process.env.ELIS_MODEL2 !== '0' && E.enabled() && E.BASE.includes('paper-api');
 export const status = { lastTick: '', error: '', picksDate: '', lastPublish: '' };
@@ -54,6 +56,13 @@ async function entries(S, date) {
     if (bk.open >= R_.maxOpen) { D.skip = (D.skip || '') + ` ${x.s}:max open`; continue; }
     if (held.has(x.s) || S.trades.some(t => t.sym === x.s && !['closed', 'skipped'].includes(t.status))) { D.skip = (D.skip || '') + ` ${x.s}:held`; continue; }
     const j = await E.api(E.DATA, `/v2/stocks/trades/latest?symbols=${x.s}&feed=iex`); const px = j.trades?.[x.s]?.p || x.close;
+    // premarket/open check (Owner 2026-12-07): skip if it opens 10%+ away from yesterday's close (backtest: those buys average -9% and -1%)
+    // or if overnight news is a stock offering / dilution
+    const gap = px / x.close - 1;
+    if (gap <= -R_.gapSkip || gap >= R_.gapSkip) { D.skip = (D.skip || '') + ` ${x.s}:opened ${gap >= 0 ? '+' : ''}${Math.round(gap * 100)}%`; continue; }
+    try { const n = await E.api(E.DATA, `/v1beta1/news?symbols=${x.s}&start=${new Date(E.etMs(P.date, 16 * 60)).toISOString()}&limit=20`);
+      const bad = (n.news || []).find(h => DILUTE.test(h.headline || ''));
+      if (bad) { D.skip = (D.skip || '') + ` ${x.s}:offering news`; E.noteOut(`model2 skip ${x.s}: ${bad.headline}`); continue; } } catch {}
     const amt = Math.min(R_.frac * bk.equity, R_.dvCap * (x.dv50 || 0), bk.cash), qty = Math.floor(amt / px);
     if (qty < 1) { D.skip = (D.skip || '') + ` ${x.s}:too small`; continue; }
     const o = await order({ symbol: x.s, qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: cid(date, x.s, 'buy') });
@@ -111,6 +120,19 @@ async function tick() {
   const S = load();
   try {
     const clk = await E.api(E.BASE, '/v2/clock'), now = E.et(), date = now.date; status.lastTick = new Date().toISOString();
+    // 8:30 premarket heads-up: today's setups (picks from yesterday's close) and how each is trading premarket
+    if (!clk.is_open && now.min >= 8 * 60 + 30 && now.min < 9 * 60 + 25 && !(S.pre || {})[date]) {
+      S.pre = { ...(S.pre || {}), [date]: new Date().toISOString() };
+      try {
+        const P = JSON.parse((await ghRaw('elis/model2/picks.json')).toString()), want = await prevTradingDay(date);
+        if (P.date === want && (P.picks || []).length) {
+          const syms = P.picks.map(x => x.s), j = await E.api(E.DATA, `/v2/stocks/trades/latest?symbols=${syms.join(',')}&feed=iex`).catch(() => ({}));
+          const lines = P.picks.map(x => { const p = j.trades?.[x.s]?.p; const g = p ? p / x.close - 1 : null;
+            return `${x.s} (yesterday +${Math.round(x.up * 100)}%)${g == null ? '' : `, premarket ${g >= 0 ? '+' : ''}${Math.round(g * 100)}%${Math.abs(g) >= R_.gapSkip ? ' -> will skip' : ''}`}`; });
+          await E.tellOut('Elis Model 2 premarket', `Setups for today: ${lines.join('; ')}. Buys at 9:31 if each opens within 10% of yesterday's close and has no offering news.`);
+        }
+      } catch (e) { E.noteOut('model2 premarket: ' + e.message); }
+    }
     if (!clk.is_open) return;
     if (now.min >= 9 * 60 + 31 && now.min < 11 * 60 && !S.days[date]) {
       S.days[date] = { at: new Date().toISOString() };
