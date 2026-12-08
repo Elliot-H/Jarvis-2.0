@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T04:01:18.111Z",
+ "at": "2026-12-08T04:04:45.313Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -8,6 +8,7 @@
   "stop": 0.3,
   "holdDays": 60,
   "maxOpen": 30,
+  "gapSkip": 0.1,
   "pass": {
    "trades": 50,
    "avgPct": 5,
@@ -30,7 +31,7 @@
   "lastTick": "",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-08T04:01:04.917Z github 409"
+  "lastPublish": "2026-12-08T04:04:31.893Z github 409"
  },
  "trades": [],
  "days": {}
