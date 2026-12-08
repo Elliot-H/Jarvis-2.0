@@ -1,21 +1,21 @@
 {
- "at": "2026-12-08T14:55:07.972Z",
+ "at": "2026-12-08T15:23:40.472Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2894.63,
-  "cash": 1620.53,
-  "realized": 31.07,
-  "unrealized": -136.44,
-  "closed": 2,
+  "equity": 2871.38,
+  "cash": 1808.63,
+  "realized": -70.2,
+  "unrealized": -58.42,
+  "closed": 3,
   "right": 2,
-  "rightPct": 100,
+  "rightPct": 66.7,
   "open": [
    {
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 36.79,
+    "px": 36.93,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,25 +24,16 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 313.34,
+    "px": 308.84,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
    },
    {
-    "sym": "ASST",
-    "qty": 19,
-    "fill": 15.229999,
-    "px": 10.04,
-    "tp": 16.25,
-    "stop": 9.9,
-    "exitDay": "2026-12-30"
-   },
-   {
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 52.63,
+    "px": 52.24,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -51,7 +42,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 14.29,
-    "px": 14.16,
+    "px": 13.64,
     "tp": 15.72,
     "stop": 10.72,
     "exitDay": "2026-12-21"
@@ -103,14 +94,17 @@
    "qty": 19,
    "refPx": 15.5,
    "tpPct": 0.067,
-   "status": "open",
-   "why": "",
+   "status": "closed",
+   "why": "stop -25%",
    "exitDay": "2026-12-30",
    "entryId": "7737fcaa-7ed7-4d59-bafe-a7059b2bc110",
    "fill": 15.229999,
    "stopPx": 9.9,
    "tpPx": 16.25,
-   "ocoId": "5123613e-379c-49c7-80b7-21a06463bc9c"
+   "ocoId": "5123613e-379c-49c7-80b7-21a06463bc9c",
+   "exitPx": 9.9,
+   "pnl": -101.27,
+   "closedDay": "2026-12-08"
   },
   {
    "v": "P",
@@ -636,7 +630,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-08T14:55:07.289Z",
+  "lastTick": "2026-12-08T15:23:39.938Z",
   "dry": {
    "signal": "2026-12-07",
    "candidates": 1348,
@@ -723,8 +717,7 @@
     ],
     "siRows": 290818
    }
-  },
-  "lastPublish": "2026-12-08T14:54:09.511Z github 409"
+  }
  },
  "rules": {
   "P": {
@@ -740,7 +733,7 @@
   }
  },
  "busy": true,
- "busySince": 1796741707090,
+ "busySince": 1796743419735,
  "dataJob": {
   "id": "",
   "running": false,
