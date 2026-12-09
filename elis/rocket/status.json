@@ -1,9 +1,9 @@
 {
- "at": "2026-12-09T14:17:34.906Z",
+ "at": "2026-12-09T14:32:34.908Z",
  "book": {
   "start": 3000,
   "cash": 2382.23,
-  "equity": 3028.95,
+  "equity": 3034.41,
   "open": 2,
   "closed": 0,
   "wins": 0,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-09T14:16:35.117Z",
-  "error": "fetch failed",
-  "picksDate": "",
-  "lastPublish": "2026-12-09T14:02:36.716Z ok"
+  "lastTick": "2026-12-09T14:31:35.250Z",
+  "error": "",
+  "picksDate": "2026-12-08",
+  "lastPublish": "2026-12-09T14:17:36.637Z ok"
  },
  "trades": [
   {
@@ -45,7 +45,7 @@
    "orderId": "ac0d6a56-ff4c-4206-9d54-03fa1b3b2032",
    "fill": 3.882949,
    "peak": 5.01,
-   "last": 4.7
+   "last": 4.77
   }
  ],
  "days": {
@@ -59,6 +59,11 @@
    "alerts": 4,
    "slots": 0,
    "mode": "watch only (2026-12-08 review: no honest edge; new buys only with ELIS_ROCKET_TRADE=1)"
+  },
+  "2026-12-09": {
+   "at": "2026-12-09T14:31:35.250Z",
+   "alerts": 4,
+   "slots": 2
   }
  },
  "alerts": [
@@ -121,6 +126,30 @@
    "s": "XTND",
    "score": 0.121,
    "close": 2.450000047683716
+  },
+  {
+   "d": "2026-12-08",
+   "s": "AMRO",
+   "score": 0.3515,
+   "close": 5.639999866485596
+  },
+  {
+   "d": "2026-12-08",
+   "s": "CD",
+   "score": 0.2096,
+   "close": 4.75
+  },
+  {
+   "d": "2026-12-08",
+   "s": "GFUZ",
+   "score": 0.1466,
+   "close": 3.559999942779541
+  },
+  {
+   "d": "2026-12-08",
+   "s": "XTND",
+   "score": 0.1413,
+   "close": 2.509999990463257
   }
  ]
 }
