@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T14:18:34.910Z",
+ "at": "2026-12-09T14:33:34.912Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -17,9 +17,9 @@
  },
  "book": {
   "start": 3000,
-  "cash": 3000,
+  "cash": 2847.99,
   "equity": 3000,
-  "open": 0,
+  "open": 2,
   "closed": 0,
   "wins": 0,
   "doubles": 0,
@@ -28,16 +28,67 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-09T14:17:35.122Z",
+  "lastTick": "2026-12-09T14:32:35.123Z",
   "error": "",
-  "picksDate": "",
-  "lastPublish": "2026-12-09T14:03:37.204Z ok"
+  "picksDate": "2026-12-08",
+  "lastPublish": "2026-12-09T14:18:36.855Z ok"
  },
- "trades": [],
+ "trades": [
+  {
+   "sym": "ASPI",
+   "entryDay": "2026-12-09",
+   "alertDay": "2026-12-08",
+   "qty": 51,
+   "ref": 2.94,
+   "setup": {
+    "s": "ASPI",
+    "close": 2.85,
+    "up": 0.1492,
+    "dv50": 11096415,
+    "vol20": 0.153,
+    "dtc": 8.19,
+    "mcap": 436931733,
+    "float_share": 0.901,
+    "age_days": 1489
+   },
+   "orderId": "1026fabd-f23a-46bf-bb1e-0badc95ddd87",
+   "status": "pending"
+  },
+  {
+   "sym": "AZ",
+   "entryDay": "2026-12-09",
+   "alertDay": "2026-12-08",
+   "qty": 27,
+   "ref": 5.475,
+   "setup": {
+    "s": "AZ",
+    "close": 5.45,
+    "up": 0.101,
+    "dv50": 2629573,
+    "vol20": 0.0642,
+    "dtc": 9.07,
+    "mcap": 242770299,
+    "float_share": 0.921,
+    "age_days": 2412
+   },
+   "orderId": "3ee2dd78-164d-4b74-b4b2-73d0c0a7bd19",
+   "status": "open",
+   "fill": 5.63,
+   "last": 5.63,
+   "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6"
+  }
+ ],
  "days": {
   "2026-12-08": {
    "at": "2026-12-08T14:31:03.963Z",
    "picks": []
+  },
+  "2026-12-09": {
+   "at": "2026-12-09T14:31:35.123Z",
+   "picks": [
+    "ASPI",
+    "AZ"
+   ]
   }
  }
 }
