@@ -57,8 +57,8 @@ async function tick() {
     const clk = await E.api(E.BASE, '/v2/clock'), now = E.et(), date = now.date; status.lastTick = new Date().toISOString();
     if (!clk.is_open) { save(S); return; }
     // 1) entries once per day from 9:31 (alerts made from yesterday's close)
-    if (now.min >= 9 * 60 + 31 && now.min < 11 * 60 && !S.days[date]) {
-      S.days[date] = { at: new Date().toISOString() };
+    if (now.min >= 9 * 60 + 31 && now.min < 11 * 60 && !S.days[date]?.v2) {
+      S.days[date] = { ...(S.days[date] || {}), at: new Date().toISOString(), v2: true };
       try {
         const P = JSON.parse((await ghRaw('elis/rocket/picks.json')).toString()); status.picksDate = P.date;
         const want = await prevTradingDay(date);
