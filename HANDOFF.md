@@ -1588,3 +1588,4 @@ Research queue (one per session, FOREGROUND, log each):
 - 2026-12-09 02:30Z Owner: 'once you prove it, I'll fund it heavily'. Added the proof scorecard to Jarvis's end-of-day investment update (Model 1: N of 60 closed, % right vs 80%, avg per trade vs +1%).
 
 - 2026-12-09: Perfect Storm add-on-repeat ON (Owner OK). Held stock + new buy alert = 1 more 25% slice, max 2/stock, counted in weekly/open caps; per-slice +25% sells. Backtest (/tmp/ps_add.py style on rk_gbm11_big3 sets 1/11, 2024-25): skip $6,313, full add $6,818, half add $5,917; adds 26/28 won.
+- 2026-12-09 options: first probe trade, MSTR270108C00070000 (indicative 7.03/7.90). Limit at mid 7.47 not filled in 10 min, repriced 7.75, still not filled, skipped. Paper fill did not land near mid, so the indicative spread looks real, not overstated (n=1).
