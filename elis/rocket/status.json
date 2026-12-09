@@ -1,13 +1,13 @@
 {
- "at": "2026-12-09T14:47:34.934Z",
+ "at": "2026-12-09T14:55:51.243Z",
  "book": {
   "start": 3000,
-  "cash": 2382.23,
-  "equity": 3031.59,
-  "open": 2,
-  "closed": 0,
-  "wins": 0,
-  "best": null,
+  "cash": 2748.05,
+  "equity": 3025.35,
+  "open": 1,
+  "closed": 1,
+  "wins": 1,
+  "best": 20.78,
   "perTrade": "25% of the book",
   "perWeek": 4,
   "maxOpen": 4,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-09T14:46:35.165Z",
+  "lastTick": "",
   "error": "",
-  "picksDate": "2026-12-08",
-  "lastPublish": "2026-12-09T14:32:36.747Z ok"
+  "picksDate": "",
+  "lastPublish": ""
  },
  "trades": [
   {
@@ -40,12 +40,16 @@
    "alertDay": "2026-12-04",
    "score": 0.2511,
    "qty": 78,
-   "status": "open",
+   "status": "closed",
    "ref": 3.835,
    "orderId": "ac0d6a56-ff4c-4206-9d54-03fa1b3b2032",
    "fill": 3.882949,
    "peak": 5.01,
-   "last": 4.77
+   "last": 4.875,
+   "why": "hit the +25% target",
+   "exitId": "3ced6680-6477-40f5-843f-43a170bbef58",
+   "exitPx": 4.69,
+   "closedDay": "2026-12-09"
   }
  ],
  "days": {
