@@ -1413,7 +1413,8 @@ function investSummary(eod = false) {
   if (closed.length) parts.push(`${closed.length} closed today: ${closed.map(l => `${l.sym} ${l.exitPx >= l.fill ? '+' : ''}${((l.exitPx / l.fill - 1) * 100).toFixed(1)}%`).join(', ')}.`);
   if (!eod && near.length) parts.push(`${near.length} ${near.length === 1 ? 'is' : 'are'} close to target and may close today (${near.map(o => o.sym).join(', ')}).`);
   parts.push(`Account ${money(bk.equity)}, ${bk.closed} closed so far, ${bk.right} right.`);
-  if (eod) {   // live proof scorecard (Owner 2026-12-08: prove it, then fund it): pass after 60 closed trades with 80%+ right and +1%+ average
+  // Live proof scorecard (Owner 2026-12-08: prove it, then fund it): pass after 60 closed trades with 80%+ right and +1%+ average.
+  if (eod) {
     const done = st.lots.filter(l => l.status === 'closed' && l.fill && l.exitPx), avg = done.length ? done.reduce((a, l) => a + (l.exitPx / l.fill - 1), 0) / done.length * 100 : 0;
     parts.push(`Proof check: ${done.length} of 60 trades, ${done.length ? Math.round(bk.right / done.length * 100) : 0}% right (need 80%), average ${avg >= 0 ? '+' : ''}${avg.toFixed(1)}% a trade (need +1%).`);
   }
