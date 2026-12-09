@@ -134,8 +134,10 @@ thr = float(np.quantile(U[U.d.isin(recent)].score, .998))
 T = U[(U.d == today) & (U.score >= thr)].sort_values('score', ascending=False)
 # 'strong' = top 20% of alerts (about the top 0.04% of all scores): the patient 3x plan only buys these
 thr_strong = float(np.quantile(U[U.d.isin(recent)].score, .9996))
-out = {'date': today, 'generated': pd.Timestamp.utcnow().isoformat(), 'threshold': thr, 'threshold_strong': thr_strong, 'universe': int((U.d == today).sum()),
-       'alerts': [{'s': r.s, 'score': round(float(r.score), 4), 'strong': bool(r.score >= thr_strong), 'close': float(r.c), 'range20': round(float(r.range20), 4), 'offath': round(float(r.offath), 3),
+# 'buy' = top 40% of alerts (score >= 99.92nd percentile): Perfect Storm +25% plan (Owner OK 2026-12-08)
+thr_buy = float(np.quantile(U[U.d.isin(recent)].score, .9992))
+out = {'date': today, 'generated': pd.Timestamp.utcnow().isoformat(), 'threshold': thr, 'threshold_strong': thr_strong, 'threshold_buy': thr_buy, 'universe': int((U.d == today).sum()),
+       'alerts': [{'s': r.s, 'score': round(float(r.score), 4), 'strong': bool(r.score >= thr_strong), 'buy': bool(r.score >= thr_buy), 'close': float(r.c), 'range20': round(float(r.range20), 4), 'offath': round(float(r.offath), 3),
                    'logdv': round(float(r.logdv), 2), 'ret20': round(float(r.ret20), 3) if pd.notna(r.ret20) else None, 'n_all5': float(r.n_all5)} for r in T.itertuples()],
        'top10': [{'s': r.s, 'score': round(float(r.score), 4), 'close': float(r.c)} for r in U[U.d == today].nlargest(10, 'score').itertuples()]}
 json.dump(out, open(A_.out, 'w'), indent=1)
