@@ -1,12 +1,12 @@
 {
- "at": "2026-12-09T14:45:34.928Z",
+ "at": "2026-12-09T14:55:37.997Z",
  "book": {
   "start": 3000,
   "equity": 3000,
   "perTrade": "5% of the book (1 real contract)",
   "closed": 0,
   "wins": 0,
-  "open": 0,
+  "open": 1,
   "avgRet": null,
   "fillCostVsMidPct": {
    "buy": null,
@@ -18,41 +18,41 @@
  "check": {
   "options_approved_level": 3,
   "options_trading_level": 3,
-  "options_buying_power": "102207.09",
+  "options_buying_power": "101279.51",
   "spy": {
-   "contract": "SPY270108C00725000",
+   "contract": "SPY270108C00727000",
    "q": {
-    "bid": 14.32,
-    "ask": 14.44,
-    "mid": 14.379999999999999,
+    "bid": 14.35,
+    "ask": 14.7,
+    "mid": 14.524999999999999,
     "feed": "indicative",
-    "t": "2026-12-08T21:14:57.341099666Z"
+    "t": "2026-12-09T14:55:36.561136953Z"
    }
   },
   "contractsApi": "ok",
-  "at": "2026-12-09T02:30:06.134Z"
+  "at": "2026-12-09T14:55:37.996Z"
  },
  "status": {
-  "lastTick": "2026-12-09T14:44:35.154Z",
+  "lastTick": "",
   "error": "",
   "check": {
    "options_approved_level": 3,
    "options_trading_level": 3,
-   "options_buying_power": "102207.09",
+   "options_buying_power": "101279.51",
    "spy": {
-    "contract": "SPY270108C00725000",
+    "contract": "SPY270108C00727000",
     "q": {
-     "bid": 14.32,
-     "ask": 14.44,
-     "mid": 14.379999999999999,
+     "bid": 14.35,
+     "ask": 14.7,
+     "mid": 14.524999999999999,
      "feed": "indicative",
-     "t": "2026-12-08T21:14:57.341099666Z"
+     "t": "2026-12-09T14:55:36.561136953Z"
     }
    },
    "contractsApi": "ok",
-   "at": "2026-12-09T02:30:06.134Z"
+   "at": "2026-12-09T14:55:37.996Z"
   },
-  "lastPublish": "2026-12-09T14:30:36.756Z ok",
+  "lastPublish": "",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
  },
  "trades": [
@@ -89,6 +89,28 @@
    "strike": 15,
    "exp": "2027-01-15",
    "why": "INIO270115C00015000 spread 174% of mid"
+  },
+  {
+   "sym": "MSTR",
+   "entryDay": "2026-12-09",
+   "stockFill": 68.57,
+   "status": "pending",
+   "q0": {
+    "bid": 7.03,
+    "ask": 7.9,
+    "mid": 7.465,
+    "feed": "indicative",
+    "t": "2026-12-09T14:45:30.67214012Z"
+   },
+   "contract": "MSTR270108C00070000",
+   "strike": 70,
+   "exp": "2027-01-08",
+   "probe": true,
+   "limit": 7.47,
+   "qty": 1,
+   "orderId": "bd21af4c-1ee6-4a54-8f9b-73991918ddd4",
+   "placedAt": 1796827535726,
+   "repriced": 7.75
   }
  ],
  "quotes": [
@@ -115,6 +137,18 @@
     "t": "2026-12-08T14:45:38.57561699Z"
    },
    "why": "INIO270115C00015000 spread 174% of mid"
+  },
+  {
+   "at": "2026-12-09T14:45:35.580Z",
+   "sym": "MSTR270108C00070000",
+   "q": {
+    "bid": 7.03,
+    "ask": 7.9,
+    "mid": 7.465,
+    "feed": "indicative",
+    "t": "2026-12-09T14:45:30.67214012Z"
+   },
+   "why": "ok"
   }
  ]
 }
