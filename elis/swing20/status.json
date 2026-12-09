@@ -1,12 +1,12 @@
 {
- "at": "2026-12-09T13:34:34.758Z",
+ "at": "2026-12-09T14:04:34.758Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2886.14,
+  "equity": 2889.15,
   "cash": 1808.63,
   "realized": -70.2,
-  "unrealized": -43.66,
+  "unrealized": -40.65,
   "closed": 3,
   "right": 2,
   "rightPct": 66.7,
@@ -24,7 +24,7 @@
     "sym": "AVGO",
     "qty": 1,
     "fill": 333.71,
-    "px": 309.99,
+    "px": 313,
     "tp": 351.3,
     "stop": 216.91,
     "exitDay": "2026-12-29"
@@ -629,7 +629,7 @@
   "built": "2026-12-09",
   "rows": 1330,
   "error": "",
-  "lastTick": "2026-12-09T13:33:35.087Z",
+  "lastTick": "2026-12-09T14:03:35.100Z",
   "dry": {
    "signal": "2026-12-08",
    "candidates": 1330,
@@ -717,7 +717,7 @@
     "siRows": 290818
    }
   },
-  "lastPublish": "2026-12-09T13:04:36.547Z ok"
+  "lastPublish": "2026-12-09T13:34:36.369Z ok"
  },
  "rules": {
   "P": {
@@ -733,7 +733,7 @@
   }
  },
  "busy": false,
- "busySince": 1796823214877,
+ "busySince": 1796825014888,
  "dataJob": {
   "id": "",
   "running": false,
