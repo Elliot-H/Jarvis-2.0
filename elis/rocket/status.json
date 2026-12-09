@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T00:15:19.306Z",
+ "at": "2026-12-09T00:24:20.191Z",
  "book": {
   "start": 3000,
   "cash": 2382.23,
@@ -8,17 +8,17 @@
   "closed": 0,
   "wins": 0,
   "best": null,
-  "perTrade": "10% of the book",
-  "perMonth": 2,
-  "maxOpen": 8,
-  "target": "3x",
+  "perTrade": "25% of the book",
+  "perWeek": 4,
+  "maxOpen": 4,
+  "target": "+25%",
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-09T00:14:19.518Z",
+  "lastTick": "",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-09T00:00:21.001Z ok"
+  "lastPublish": ""
  },
  "trades": [
   {
