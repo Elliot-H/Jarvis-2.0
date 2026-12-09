@@ -8,10 +8,12 @@
 //   +9..+70% per year; the losers mostly sit at -45..-90% after a year. 2026 buys are not finished yet.
 // PERFECT STORM +25% PLAN (Owner OK 2026-12-08 19:20; replaces the patient 3x plan): buy alerts flagged 'buy' (top 40% of alerts, score >= the
 //   99.92nd percentile; falls back to 'strong'), at the open after the alert day, at most 4 new stocks a week and 4 open, never a stock bought
-//   in the last 30 days or held by Elis; size = 25% of the book. Exit: sell at +25% over the fill, or after 250 trading days. No stop (stops
+//   in the last 30 days (unless still held) or held by Elis; size = 25% of the book. Exit: sell at +25% over the fill, or after 250 trading days. No stop (stops
 //   at -10/-15/-25% cut the win rate to 29-49% and lost money in the backtest). Backtest (rk_gbm11_big3 sets 1/11, 2024-25, $3,000 start):
 //   avg $6,810 a year (range $5,972-$7,812), 89% of trades won, ~20 trades a year; counting the 5 of 81 trades with a split-like price jump
 //   as no gain: avg $5,639 (range $5,003-$6,474), 84% won. Risk: about 1 in 10 never reaches +25% and can lose most of its value.
+// ADD ON REPEAT ALERT (Owner OK 2026-12-09): a held stock that gets a new buy alert gets one more 25% slice (max 2 per stock),
+//   counted in the 4-a-week and 4-open limits; each slice sells on its own +25% from its own fill. Backtest: avg $6,818/yr vs $6,313, 26 of 28 adds won.
 // Orders carry client_order_id elisr-YYYYMMDD-SYMBOL-*, so no other Elis code touches them. Off switch: ELIS_ROCKET=0.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -73,7 +75,9 @@ async function tick() {
           const openNow = S.trades.filter(t => ['open', 'pending', 'selling'].includes(t.status)).length; slots = Math.min(slots, MAX_OPEN - openNow);
           for (const a of (P.alerts || []).filter(x => x.buy ?? x.strong).sort((x, y) => y.score - x.score)) {
             if (slots <= 0) break;
-            if (elisHeld.has(a.s) || recent.has(a.s) || S.trades.some(t => t.sym === a.s && !['closed', 'skipped'].includes(t.status))) continue;
+            const mine = S.trades.filter(t => t.sym === a.s && !['closed', 'skipped'].includes(t.status));
+            if (elisHeld.has(a.s) || mine.length >= 2 || mine.some(t => t.entryDay === date || t.status !== 'open')) continue;
+            if (recent.has(a.s) && !mine.length) continue;
             const px = await lastPrice(a.s); const bk = book(S); const qty = Math.floor(Math.min(FRAC * bk.equity, bk.cash) / (px || 1e9));
             if (!px || qty < 1) { S.days[date].skip = `${a.s}: no price or too expensive`; continue; }
             const t = { sym: a.s, entryDay: date, alertDay: P.date, score: a.score, qty, status: 'pending', ref: px };
