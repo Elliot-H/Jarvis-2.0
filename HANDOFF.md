@@ -1589,3 +1589,4 @@ Research queue (one per session, FOREGROUND, log each):
 
 - 2026-12-09: Perfect Storm add-on-repeat ON (Owner OK). Held stock + new buy alert = 1 more 25% slice, max 2/stock, counted in weekly/open caps; per-slice +25% sells. Backtest (/tmp/ps_add.py style on rk_gbm11_big3 sets 1/11, 2024-25): skip $6,313, full add $6,818, half add $5,917; adds 26/28 won.
 - 2026-12-09 options: first probe trade, MSTR270108C00070000 (indicative 7.03/7.90). Limit at mid 7.47 not filled in 10 min, repriced 7.75, still not filled, skipped. Paper fill did not land near mid, so the indicative spread looks real, not overstated (n=1).
+- 2026-12-09: Perfect Storm sells now use resting GTC limit sells at +25% per slice (t.tpId). CD had filled at 4.69 (+20.8%) via market sell after 4.875 print. Adds cancel the held slice's tp first (wash-trade guard), tp re-placed after the add fills.

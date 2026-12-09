@@ -14,6 +14,8 @@
 //   as no gain: avg $5,639 (range $5,003-$6,474), 84% won. Risk: about 1 in 10 never reaches +25% and can lose most of its value.
 // ADD ON REPEAT ALERT (Owner OK 2026-12-09): a held stock that gets a new buy alert gets one more 25% slice (max 2 per stock),
 //   counted in the 4-a-week and 4-open limits; each slice sells on its own +25% from its own fill. Backtest: avg $6,818/yr vs $6,313, 26 of 28 adds won.
+// TARGET SELL (Owner OK 2026-12-09): each slice gets a resting GTC limit sell at +25% from its fill as soon as it is open (a market sell after the
+//   price got there filled CD at +20.8%). Before an add buy the held slice's sell order is cancelled (no crossing orders), then re-placed.
 // Orders carry client_order_id elisr-YYYYMMDD-SYMBOL-*, so no other Elis code touches them. Off switch: ELIS_ROCKET=0.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -30,6 +32,8 @@ const load = () => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } cat
 const save = s => { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(SF + '.tmp', JSON.stringify(s)); fs.renameSync(SF + '.tmp', SF); } catch (e) { E.noteOut('rocket save failed: ' + e.message); } };
 const cid = (date, sym, tag) => `elisr-${date.replace(/-/g, '')}-${sym}-${tag}-${Date.now().toString(36).slice(-5)}`;
 const r2 = x => Math.round(x * 100) / 100;
+const lim = x => x >= 1 ? r2(x) : Math.round(x * 1e4) / 1e4;
+const cancelTp = async t => { if (t.tpId) { await E.api(E.BASE, `/v2/orders/${t.tpId}`, { method: 'DELETE' }).catch(() => {}); delete t.tpId; } };
 async function ghRaw(p) {
   const r = await fetch(`https://api.github.com/repos/${GH_REPO()}/contents/${p}?ref=elis-reports`, { headers: { Authorization: `Bearer ${process.env.GITHUB_TOKEN}`, Accept: 'application/vnd.github.raw' }, signal: AbortSignal.timeout(60000) });
   if (!r.ok) throw new Error(`github ${r.status} ${p}`); return Buffer.from(await r.arrayBuffer());
@@ -80,6 +84,7 @@ async function tick() {
             if (recent.has(a.s) && !mine.length) continue;
             const px = await lastPrice(a.s); const bk = book(S); const qty = Math.floor(Math.min(FRAC * bk.equity, bk.cash) / (px || 1e9));
             if (!px || qty < 1) { S.days[date].skip = `${a.s}: no price or too expensive`; continue; }
+            for (const m of mine) await cancelTp(m);
             const t = { sym: a.s, entryDay: date, alertDay: P.date, score: a.score, qty, status: 'pending', ref: px };
             const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: a.s, qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: cid(date, a.s, 'buy') }) });
             t.orderId = o.id; S.trades.push(t); slots--; recent.add(a.s);
@@ -96,13 +101,23 @@ async function tick() {
             await E.tellOut(`Perfect Storm BUY ${t.sym}`, `${t.qty} sh at $${t.fill} (paper, 25% of the Perfect Storm book). Sells at +25% ($${r2(t.fill * TARGET)}) or after ${MAX_HOLD} trading days; no stop.`); }
           else if (['canceled', 'expired', 'rejected'].includes(o.status)) { t.status = 'skipped'; t.why = 'buy ' + o.status; }
         } else if (t.status === 'open') {
-          const px = await lastPrice(t.sym); if (!px) continue;
-          t.last = px; t.peak = Math.max(t.peak || t.fill, px);
+          const px = await lastPrice(t.sym); if (px) { t.last = px; t.peak = Math.max(t.peak || t.fill, px); }
+          if (t.tpId) {
+            const o = await E.api(E.BASE, `/v2/orders/${t.tpId}`);
+            if (o.status === 'filled') { t.exitPx = +o.filled_avg_price; t.status = 'closed'; t.closedDay = date; t.why = `hit the +${Math.round((TARGET - 1) * 100)}% target`; delete t.tpId;
+              const pct = (t.exitPx / t.fill - 1) * 100;
+              await E.tellOut(`Perfect Storm SOLD ${t.sym}`, `${t.why}: $${t.fill} -> $${t.exitPx} (${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%). Rocket book $${book(S).equity}.`); continue; }
+            if (['canceled', 'expired', 'rejected'].includes(o.status)) delete t.tpId;
+          }
           const held = await tradingDaysSince(t.entryDay, date);
-          if (px >= TARGET * t.fill || held >= MAX_HOLD) {
-            t.why = px >= TARGET * t.fill ? `hit the +${Math.round((TARGET - 1) * 100)}% target` : `${MAX_HOLD}-day limit`;
+          if (held >= MAX_HOLD) {
+            await cancelTp(t); t.why = `${MAX_HOLD}-day limit`;
             const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: t.sym, qty: String(t.qty), side: 'sell', type: 'market', time_in_force: 'day', client_order_id: cid(date, t.sym, 'sell') }) });
             t.exitId = o.id; t.status = 'selling';
+          } else if (!t.tpId && !S.trades.some(x => x.sym === t.sym && x.status === 'pending')) {
+            // resting sell at the target, so the sale fills at +25% or better instead of a market order after the price gets there
+            const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: t.sym, qty: String(t.qty), side: 'sell', type: 'limit', limit_price: String(lim(t.fill * TARGET)), time_in_force: 'gtc', client_order_id: cid(date, t.sym, 'tp') }) });
+            t.tpId = o.id;
           }
         } else if (t.status === 'selling') {
           const o = await E.api(E.BASE, `/v2/orders/${t.exitId}`);
