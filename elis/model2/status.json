@@ -1,5 +1,5 @@
 {
- "at": "2026-12-09T15:22:01.105Z",
+ "at": "2026-12-09T15:32:07.248Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -31,7 +31,7 @@
   "lastTick": "",
   "error": "",
   "picksDate": "",
-  "lastPublish": ""
+  "lastPublish": "2026-12-09T15:31:54.030Z github 409"
  },
  "trades": [
   {
@@ -56,7 +56,7 @@
    "fill": 2.970196,
    "last": 2.87,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
-   "lastPxAt": 1796828758684
+   "lastPxAt": 1796829736538
   },
   {
    "sym": "AZ",
