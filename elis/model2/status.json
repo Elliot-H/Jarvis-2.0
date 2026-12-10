@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T16:38:14.972Z",
+ "at": "2026-12-10T16:53:14.995Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,7 +18,7 @@
  "book": {
   "start": 3000,
   "cash": 2098.97,
-  "equity": 2988.49,
+  "equity": 2987.62,
   "open": 6,
   "closed": 0,
   "wins": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-10T16:37:15.194Z",
+  "lastTick": "2026-12-10T16:52:15.222Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-10T16:23:16.628Z ok"
+  "lastPublish": "2026-12-10T16:38:16.788Z ok"
  },
  "trades": [
   {
@@ -56,7 +56,7 @@
    "fill": 2.970196,
    "last": 2.89,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
-   "lastPxAt": 1796920515578,
+   "lastPxAt": 1796921475559,
    "daysChecked": "2026-12-09",
    "held": 0
   },
@@ -80,9 +80,9 @@
    "orderId": "3ee2dd78-164d-4b74-b4b2-73d0c0a7bd19",
    "status": "open",
    "fill": 5.63,
-   "last": 5.575,
+   "last": 5.56,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1796920515745,
+   "lastPxAt": 1796921475726,
    "daysChecked": "2026-12-09",
    "held": 0
   },
@@ -106,9 +106,9 @@
    "orderId": "db0b84c4-550d-46e4-917f-d1ccf966d457",
    "status": "open",
    "fill": 1.909367,
-   "last": 1.82,
+   "last": 1.84,
    "ocoId": "1a2f1ba0-0db2-43f6-a4b9-e872612c1ea3",
-   "lastPxAt": 1796919856256
+   "lastPxAt": 1796920816177
   },
   {
    "sym": "PCT",
@@ -130,9 +130,9 @@
    "orderId": "bf926020-9388-47da-9b42-2c7cbeb6d1e4",
    "status": "open",
    "fill": 2.19,
-   "last": 2.14,
+   "last": 2.11,
    "ocoId": "21a05938-a240-43ea-b636-5a8404bd5529",
-   "lastPxAt": 1796919975595
+   "lastPxAt": 1796920876193
   },
   {
    "sym": "TDUP",
@@ -156,7 +156,7 @@
    "fill": 1.34,
    "last": 1.36,
    "ocoId": "252a6de4-acbe-45b5-9058-1b23deacbd12",
-   "lastPxAt": 1796919856784
+   "lastPxAt": 1796920816687
   },
   {
    "sym": "INDI",
@@ -180,7 +180,7 @@
    "fill": 1.62,
    "last": 1.645,
    "ocoId": "877d9064-8439-46de-8af6-0e22af782b92",
-   "lastPxAt": 1796919856973
+   "lastPxAt": 1796920816864
   }
  ],
  "days": {
