@@ -1,58 +1,58 @@
 {
- "at": "2026-12-10T14:51:08.252Z",
+ "at": "2026-12-10T15:01:32.335Z",
  "book": {
   "start": 3000,
   "equity": 3000,
   "perTrade": "5% of the book (1 real contract)",
   "closed": 0,
   "wins": 0,
-  "open": 1,
+  "open": 0,
   "avgRet": null,
   "fillCostVsMidPct": {
    "buy": null,
    "sell": null,
    "n": 0
   },
-  "skipped": 3
+  "skipped": 4
  },
  "check": {
   "options_approved_level": 3,
   "options_trading_level": 3,
-  "options_buying_power": "100882.41",
+  "options_buying_power": "99492.76",
   "spy": {
-   "contract": "SPY270108C00724000",
+   "contract": "SPY270108C00721000",
    "q": {
-    "bid": 14.67,
-    "ask": 15.04,
-    "mid": 14.855,
+    "bid": 14.49,
+    "ask": 14.72,
+    "mid": 14.605,
     "feed": "indicative",
-    "t": "2026-12-09T15:31:37.771445101Z"
+    "t": "2026-12-10T15:01:30.842886497Z"
    }
   },
   "contractsApi": "ok",
-  "at": "2026-12-09T15:31:38.955Z"
+  "at": "2026-12-10T15:01:32.335Z"
  },
  "status": {
-  "lastTick": "2026-12-10T14:50:08.458Z",
+  "lastTick": "",
   "error": "",
   "check": {
    "options_approved_level": 3,
    "options_trading_level": 3,
-   "options_buying_power": "100882.41",
+   "options_buying_power": "99492.76",
    "spy": {
-    "contract": "SPY270108C00724000",
+    "contract": "SPY270108C00721000",
     "q": {
-     "bid": 14.67,
-     "ask": 15.04,
-     "mid": 14.855,
+     "bid": 14.49,
+     "ask": 14.72,
+     "mid": 14.605,
      "feed": "indicative",
-     "t": "2026-12-09T15:31:37.771445101Z"
+     "t": "2026-12-10T15:01:30.842886497Z"
     }
    },
    "contractsApi": "ok",
-   "at": "2026-12-09T15:31:38.955Z"
+   "at": "2026-12-10T15:01:32.335Z"
   },
-  "lastPublish": "2026-12-10T14:36:09.959Z ok",
+  "lastPublish": "",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
  },
  "trades": [
@@ -117,7 +117,7 @@
    "sym": "MSTR",
    "entryDay": "2026-12-10",
    "stockFill": 68.352,
-   "status": "pending",
+   "status": "skipped",
    "q0": {
     "bid": 5.89,
     "ask": 6.69,
@@ -133,7 +133,8 @@
    "qty": 1,
    "orderId": "1c93d214-411f-41a9-a353-58fde99a64e3",
    "placedAt": 1796913909779,
-   "repriced": 6.27
+   "repriced": 6.27,
+   "why": "not filled at mid within 10 min"
   }
  ],
  "quotes": [
