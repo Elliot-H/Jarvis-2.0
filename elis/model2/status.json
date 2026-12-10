@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T14:18:08.279Z",
+ "at": "2026-12-10T14:33:08.286Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,8 +18,8 @@
  "book": {
   "start": 3000,
   "cash": 2696.51,
-  "equity": 2992.36,
-  "open": 2,
+  "equity": 2986.39,
+  "open": 6,
   "closed": 0,
   "wins": 0,
   "doubles": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-10T14:17:08.496Z",
+  "lastTick": "2026-12-10T14:32:08.570Z",
   "error": "",
-  "picksDate": "",
-  "lastPublish": "2026-12-10T14:03:09.996Z ok"
+  "picksDate": "2026-12-09",
+  "lastPublish": "2026-12-10T14:18:10.036Z ok"
  },
  "trades": [
   {
@@ -54,9 +54,9 @@
    "orderId": "1026fabd-f23a-46bf-bb1e-0badc95ddd87",
    "status": "open",
    "fill": 2.970196,
-   "last": 2.815,
+   "last": 2.69,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
-   "lastPxAt": 1796849888426,
+   "lastPxAt": 1796913009038,
    "daysChecked": "2026-12-09",
    "held": 0
   },
@@ -80,11 +80,91 @@
    "orderId": "3ee2dd78-164d-4b74-b4b2-73d0c0a7bd19",
    "status": "open",
    "fill": 5.63,
-   "last": 5.64,
+   "last": 5.655,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1796849768505,
+   "lastPxAt": 1796913009892,
    "daysChecked": "2026-12-09",
    "held": 0
+  },
+  {
+   "sym": "GNLX",
+   "entryDay": "2026-12-10",
+   "alertDay": "2026-12-09",
+   "qty": 79,
+   "ref": 1.88,
+   "setup": {
+    "s": "GNLX",
+    "close": 1.89,
+    "up": 0.2273,
+    "dv50": 840150,
+    "vol20": 0.1125,
+    "dtc": 18,
+    "mcap": 85513683,
+    "float_share": 0.793,
+    "age_days": 1413
+   },
+   "orderId": "db0b84c4-550d-46e4-917f-d1ccf966d457",
+   "status": "pending"
+  },
+  {
+   "sym": "PCT",
+   "entryDay": "2026-12-10",
+   "alertDay": "2026-12-09",
+   "qty": 68,
+   "ref": 2.185,
+   "setup": {
+    "s": "PCT",
+    "close": 2.23,
+    "up": 0.1799,
+    "dv50": 19670450,
+    "vol20": 0.0682,
+    "dtc": 5.48,
+    "mcap": 448017726,
+    "float_share": 0.783,
+    "age_days": 2092
+   },
+   "orderId": "bf926020-9388-47da-9b42-2c7cbeb6d1e4",
+   "status": "pending"
+  },
+  {
+   "sym": "TDUP",
+   "entryDay": "2026-12-10",
+   "alertDay": "2026-12-09",
+   "qty": 111,
+   "ref": 1.345,
+   "setup": {
+    "s": "TDUP",
+    "close": 1.34,
+    "up": 0.1552,
+    "dv50": 3299716,
+    "vol20": 0.0779,
+    "dtc": 6.53,
+    "mcap": 148753602,
+    "float_share": 0.943,
+    "age_days": 2084
+   },
+   "orderId": "132a67cb-1fea-4dae-93cf-c4de57274318",
+   "status": "pending"
+  },
+  {
+   "sym": "INDI",
+   "entryDay": "2026-12-10",
+   "alertDay": "2026-12-09",
+   "qty": 92,
+   "ref": 1.61,
+   "setup": {
+    "s": "INDI",
+    "close": 1.71,
+    "up": 0.125,
+    "dv50": 13029705,
+    "vol20": 0.0675,
+    "dtc": 7.53,
+    "mcap": 372658139,
+    "float_share": 0.991,
+    "age_days": 2007
+   },
+   "orderId": "86f41f01-58c2-4307-b434-9a4985d96562",
+   "status": "pending"
   }
  ],
  "days": {
@@ -97,6 +177,15 @@
    "picks": [
     "ASPI",
     "AZ"
+   ]
+  },
+  "2026-12-10": {
+   "at": "2026-12-10T14:31:08.503Z",
+   "picks": [
+    "GNLX",
+    "PCT",
+    "TDUP",
+    "INDI"
    ]
   }
  }
