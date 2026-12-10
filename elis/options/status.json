@@ -1,12 +1,12 @@
 {
- "at": "2026-12-10T14:36:08.251Z",
+ "at": "2026-12-10T14:51:08.252Z",
  "book": {
   "start": 3000,
   "equity": 3000,
   "perTrade": "5% of the book (1 real contract)",
   "closed": 0,
   "wins": 0,
-  "open": 0,
+  "open": 1,
   "avgRet": null,
   "fillCostVsMidPct": {
    "buy": null,
@@ -33,7 +33,7 @@
   "at": "2026-12-09T15:31:38.955Z"
  },
  "status": {
-  "lastTick": "2026-12-10T14:35:08.469Z",
+  "lastTick": "2026-12-10T14:50:08.458Z",
   "error": "",
   "check": {
    "options_approved_level": 3,
@@ -52,7 +52,7 @@
    "contractsApi": "ok",
    "at": "2026-12-09T15:31:38.955Z"
   },
-  "lastPublish": "2026-12-10T14:21:10.101Z ok",
+  "lastPublish": "2026-12-10T14:36:09.959Z ok",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
  },
  "trades": [
@@ -112,6 +112,28 @@
    "placedAt": 1796827535726,
    "repriced": 7.75,
    "why": "not filled at mid within 10 min"
+  },
+  {
+   "sym": "MSTR",
+   "entryDay": "2026-12-10",
+   "stockFill": 68.352,
+   "status": "pending",
+   "q0": {
+    "bid": 5.89,
+    "ask": 6.69,
+    "mid": 6.29,
+    "feed": "indicative",
+    "t": "2026-12-10T14:45:08.477619017Z"
+   },
+   "contract": "MSTR270108C00070000",
+   "strike": 70,
+   "exp": "2027-01-08",
+   "probe": true,
+   "limit": 6.29,
+   "qty": 1,
+   "orderId": "1c93d214-411f-41a9-a353-58fde99a64e3",
+   "placedAt": 1796913909779,
+   "repriced": 6.27
   }
  ],
  "quotes": [
@@ -148,6 +170,18 @@
     "mid": 7.465,
     "feed": "indicative",
     "t": "2026-12-09T14:45:30.67214012Z"
+   },
+   "why": "ok"
+  },
+  {
+   "at": "2026-12-10T14:45:09.268Z",
+   "sym": "MSTR270108C00070000",
+   "q": {
+    "bid": 5.89,
+    "ask": 6.69,
+    "mid": 6.29,
+    "feed": "indicative",
+    "t": "2026-12-10T14:45:08.477619017Z"
    },
    "why": "ok"
   }
