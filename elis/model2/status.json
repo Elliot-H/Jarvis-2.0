@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T15:38:14.898Z",
+ "at": "2026-12-10T15:53:14.949Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,7 +18,7 @@
  "book": {
   "start": 3000,
   "cash": 2098.97,
-  "equity": 2981.12,
+  "equity": 2987.75,
   "open": 6,
   "closed": 0,
   "wins": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-10T15:37:15.128Z",
+  "lastTick": "2026-12-10T15:52:15.160Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-10T15:37:17.322Z github 409"
+  "lastPublish": "2026-12-10T15:38:16.585Z ok"
  },
  "trades": [
   {
@@ -54,9 +54,9 @@
    "orderId": "1026fabd-f23a-46bf-bb1e-0badc95ddd87",
    "status": "open",
    "fill": 2.970196,
-   "last": 2.79,
+   "last": 2.94,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
-   "lastPxAt": 1796916735526,
+   "lastPxAt": 1796917695448,
    "daysChecked": "2026-12-09",
    "held": 0
   },
@@ -82,7 +82,7 @@
    "fill": 5.63,
    "last": 5.625,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1796916735712,
+   "lastPxAt": 1796917695634,
    "daysChecked": "2026-12-09",
    "held": 0
   },
@@ -130,9 +130,9 @@
    "orderId": "bf926020-9388-47da-9b42-2c7cbeb6d1e4",
    "status": "open",
    "fill": 2.19,
-   "last": 2.08,
+   "last": 2.065,
    "ocoId": "21a05938-a240-43ea-b636-5a8404bd5529",
-   "lastPxAt": 1796916195422
+   "lastPxAt": 1796917095657
   },
   {
    "sym": "TDUP",
