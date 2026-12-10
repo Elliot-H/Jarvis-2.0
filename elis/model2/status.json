@@ -1,5 +1,5 @@
 {
- "at": "2026-12-10T05:03:08.130Z",
+ "at": "2026-12-10T05:18:08.146Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-10T05:02:08.340Z",
+  "lastTick": "2026-12-10T05:17:08.372Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-10T04:48:09.681Z ok"
+  "lastPublish": "2026-12-10T05:03:09.871Z ok"
  },
  "trades": [
   {
