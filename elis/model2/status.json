@@ -1,5 +1,5 @@
 {
- "at": "2026-12-11T20:40:14.430Z",
+ "at": "2026-12-11T20:55:14.431Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,7 +18,7 @@
  "book": {
   "start": 3000,
   "cash": 1949.16,
-  "equity": 2943.99,
+  "equity": 2945.26,
   "open": 7,
   "closed": 0,
   "wins": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-11T20:39:14.650Z",
+  "lastTick": "2026-12-11T20:54:14.656Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-11T20:25:16.058Z ok"
+  "lastPublish": "2026-12-11T20:40:16.182Z ok"
  },
  "trades": [
   {
@@ -54,11 +54,11 @@
    "orderId": "1026fabd-f23a-46bf-bb1e-0badc95ddd87",
    "status": "open",
    "fill": 2.970196,
-   "last": 2.585,
+   "last": 2.635,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
-   "lastPxAt": 1797021434953,
-   "daysChecked": "2026-12-10",
-   "held": 1
+   "lastPxAt": 1797022394944,
+   "daysChecked": "2026-12-11",
+   "held": 2
   },
   {
    "sym": "AZ",
@@ -80,11 +80,11 @@
    "orderId": "3ee2dd78-164d-4b74-b4b2-73d0c0a7bd19",
    "status": "open",
    "fill": 5.63,
-   "last": 5.3,
+   "last": 5.27,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1797021435112,
-   "daysChecked": "2026-12-10",
-   "held": 1
+   "lastPxAt": 1797022395104,
+   "daysChecked": "2026-12-11",
+   "held": 2
   },
   {
    "sym": "GNLX",
@@ -106,11 +106,11 @@
    "orderId": "db0b84c4-550d-46e4-917f-d1ccf966d457",
    "status": "open",
    "fill": 1.909367,
-   "last": 1.86,
+   "last": 1.845,
    "ocoId": "1a2f1ba0-0db2-43f6-a4b9-e872612c1ea3",
-   "lastPxAt": 1797021435269,
-   "daysChecked": "2026-12-10",
-   "held": 0
+   "lastPxAt": 1797022395250,
+   "daysChecked": "2026-12-11",
+   "held": 1
   },
   {
    "sym": "PCT",
@@ -134,9 +134,9 @@
    "fill": 2.19,
    "last": 1.925,
    "ocoId": "21a05938-a240-43ea-b636-5a8404bd5529",
-   "lastPxAt": 1797021435426,
-   "daysChecked": "2026-12-10",
-   "held": 0
+   "lastPxAt": 1797022395399,
+   "daysChecked": "2026-12-11",
+   "held": 1
   },
   {
    "sym": "TDUP",
@@ -160,9 +160,9 @@
    "fill": 1.34,
    "last": 1.295,
    "ocoId": "252a6de4-acbe-45b5-9058-1b23deacbd12",
-   "lastPxAt": 1797021435572,
-   "daysChecked": "2026-12-10",
-   "held": 0
+   "lastPxAt": 1797022395559,
+   "daysChecked": "2026-12-11",
+   "held": 1
   },
   {
    "sym": "INDI",
@@ -186,9 +186,9 @@
    "fill": 1.62,
    "last": 1.645,
    "ocoId": "877d9064-8439-46de-8af6-0e22af782b92",
-   "lastPxAt": 1797021435728,
-   "daysChecked": "2026-12-10",
-   "held": 0
+   "lastPxAt": 1797022395717,
+   "daysChecked": "2026-12-11",
+   "held": 1
   },
   {
    "sym": "NRXP",
@@ -210,9 +210,11 @@
    "orderId": "104359b7-6612-4717-8169-e3e4015bf443",
    "status": "open",
    "fill": 2.11,
-   "last": 2.07,
+   "last": 2.08,
    "ocoId": "43fba9c9-2f94-461e-9e2a-60ffb1a54701",
-   "lastPxAt": 1797021435887
+   "lastPxAt": 1797022395940,
+   "daysChecked": "2026-12-11",
+   "held": 0
   }
  ],
  "days": {
