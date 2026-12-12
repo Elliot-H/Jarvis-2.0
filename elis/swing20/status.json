@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T20:34:34.510Z",
+ "at": "2026-12-12T21:04:34.512Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -796,7 +796,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-12T20:04:36.075Z ok"
+  "lastPublish": "2026-12-12T20:34:36.240Z ok"
  },
  "rules": {
   "P": {
@@ -812,7 +812,7 @@
   }
  },
  "busy": false,
- "busySince": 1797107615158,
+ "busySince": 1797109415172,
  "dataJob": {
   "id": "",
   "running": false,
