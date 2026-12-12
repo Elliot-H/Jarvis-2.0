@@ -1,5 +1,5 @@
 {
- "at": "2026-12-12T20:32:35.276Z",
+ "at": "2026-12-12T20:47:35.296Z",
  "book": {
   "start": 3000,
   "cash": 1986.45,
@@ -18,7 +18,7 @@
   "lastTick": "2026-12-12T19:17:35.399Z",
   "error": "fetch failed",
   "picksDate": "",
-  "lastPublish": "2026-12-12T20:17:36.856Z ok"
+  "lastPublish": "2026-12-12T20:32:36.861Z ok"
  },
  "trades": [
   {
