@@ -1,5 +1,5 @@
 {
- "at": "2026-12-14T06:18:36.238Z",
+ "at": "2026-12-14T06:33:36.246Z",
  "book": {
   "start": 3000,
   "cash": 1986.45,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-14T06:17:36.461Z",
+  "lastTick": "2026-12-14T06:32:36.460Z",
   "error": "fetch failed",
   "picksDate": "",
-  "lastPublish": "2026-12-14T06:03:37.851Z ok"
+  "lastPublish": "2026-12-14T06:18:37.945Z ok"
  },
  "trades": [
   {
