@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import * as E from './elis.js';
 import * as SW from './elis-swing20.js';
+import * as NR from './elis-newsread.js';
 import * as L from './elis-learn.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'rocket-state.json');
@@ -82,6 +83,7 @@ async function tick() {
             const mine = S.trades.filter(t => t.sym === a.s && !['closed', 'skipped'].includes(t.status));
             if (elisHeld.has(a.s) || mine.length >= 2 || mine.some(t => t.entryDay === date || t.status !== 'open')) continue;
             if (recent.has(a.s) && !mine.length) continue;
+            const ng = await NR.gate(a.s); if (!ng.ok) { S.days[date].newsSkip = [...(S.days[date].newsSkip || []), `${a.s}: ${ng.why}`]; E.noteOut(`rocket news skip ${a.s}: ${ng.why}`); continue; }
             const px = await lastPrice(a.s); const bk = book(S); const qty = Math.floor(Math.min(FRAC * bk.equity, bk.cash) / (px || 1e9));
             if (!px || qty < 1) { S.days[date].skip = `${a.s}: no price or too expensive`; continue; }
             for (const m of mine) await cancelTp(m);

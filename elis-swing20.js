@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as E from './elis.js';
+import * as NR from './elis-newsread.js';
 import * as M2 from './elis-model2.js';
 import * as DB from './elis-dailybars.js';
 import * as L from './elis-learn.js';
@@ -504,7 +505,14 @@ async function tick() {
       if (S.pauseLeft > 0) S.pauseLeft--;
       else if (B.equity < S.peak * (1 - BRAKE)) { S.pauseLeft = 5; S.peak = B.equity; await E.tellOut('swing20 brake', `Book down ${BRAKE * 100}% from its high ($${B.equity}): no new buys for 5 trading days; open trades keep their exits.`); } }
     if (P && !P.entered && S.pauseLeft > 0 && now.min >= 9 * 60 + 31) { P.entered = true; P.skipped = 'brake'; }
-    if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true; for (const v of Object.keys(VERS)) for (const pk of [].concat(P[v] || [])) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); }
+    if (P && now.min >= 9 * 60 + 31 && !P.entered) { P.entered = true;
+      for (const v of Object.keys(VERS)) for (let pk of [].concat(P[v] || [])) { const sig = pk.signal;
+        // news gate (Owner 2026-12-14): read the last 7 days of headlines; a bad one (share sale, reverse split, delisting, bankruptcy,
+        // fraud) skips the pick and the next-best candidate from the same list is used instead
+        for (const alt of [pk, ...(P.top || []).filter(x => x.s !== pk.s)].slice(0, 6)) { const g = await NR.gate(alt.s);
+          if (g.ok) { pk = { ...alt, signal: sig }; break; }
+          (P.newsSkip ||= []).push(`${alt.s}: ${g.why}`); E.noteOut(`swing20 news skip ${alt.s}: ${g.why}`); pk = null; }
+        if (pk) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); } }
     await manage(S, date, now.min, Date.parse(c.next_close) - Date.now() < 5 * 60e3);
     save(S);
   } catch (e) { status.error = e.message; } finally { busy = false; }

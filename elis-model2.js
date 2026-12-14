@@ -11,6 +11,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import * as E from './elis.js';
+import * as NR from './elis-newsread.js';
 import * as L from './elis-learn.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'model2-state.json');
@@ -63,6 +64,7 @@ async function entries(S, date) {
     try { const n = await E.api(E.DATA, `/v1beta1/news?symbols=${x.s}&start=${new Date(E.etMs(P.date, 16 * 60)).toISOString()}&limit=20`);
       const bad = (n.news || []).find(h => DILUTE.test(h.headline || ''));
       if (bad) { D.skip = (D.skip || '') + ` ${x.s}:offering news`; E.noteOut(`model2 skip ${x.s}: ${bad.headline}`); continue; } } catch {}
+    const ng = await NR.gate(x.s); if (!ng.ok) { D.skip = (D.skip || '') + ` ${x.s}:bad news`; E.noteOut(`model2 news skip ${x.s}: ${ng.why}`); continue; }
     const amt = Math.min(R_.frac * bk.equity, R_.dvCap * (x.dv50 || 0), bk.cash), qty = Math.floor(amt / px);
     if (qty < 1) { D.skip = (D.skip || '') + ` ${x.s}:too small`; continue; }
     const o = await order({ symbol: x.s, qty: String(qty), side: 'buy', type: 'market', time_in_force: 'day', client_order_id: cid(date, x.s, 'buy') });
