@@ -2940,7 +2940,7 @@ handlers.watch_status = async () => {
 // NEWS READER morning pass (Owner 2026-12-14): 9:20 ET each trading day, read overnight headlines on every stock Elis holds (all books)
 let newsMorningDay = '';
 async function newsMorningTick() {
-  try { const n = elis.et(); if (n.min < 9 * 60 + 20 || n.min > 9 * 60 + 29 || newsMorningDay === n.date) return; newsMorningDay = n.date;
+  try { const n = elis.et(); if (n.min < 9 * 60 + 20 || n.min > (newsMorningDay ? 9 * 60 + 29 : 16 * 60) || newsMorningDay === n.date || [0, 6].includes(new Date(n.date + 'T12:00:00Z').getUTCDay())) return; newsMorningDay = n.date;
     const h = [];
     for (const l of elisSwing20.state().lots || []) if (l.status === 'open') h.push({ sym: l.sym, book: 'Model 1' });
     for (const t of elisRocket.state().trades || []) if (t.status === 'open') h.push({ sym: t.sym, book: 'Perfect Storm' });
