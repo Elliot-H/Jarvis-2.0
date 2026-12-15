@@ -3018,7 +3018,10 @@ async function moverTick() {
       for (const x of await trade.snapshots(pool)) if (x.price >= 2) cands.push({ sym: x.symbol, price: x.price, move: x.changePct, kind: 'stock' });
     }
     try { for (const c of (await crypto_.scan({ top: 100 })).coins) if (c.change24h != null && c.price) cands.push({ sym: `${c.symbol}/USD`, price: c.price, move: c.change24h, kind: 'crypto' }); } catch (e) { console.warn('mover crypto', e.message); }
-    const top = cands.filter(c => Number.isFinite(c.move)).sort((a, b) => Math.abs(b.move) - Math.abs(a.move))[0];
+    // 2026-12-15 (Owner got 'XNDX +4095%'): a stock 'move' over 300% on normal volume is a bad prior close (reverse split / stale print
+    // on a tiny ETF), not a real move. Such stocks are dropped unless volume is 10x+ normal.
+    const sorted = cands.filter(c => Number.isFinite(c.move)).sort((a, b) => Math.abs(b.move) - Math.abs(a.move)); let top = null;
+    for (const c of sorted.slice(0, 6)) { if (c.kind === 'stock' && Math.abs(c.move) > 300) { const cx0 = await alerts.context(c.sym).catch(() => null); if (!((cx0?.volRatio ?? 0) >= 10)) { console.warn('mover skip bad print', c.sym, c.move); continue; } } top = c; break; }
     // Stage 1 first: volume UP vs the 20-day average, price move not required (volFirstRatio, tunable via alert_config). Checked on the top 8 gainers.
     if (C.volFirstRatio > 0) for (const c of cands.filter(x => Number.isFinite(x.move) && x.move >= 0 && !(x.kind === 'stock' && dustKeys().has(wlKey(x.sym)))).sort((a, b) => b.move - a.move).slice(0, 8)) {
       const cx = await alerts.context(c.sym), r = cx?.volRatio ?? 0; if (r < C.volFirstRatio) continue;
