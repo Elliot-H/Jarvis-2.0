@@ -1,12 +1,12 @@
 {
- "at": "2026-12-15T14:06:33.848Z",
+ "at": "2026-12-15T14:36:33.849Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2768.75,
-  "cash": 632.43,
+  "equity": 2784.11,
+  "cash": 227.2,
   "realized": -52.51,
-  "unrealized": -178.74,
+  "unrealized": -163.38,
   "closed": 4,
   "right": 3,
   "rightPct": 75,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 37.54,
+    "px": 37.265,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 48.76,
+    "px": 48.61,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 14.29,
-    "px": 13.43,
+    "px": 13.965,
     "tp": 15.72,
     "stop": 10.72,
     "exitDay": "2026-12-21"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 58.88,
+    "px": 58.065,
     "tp": 71.61,
     "stop": 51.43,
     "exitDay": "2027-01-07"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 58.88,
+    "px": 58.065,
     "tp": 71.68,
     "stop": 51.26,
     "exitDay": "2027-01-08"
@@ -60,7 +60,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 58.88,
+    "px": 58.065,
     "tp": 69.32,
     "stop": 47.27,
     "exitDay": "2026-12-24"
@@ -69,10 +69,19 @@
     "sym": "INIO",
     "qty": 30,
     "fill": 13.21,
-    "px": 13.43,
+    "px": 13.965,
     "tp": 14.53,
     "stop": 9.91,
     "exitDay": "2026-12-28"
+   },
+   {
+    "sym": "INIO",
+    "qty": 29,
+    "fill": 13.973448,
+    "px": 13.965,
+    "tp": 15.37,
+    "stop": 10.48,
+    "exitDay": "2026-12-29"
    }
   ]
  },
@@ -292,6 +301,25 @@
    "stopPx": 9.91,
    "tpPx": 14.53,
    "ocoId": "7d68aca2-c3cb-49c9-a970-8431e88f7999"
+  },
+  {
+   "v": "P",
+   "sym": "INIO",
+   "p": 0.577,
+   "signal": "2026-12-14",
+   "entryDay": "2026-12-15",
+   "qty": 29,
+   "refPx": 13.4399995803833,
+   "tpPct": 0.1,
+   "hold": 10,
+   "status": "open",
+   "why": "",
+   "exitDay": "2026-12-29",
+   "entryId": "157c8a3c-9fda-4be6-af61-9d595d435d98",
+   "fill": 13.973448,
+   "stopPx": 10.48,
+   "tpPx": 15.37,
+   "ocoId": "5be6ae31-a1f1-48f9-bb1d-03966f8ecece"
   }
  ],
  "picks": {
@@ -697,7 +725,8 @@
    ],
    "scored": 1373,
    "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
-   "at": "2026-12-15T12:01:19.752Z"
+   "at": "2026-12-15T12:01:19.752Z",
+   "entered": true
   }
  },
  "shadow": {
@@ -735,7 +764,7 @@
   "built": "2026-12-15",
   "rows": 1373,
   "error": "",
-  "lastTick": "2026-12-15T14:05:34.567Z",
+  "lastTick": "2026-12-15T14:35:34.568Z",
   "dry": {
    "signal": "2026-12-11",
    "candidates": 1346,
@@ -823,7 +852,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-15T13:36:35.694Z ok"
+  "lastPublish": "2026-12-15T14:06:35.353Z ok"
  },
  "rules": {
   "P": {
@@ -839,7 +868,7 @@
   }
  },
  "busy": false,
- "busySince": 1797343534348,
+ "busySince": 1797345334355,
  "dataJob": {
   "id": "",
   "running": false,
