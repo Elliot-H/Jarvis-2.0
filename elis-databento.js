@@ -15,7 +15,8 @@ export const KEYS = ['dbFlow', 'dbBigFlow', 'dbBook'];
 const key = () => (process.env.DATABENTO_API_KEY || '').trim();
 const fp = () => { let h = 0; for (const ch of key()) h = (h * 31 + ch.charCodeAt(0)) | 0; return String(h); };   // fingerprint, not the key
 // usable = a key is set AND it has not been refused (a new key in Railway clears the refusal)
-export const enabled = () => !!key() && !(st.authFailed && st.authFailedKey === fp());
+// 2026-12-15 Owner cutting paid data: Databento is usage-billed and no live strategy needs it, so calls are OFF unless DATABENTO_ON=1.
+export const enabled = () => process.env.DATABENTO_ON === '1' && !!key() && !(st.authFailed && st.authFailedKey === fp());
 const st = (() => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { bytes: 0, calls: 0, fails: 0, last: '', capped: false }; } })();
 const save = () => { try { fs.writeFileSync(SF, JSON.stringify(st)); } catch {} };
 export const budget = () => +(process.env.DATABENTO_BUDGET_USD || 20);
