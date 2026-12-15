@@ -1,19 +1,19 @@
 {
- "at": "2026-12-15T14:47:38.144Z",
+ "at": "2026-12-15T15:03:06.470Z",
  "book": {
   "start": 3000,
   "equity": 3000,
   "perTrade": "5% of the book (1 real contract)",
   "closed": 0,
   "wins": 0,
-  "open": 1,
+  "open": 0,
   "avgRet": null,
   "fillCostVsMidPct": {
    "buy": null,
    "sell": null,
    "n": 0
   },
-  "skipped": 6
+  "skipped": 7
  },
  "check": {
   "options_approved_level": 3,
@@ -33,7 +33,7 @@
   "at": "2026-12-15T14:47:38.143Z"
  },
  "status": {
-  "lastTick": "",
+  "lastTick": "2026-12-15T15:02:06.673Z",
   "error": "",
   "check": {
    "options_approved_level": 3,
@@ -52,7 +52,7 @@
    "contractsApi": "ok",
    "at": "2026-12-15T14:47:38.143Z"
   },
-  "lastPublish": "",
+  "lastPublish": "2026-12-15T14:47:39.789Z ok",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
  },
  "trades": [
@@ -180,7 +180,7 @@
    "sym": "INIO",
    "entryDay": "2026-12-15",
    "stockFill": 13.973448,
-   "status": "pending",
+   "status": "skipped",
    "q0": {
     "bid": 0.81,
     "ask": 1.06,
@@ -195,7 +195,9 @@
    "limit": 0.94,
    "qty": 1,
    "orderId": "18f200c7-8353-4665-9400-281a606126d4",
-   "placedAt": 1797345935115
+   "placedAt": 1797345935115,
+   "repriced": 1,
+   "why": "not filled at mid within 10 min"
   }
  ],
  "quotes": [
