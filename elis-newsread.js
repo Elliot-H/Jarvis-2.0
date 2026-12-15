@@ -5,7 +5,9 @@
 //      (share sale / offering, reverse split, delisting notice, bankruptcy / going concern, fraud charges).
 //      Backtest basis: reverse split -10.8% and delisting notice -6.3% average over 20 days (tools/an2_test.py); Model 1 top picks with
 //      offering headlines hit +5% only 4 of 10 times; skipping them was equal or better every year (tools/m1_news_test.py).
-//   2) every morning at 9:20 ET: reads the overnight headlines on every stock Elis holds; a bad one goes to Jarvis (no auto-sell).
+//   2) every morning at 9:20 ET: reads the overnight headlines on every stock Elis holds; bad and good ones both go to Jarvis (no auto-sell).
+// Good news is reported, not used to pick: Model 1 top picks with a good headline in the prior 7 days hit +5% 77.3% vs 81.8% without
+//   (positive sentiment 77.8% vs 82.6%; no news at all 84.2%) - good news is usually already in the price (2026-12-15, /tmp/m1news.pkl).
 import * as E from './elis.js';
 
 const BAD = [
@@ -63,7 +65,8 @@ export async function morning(holdings) {
   for (const h of holdings) { const { items } = await read(h.sym, since).catch(() => ({ items: [] }));
     const bad = items.filter(x => x.kind === 'bad'), good = items.filter(x => x.kind === 'good');
     rep.push({ sym: h.sym, book: h.book, headlines: items.length, bad: bad.map(x => `${x.cat}: ${x.title.slice(0, 120)}`), good: good.map(x => `${x.cat}: ${x.title.slice(0, 120)}`), latest: items[0]?.title?.slice(0, 140) || '' });
-    if (bad.length) await E.tellOut(`News alert: ${h.sym}`, `${h.book} holds ${h.sym}. Overnight headline: ${bad[0].cat}: "${bad[0].title.slice(0, 160)}". Nothing sold automatically.`); }
+    if (bad.length) await E.tellOut(`Bad news: ${h.sym}`, `${h.book} holds ${h.sym}. Overnight headline: ${bad[0].cat}: "${bad[0].title.slice(0, 160)}". Nothing sold automatically.`);
+    if (good.length) await E.tellOut(`Good news: ${h.sym}`, `${h.book} holds ${h.sym}. Overnight headline: ${good[0].cat}: "${good[0].title.slice(0, 160)}". Its sell target stays as set.`); }
   status.morning = { at: new Date().toISOString(), stocks: rep };
   return rep;
 }
