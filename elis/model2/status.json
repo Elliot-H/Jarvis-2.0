@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T20:37:15.896Z",
+ "at": "2026-12-16T20:52:15.899Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,7 +18,7 @@
  "book": {
   "start": 3000,
   "cash": 1807.73,
-  "equity": 2939.83,
+  "equity": 2941.05,
   "open": 8,
   "closed": 0,
   "wins": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-16T20:36:16.157Z",
+  "lastTick": "2026-12-16T20:51:16.115Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-16T20:22:18.140Z ok"
+  "lastPublish": "2026-12-16T20:37:17.528Z ok"
  },
  "trades": [
   {
@@ -57,8 +57,8 @@
    "last": 2.735,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
    "lastPxAt": 1797453376334,
-   "daysChecked": "2026-12-15",
-   "held": 4
+   "daysChecked": "2026-12-16",
+   "held": 5
   },
   {
    "sym": "AZ",
@@ -80,11 +80,11 @@
    "orderId": "3ee2dd78-164d-4b74-b4b2-73d0c0a7bd19",
    "status": "open",
    "fill": 5.63,
-   "last": 5.495,
+   "last": 5.54,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1797453136410,
-   "daysChecked": "2026-12-15",
-   "held": 4
+   "lastPxAt": 1797454096557,
+   "daysChecked": "2026-12-16",
+   "held": 5
   },
   {
    "sym": "GNLX",
@@ -109,8 +109,8 @@
    "last": 1.99,
    "ocoId": "1a2f1ba0-0db2-43f6-a4b9-e872612c1ea3",
    "lastPxAt": 1797453376592,
-   "daysChecked": "2026-12-15",
-   "held": 3
+   "daysChecked": "2026-12-16",
+   "held": 4
   },
   {
    "sym": "PCT",
@@ -135,8 +135,8 @@
    "last": 1.96,
    "ocoId": "21a05938-a240-43ea-b636-5a8404bd5529",
    "lastPxAt": 1797453376766,
-   "daysChecked": "2026-12-15",
-   "held": 3
+   "daysChecked": "2026-12-16",
+   "held": 4
   },
   {
    "sym": "TDUP",
@@ -161,8 +161,8 @@
    "last": 1.185,
    "ocoId": "252a6de4-acbe-45b5-9058-1b23deacbd12",
    "lastPxAt": 1797453376917,
-   "daysChecked": "2026-12-15",
-   "held": 3
+   "daysChecked": "2026-12-16",
+   "held": 4
   },
   {
    "sym": "INDI",
@@ -187,8 +187,8 @@
    "last": 1.425,
    "ocoId": "877d9064-8439-46de-8af6-0e22af782b92",
    "lastPxAt": 1797453377076,
-   "daysChecked": "2026-12-15",
-   "held": 3
+   "daysChecked": "2026-12-16",
+   "held": 4
   },
   {
    "sym": "NRXP",
@@ -213,8 +213,8 @@
    "last": 2.275,
    "ocoId": "43fba9c9-2f94-461e-9e2a-60ffb1a54701",
    "lastPxAt": 1797453377233,
-   "daysChecked": "2026-12-15",
-   "held": 2
+   "daysChecked": "2026-12-16",
+   "held": 3
   },
   {
    "sym": "SFIX",
@@ -239,8 +239,8 @@
    "last": 3.24,
    "ocoId": "ec671f9e-d547-4486-8e5c-6e037e5fc459",
    "lastPxAt": 1797453377408,
-   "daysChecked": "2026-12-15",
-   "held": 1
+   "daysChecked": "2026-12-16",
+   "held": 2
   }
  ],
  "days": {
