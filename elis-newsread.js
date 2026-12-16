@@ -107,7 +107,7 @@ async function claudeJudge(sym, items) {
 }
 export async function judge(sym) {
   const { items } = await read(sym, Date.now() - 14 * 86400e3);
-  try { const v = await claudeJudge(sym, items); if (v) return { ...v, items, by: 'claude' }; } catch (e) { status.lastError = 'claude judge ' + sym + ': ' + e.message; }
+  try { const v = await claudeJudge(sym, items); if (v) return { ...v, items, by: status.judgeModel || 'claude' }; } catch (e) { status.lastError = 'claude judge ' + sym + ': ' + e.message; }
   const recent = items.filter(h => h.t > Date.now() - 7 * 86400e3), b = recent.find(h => h.kind === 'bad'), g = recent.find(h => h.kind === 'good');
   return b ? { verdict: 'bad', confidence: 0.7, reason: `${b.cat}: "${b.title.slice(0, 120)}"`, items, by: 'keywords' }
     : g ? { verdict: 'good', confidence: 0.6, reason: `${g.cat}: "${g.title.slice(0, 120)}"`, items, by: 'keywords' } : { verdict: 'neutral', confidence: 0.5, reason: 'no clear news', items, by: 'keywords' };
@@ -117,7 +117,7 @@ export async function gate(sym, days = 7, wide = false) {
   try { status.checks++;
     const j = await judge(sym);
     if (j.by === 'keywords' && j.verdict === 'bad' && !wide) { const b = j.items.find(h => h.kind === 'bad' && !h.wide && h.t > Date.now() - days * 86400e3); if (!b) return { ok: true, verdict: 'neutral', by: 'keywords' }; }
-    if (j.verdict === 'bad' && j.confidence >= 0.55) { const why = `${j.by === 'claude' ? 'Claude read' : 'keywords'} ${j.items.length} headlines: bad (${Math.round(j.confidence * 100)}%) - ${j.reason}`;
+    if (j.verdict === 'bad' && j.confidence >= 0.55) { const why = `${j.by === 'keywords' ? 'keywords' : 'AI read (' + j.by + ')'} ${j.items.length} headlines: bad (${Math.round(j.confidence * 100)}%) - ${j.reason}`;
       status.blocked = [...status.blocked, { at: new Date().toISOString(), sym, why }].slice(-30); return { ok: false, why, verdict: 'bad' }; }
     return { ok: true, verdict: j.verdict, reason: j.reason, by: j.by };
   } catch (e) { status.lastError = e.message; return { ok: true, read: 0, error: e.message }; }
