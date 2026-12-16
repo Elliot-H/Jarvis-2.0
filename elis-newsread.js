@@ -17,6 +17,15 @@ const BAD = [
   ['bankruptcy', /bankrupt|chapter (7|11)\b|going concern|insolven|restructuring support agreement|wind[- ]down/i],
   ['fraud charges', /\bsec (charges|sues)|fraud (charges|indictment)|indicted|subpoena|class action filed/i],
 ];
+// WIDE list, Model 1 only (2026-12-16 after MSTR: the feeds carried 'Strategy Stock Crashes 15% as Bitcoin Tumbles', 'Bitcoin Just Hit
+// a 2-Year Low', 'MSCI Is Cutting Strategy From Its Indexes' and the narrow list caught none). Tested on Model 1 top picks 2024-26
+// (tools/m1_bad2.py): flagged picks hit +5% 73.0% vs 82.7%; skipping them without a replacement: 82.8/79.9/85.6% vs 81.0/77.2/86.8%.
+const WIDE = [
+  ['price crash', /crash(es|ed)?\b|plunge|plummet|tumble|\bsinks?\b|\bsank\b|craters?\b|collapse|(52|fifty-two)-week low|(\d+|multi)-year low|all-time low|record low/i],
+  ['index removal', /(cut|cutting|remov\w*|drop\w*|delet\w*|exclud\w*) .{0,40}from .{0,20}ind(ex|ices)/i],
+  ['downgrade / guidance cut', /downgrade|cuts? (its )?(guidance|outlook|forecast)|lowers? (guidance|outlook|forecast)|miss(es|ed)? .{0,20}(estimates|expectations)/i],
+  ['probe / lawsuit / exit', /investigation|lawsuit|recall|halt(ed)? trading|resign|steps? down|ousted/i],
+];
 const GOOD = [
   ['results beat', /\b(beats?|tops?|exceeds?) .{0,30}(estimates|expectations|consensus)|record (revenue|quarter|results)/i],
   ['upgrade', /\bupgrade|raises? (price )?target|initiates? .{0,20}buy/i],
@@ -25,6 +34,7 @@ const GOOD = [
 ];
 export function classify(title = '') {
   for (const [k, r] of BAD) if (r.test(title)) return { kind: 'bad', cat: k };
+  for (const [k, r] of WIDE) if (r.test(title)) return { kind: 'bad', cat: k, wide: true };
   for (const [k, r] of GOOD) if (r.test(title)) return { kind: 'good', cat: k };
   return { kind: 'other', cat: '' };
 }
@@ -52,9 +62,9 @@ export async function read(sym, sinceMs) {
 }
 export const status = { checks: 0, blocked: [], morning: null, lastError: '' };
 // pre-buy gate: { ok, why, headline }
-export async function gate(sym, days = 7) {
+export async function gate(sym, days = 7, wide = false) {
   try { const { items, errors } = await read(sym, Date.now() - days * 86400e3); status.checks++; if (errors.length) status.lastError = errors.join('; ');
-    const b = items.find(h => h.kind === 'bad');
+    const b = items.find(h => h.kind === 'bad' && (wide || !h.wide));
     if (b) { const why = `${b.cat}: "${b.title.slice(0, 120)}" (${b.src}, ${new Date(b.t).toISOString().slice(0, 10)})`; status.blocked = [...status.blocked, { at: new Date().toISOString(), sym, why }].slice(-30); return { ok: false, why }; }
     return { ok: true, read: items.length };
   } catch (e) { status.lastError = e.message; return { ok: true, read: 0, error: e.message }; }

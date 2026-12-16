@@ -529,10 +529,10 @@ async function tick() {
       for (const v of Object.keys(VERS)) for (let pk of [].concat(P[v] || [])) { const sig = pk.signal;
         // news gate (Owner 2026-12-14): read the last 7 days of headlines; a bad one (share sale, reverse split, delisting, bankruptcy,
         // fraud) skips the pick and the next-best candidate from the same list is used instead
+        // 2026-12-16: wide bad-news list; a flagged pick is skipped with NO replacement (replacing tested worse: 80.5/78.8/81.9%)
         const base = pk; pk = null;
-        for (const alt of [base, ...(P.top || []).filter(x => x.s !== base.s)].filter(x => !ASIDE.has(x.s)).slice(0, 6)) { const g = await NR.gate(alt.s);
-          if (g.ok) { pk = { ...alt, signal: sig }; break; }
-          (P.newsSkip ||= []).push(`${alt.s}: ${g.why}`); E.noteOut(`swing20 news skip ${alt.s}: ${g.why}`); }
+        if (!ASIDE.has(base.s)) { const g = await NR.gate(base.s, 7, true);
+          if (g.ok) pk = { ...base, signal: sig }; else { (P.newsSkip ||= []).push(`${base.s}: ${g.why}`); E.noteOut(`swing20 news skip ${base.s}: ${g.why}`); } }
         if (pk) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); } }
     await manage(S, date, now.min, Date.parse(c.next_close) - Date.now() < 5 * 60e3);
     save(S);
