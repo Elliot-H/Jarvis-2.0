@@ -60,23 +60,64 @@ export async function read(sym, sinceMs) {
   const errors = got.filter(g => g.status === 'rejected').map(g => g.reason?.message);
   return { items: out.sort((a, b) => b.t - a.t), errors };
 }
-export const status = { checks: 0, blocked: [], morning: null, lastError: '' };
-// pre-buy gate: { ok, why, headline }
+export const status = { checks: 0, blocked: [], morning: null, lastError: '', judged: [], judgeCost: 0 };
+// CLAUDE READS THE NEWS (Owner 2026-12-16: "fix all the ways we read the news... discern what is good and what is bad for an investment").
+// Keyword lists only catch the words someone thought of; MSTR's 'CFO to step down', 'MSCI cutting it from its indexes', 'crashes as
+// bitcoin tumbles' slipped past. Now Claude reads the last 14 days of headlines for a stock and judges, like an analyst would, whether
+// they make the next 2-4 weeks better or worse for a buyer, including what the company depends on (bitcoin for a bitcoin treasury,
+// gold for a miner, one big customer, a drug trial). 'bad' blocks the buy in every model; good/bad on held stocks go to Jarvis.
+// Keyword lists stay as the fallback if Claude can't be reached. Judgments are cached 6 hours per stock.
+const JCACHE = new Map();
+let sdkQuery = null;
+async function claudeJudge(sym, items) {
+  if (process.env.ELIS_NEWS_CLAUDE === '0') return null;
+  const key = sym + '|' + items.slice(0, 25).map(h => h.t).join(',');
+  const c = JCACHE.get(sym); if (c && c.key === key && Date.now() - c.at < 6 * 3600e3) return c.v;
+  sdkQuery ||= (await import('@anthropic-ai/claude-agent-sdk')).query;
+  const lines = items.slice(0, 25).map(h => `${new Date(h.t).toISOString().slice(0, 10)} | ${h.src} | ${h.title}${h.tone ? ` | feed tone: ${h.tone}` : ''}`).join('\n') || '(no headlines in the last 14 days)';
+  const prompt = `Stock: ${sym}. Today: ${new Date().toISOString().slice(0, 10)}.\nHeadlines from the last 14 days (newest first):\n${lines}\n\n` +
+    `A trader is deciding whether to buy ${sym} today and hold it for up to 4 weeks, or is already holding it. Read the headlines as an experienced analyst would. ` +
+    `Judge the news for the stock over the next 2-4 weeks: "bad" if it points to more downside or real risk (for example dilution or share sales, ` +
+    `leadership departures, index removal, crash or multi-year-low headlines, downgrades, guidance cuts, lawsuits or probes, failed trials, lost customers, ` +
+    `or the thing the company depends on falling, such as bitcoin for a bitcoin treasury company or gold for a gold miner); "good" if it points to upside ` +
+    `(new contracts, beats and raises, approvals, upgrades, buybacks, the underlying asset rising); "neutral" if it is routine, stale or mixed. ` +
+    `Answer with ONLY a JSON object: {"verdict":"bad|neutral|good","confidence":0.0-1.0,"reason":"one short plain sentence"}.`;
+  let txt = '', cost = 0;
+  for await (const m of sdkQuery({ prompt, options: { model: process.env.ELIS_NEWS_MODEL || 'sonnet', systemPrompt: 'You are a careful equity analyst. You reply with one JSON object and nothing else.', tools: [], allowedTools: [], permissionMode: 'dontAsk', maxTurns: 1, thinking: { type: 'disabled' }, maxBudgetUsd: 0.25 } })) {
+    if (m.type === 'result') { txt = m.result || ''; cost = m.total_cost_usd || 0; }
+  }
+  const j = JSON.parse((txt.match(/\{[\s\S]*\}/) || ['null'])[0]);
+  if (!j || !['bad', 'neutral', 'good'].includes(j.verdict)) throw new Error('judge: no verdict');
+  const v = { verdict: j.verdict, confidence: +j.confidence || 0, reason: String(j.reason || '').slice(0, 240), headlines: items.length };
+  status.judgeCost = Math.round((status.judgeCost + cost) * 10000) / 10000;
+  status.judged = [...status.judged, { at: new Date().toISOString(), sym, ...v }].slice(-40);
+  JCACHE.set(sym, { key, at: Date.now(), v }); return v;
+}
+export async function judge(sym) {
+  const { items } = await read(sym, Date.now() - 14 * 86400e3);
+  try { const v = await claudeJudge(sym, items); if (v) return { ...v, items, by: 'claude' }; } catch (e) { status.lastError = 'claude judge ' + sym + ': ' + e.message; }
+  const recent = items.filter(h => h.t > Date.now() - 7 * 86400e3), b = recent.find(h => h.kind === 'bad'), g = recent.find(h => h.kind === 'good');
+  return b ? { verdict: 'bad', confidence: 0.7, reason: `${b.cat}: "${b.title.slice(0, 120)}"`, items, by: 'keywords' }
+    : g ? { verdict: 'good', confidence: 0.6, reason: `${g.cat}: "${g.title.slice(0, 120)}"`, items, by: 'keywords' } : { verdict: 'neutral', confidence: 0.5, reason: 'no clear news', items, by: 'keywords' };
+}
+// pre-buy gate (all models): Claude's read of the last 14 days; 'bad' blocks. Fallback: keyword lists (wide for Model 1).
 export async function gate(sym, days = 7, wide = false) {
-  try { const { items, errors } = await read(sym, Date.now() - days * 86400e3); status.checks++; if (errors.length) status.lastError = errors.join('; ');
-    const b = items.find(h => h.kind === 'bad' && (wide || !h.wide));
-    if (b) { const why = `${b.cat}: "${b.title.slice(0, 120)}" (${b.src}, ${new Date(b.t).toISOString().slice(0, 10)})`; status.blocked = [...status.blocked, { at: new Date().toISOString(), sym, why }].slice(-30); return { ok: false, why }; }
-    return { ok: true, read: items.length };
+  try { status.checks++;
+    const j = await judge(sym);
+    if (j.by === 'keywords' && j.verdict === 'bad' && !wide) { const b = j.items.find(h => h.kind === 'bad' && !h.wide && h.t > Date.now() - days * 86400e3); if (!b) return { ok: true, verdict: 'neutral', by: 'keywords' }; }
+    if (j.verdict === 'bad' && j.confidence >= 0.55) { const why = `${j.by === 'claude' ? 'Claude read' : 'keywords'} ${j.items.length} headlines: bad (${Math.round(j.confidence * 100)}%) - ${j.reason}`;
+      status.blocked = [...status.blocked, { at: new Date().toISOString(), sym, why }].slice(-30); return { ok: false, why, verdict: 'bad' }; }
+    return { ok: true, verdict: j.verdict, reason: j.reason, by: j.by };
   } catch (e) { status.lastError = e.message; return { ok: true, read: 0, error: e.message }; }
 }
 // morning read of held stocks: holdings = [{ sym, book }]
 export async function morning(holdings) {
-  const since = Date.now() - 18 * 3600e3, rep = [];
-  for (const h of holdings) { const { items } = await read(h.sym, since).catch(() => ({ items: [] }));
-    const bad = items.filter(x => x.kind === 'bad'), good = items.filter(x => x.kind === 'good');
-    rep.push({ sym: h.sym, book: h.book, headlines: items.length, bad: bad.map(x => `${x.cat}: ${x.title.slice(0, 120)}`), good: good.map(x => `${x.cat}: ${x.title.slice(0, 120)}`), latest: items[0]?.title?.slice(0, 140) || '' });
-    if (bad.length) await E.tellOut(`Bad news: ${h.sym}`, `${h.book} holds ${h.sym}. Overnight headline: ${bad[0].cat}: "${bad[0].title.slice(0, 160)}". Nothing sold automatically.`);
-    if (good.length) await E.tellOut(`Good news: ${h.sym}`, `${h.book} holds ${h.sym}. Overnight headline: ${good[0].cat}: "${good[0].title.slice(0, 160)}". Its sell target stays as set.`); }
+  const rep = [];
+  for (const h of holdings) { const j = await judge(h.sym).catch(e => ({ verdict: 'neutral', reason: 'error ' + e.message, items: [], by: 'error' }));
+    const since = Date.now() - 18 * 3600e3, fresh = (j.items || []).filter(x => x.t > since);
+    rep.push({ sym: h.sym, book: h.book, verdict: j.verdict, confidence: j.confidence, reason: j.reason, by: j.by, headlines: (j.items || []).length, overnight: fresh.length, latest: fresh[0]?.title?.slice(0, 140) || (j.items || [])[0]?.title?.slice(0, 140) || '' });
+    if (j.verdict === 'bad' && fresh.length) await E.tellOut(`Bad news: ${h.sym}`, `${h.book} holds ${h.sym}. ${j.reason} Latest: "${fresh[0].title.slice(0, 140)}". Nothing sold automatically.`);
+    if (j.verdict === 'good' && fresh.length) await E.tellOut(`Good news: ${h.sym}`, `${h.book} holds ${h.sym}. ${j.reason} Latest: "${fresh[0].title.slice(0, 140)}".`); }
   status.morning = { at: new Date().toISOString(), stocks: rep };
   return rep;
 }
