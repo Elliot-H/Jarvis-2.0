@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T16:37:15.597Z",
+ "at": "2026-12-16T16:52:15.604Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,7 +18,7 @@
  "book": {
   "start": 3000,
   "cash": 1807.73,
-  "equity": 2920.6,
+  "equity": 2920.73,
   "open": 8,
   "closed": 0,
   "wins": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-16T16:36:15.836Z",
+  "lastTick": "2026-12-16T16:51:15.870Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-16T16:22:17.230Z ok"
+  "lastPublish": "2026-12-16T16:37:17.163Z ok"
  },
  "trades": [
   {
@@ -80,9 +80,9 @@
    "orderId": "3ee2dd78-164d-4b74-b4b2-73d0c0a7bd19",
    "status": "open",
    "fill": 5.63,
-   "last": 5.15,
+   "last": 5.155,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1797438856209,
+   "lastPxAt": 1797439816220,
    "daysChecked": "2026-12-15",
    "held": 4
   },
