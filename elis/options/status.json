@@ -1,5 +1,5 @@
 {
- "at": "2026-12-16T14:52:59.599Z",
+ "at": "2026-12-16T15:07:57.844Z",
  "book": {
   "start": 3000,
   "equity": 3000,
@@ -13,24 +13,24 @@
    "sell": null,
    "n": 0
   },
-  "skipped": 7
+  "skipped": 8
  },
  "check": {
   "options_approved_level": 3,
   "options_trading_level": 3,
-  "options_buying_power": "97294.34",
+  "options_buying_power": "97285.5",
   "spy": {
-   "contract": "SPY270115C00689000",
+   "contract": "SPY270115C00691000",
    "q": {
-    "bid": 16.6,
-    "ask": 16.75,
-    "mid": 16.675,
+    "bid": 16.35,
+    "ask": 16.45,
+    "mid": 16.4,
     "feed": "indicative",
-    "t": "2026-12-16T14:52:57.739507129Z"
+    "t": "2026-12-16T15:07:56.210913157Z"
    }
   },
   "contractsApi": "ok",
-  "at": "2026-12-16T14:52:59.598Z"
+  "at": "2026-12-16T15:07:57.843Z"
  },
  "status": {
   "lastTick": "",
@@ -38,19 +38,19 @@
   "check": {
    "options_approved_level": 3,
    "options_trading_level": 3,
-   "options_buying_power": "97294.34",
+   "options_buying_power": "97285.5",
    "spy": {
-    "contract": "SPY270115C00689000",
+    "contract": "SPY270115C00691000",
     "q": {
-     "bid": 16.6,
-     "ask": 16.75,
-     "mid": 16.675,
+     "bid": 16.35,
+     "ask": 16.45,
+     "mid": 16.4,
      "feed": "indicative",
-     "t": "2026-12-16T14:52:57.739507129Z"
+     "t": "2026-12-16T15:07:56.210913157Z"
     }
    },
    "contractsApi": "ok",
-   "at": "2026-12-16T14:52:59.598Z"
+   "at": "2026-12-16T15:07:57.843Z"
   },
   "lastPublish": "",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
@@ -198,6 +198,23 @@
    "placedAt": 1797345935115,
    "repriced": 1,
    "why": "not filled at mid within 10 min"
+  },
+  {
+   "sym": "LEVI",
+   "entryDay": "2026-12-16",
+   "stockFill": 21.350000381469727,
+   "status": "skipped",
+   "q0": {
+    "bid": 0.75,
+    "ask": 1.3,
+    "mid": 1.025,
+    "feed": "indicative",
+    "t": "2026-12-16T14:53:21.084807448Z"
+   },
+   "contract": "LEVI270115C00021000",
+   "strike": 21,
+   "exp": "2027-01-15",
+   "why": "LEVI270115C00021000 spread 54% of mid"
   }
  ],
  "quotes": [
@@ -284,6 +301,18 @@
     "t": "2026-12-15T14:45:32.805102128Z"
    },
    "why": "ok"
+  },
+  {
+   "at": "2026-12-16T14:53:28.432Z",
+   "sym": "LEVI270115C00021000",
+   "q": {
+    "bid": 0.75,
+    "ask": 1.3,
+    "mid": 1.025,
+    "feed": "indicative",
+    "t": "2026-12-16T14:53:21.084807448Z"
+   },
+   "why": "LEVI270115C00021000 spread 54% of mid"
   }
  ]
 }
