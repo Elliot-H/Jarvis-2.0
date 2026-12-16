@@ -1,12 +1,12 @@
 {
- "at": "2026-12-16T14:55:57.646Z",
+ "at": "2026-12-16T15:13:13.030Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2689.02,
+  "equity": 2694.55,
   "cash": 14.2,
   "realized": -52.51,
-  "unrealized": -258.47,
+  "unrealized": -252.94,
   "closed": 4,
   "right": 3,
   "rightPct": 75,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 36.06,
+    "px": 35.88,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 47.16,
+    "px": 47.6,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 14.29,
-    "px": 13.87,
+    "px": 13.94,
     "tp": 15.72,
     "stop": 10.72,
     "exitDay": "2026-12-21"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 53.635,
+    "px": 53.54,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 53.635,
+    "px": 53.54,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -60,7 +60,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 53.635,
+    "px": 53.54,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
@@ -69,7 +69,7 @@
     "sym": "INIO",
     "qty": 30,
     "fill": 13.21,
-    "px": 13.87,
+    "px": 13.94,
     "tp": 14.53,
     "stop": 9.91,
     "exitDay": "2026-12-28"
@@ -78,7 +78,7 @@
     "sym": "INIO",
     "qty": 29,
     "fill": 13.973448,
-    "px": 13.87,
+    "px": 13.94,
     "tp": 15.37,
     "stop": 10.48,
     "exitDay": "2026-12-29"
@@ -87,7 +87,7 @@
     "sym": "LEVI",
     "qty": 10,
     "fill": 21.3,
-    "px": 21.235,
+    "px": 21.175,
     "tp": 21.94,
     "stop": 15.98,
     "exitDay": "2027-01-14"
@@ -801,7 +801,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-16T14:55:56.597Z",
+  "lastTick": "2026-12-16T15:13:12.022Z",
   "dry": {
    "signal": "2026-12-15",
    "candidates": 1386,
@@ -889,7 +889,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-16T14:55:00.158Z github 409"
+  "lastPublish": "2026-12-16T15:12:15.248Z github 409"
  },
  "rules": {
   "P": {
@@ -905,7 +905,7 @@
   }
  },
  "busy": true,
- "busySince": 1797432956343,
+ "busySince": 1797433991792,
  "dataJob": {
   "id": "",
   "running": false,
