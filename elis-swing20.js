@@ -37,6 +37,11 @@ export const VERS = { P: { K: 1, stop: 0.25, tp: 0.04, tpVol: 0.75, tpMin: 0.03,
 // 2026-12-01: 1/10 per pick (was 1/20). Picks hold ~7 days, so at 1/20 only ~6 positions (~30% of cash) were open on average.
 //   1/10 (tools/exits.py sizing check): +17 / +31 / +31% a year vs +7 / +13 / +12%, same accuracy, worst drop ~10% vs ~5%. 15-20% was not consistently better.
 export const BRAKE = Number(process.env.ELIS_SWING20_BRAKE || 0.08);
+// ON HOLD (Owner 2026-12-16: "isolate MSTR, put that bit on hold until it comes back up; don't let that one investment hold down or
+// pause the rest of our buys"). Lots in these stocks lose their stop and their day limit and keep only a resting take-profit sell;
+// no new buys in them; their paper loss is left out of the brake so it can't pause the other buys.
+export const ASIDE = new Set((process.env.ELIS_SWING20_ASIDE ?? 'MSTR').split(',').map(x => x.trim()).filter(Boolean));
+const asideUnreal = S => S.lots.filter(l => l.status === 'open' && ASIDE.has(l.sym)).reduce((a, l) => a + l.qty * ((PX[l.sym] || l.fill) - l.fill), 0);
 export const BIG = [{ k: 't15', thr: 0.75, tp: 0.15, hold: 20 }, { k: 't10', thr: 0.75, tp: 0.10, hold: 10 }];
 export const bigRule = pk => BIG.find(b => pk && pk[b.k] != null && pk[b.k] >= b.thr) || null;
 export const tpFor = (v, vol20) => (VERS[v].tpVol && vol20 > 0 ? Math.min(VERS[v].tpMax, Math.max(VERS[v].tpMin, VERS[v].tpVol * vol20)) : VERS[v].tp);
@@ -419,6 +424,19 @@ export async function manage(S, date, nowMin, closingSoon) {
           }
           if (!l.ocoId) { const st = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: l.stopPx.toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop') }) }); l.stopId = st.id; }
         } else if (['canceled', 'expired', 'rejected'].includes(o.status)) { l.status = 'skipped'; l.why = 'entry ' + o.status; }
+      } else if (l.status === 'open' && ASIDE.has(l.sym) && l.fill) {
+        if (!l.aside) {
+          if (l.ocoId) { const oc = await E.api(E.BASE, `/v2/orders/${l.ocoId}?nested=true`).catch(() => null);
+            for (const x of oc ? [oc, ...(oc.legs || [])] : []) await E.api(E.BASE, `/v2/orders/${x.id}`, { method: 'DELETE' }).catch(() => {}); }
+          if (l.stopId) await E.api(E.BASE, `/v2/orders/${l.stopId}`, { method: 'DELETE' }).catch(() => {});
+          l.ocoId = null; l.stopId = null; l.aside = date; l.exitDay = 'on hold'; l.stopPx = null;
+          await E.tellOut(`swing20 ON HOLD ${l.sym}`, `${l.sym} lot bought at $${l.fill}: stop and day limit removed, sells only at its target $${l.tpPx}.`);
+        }
+        if (l.asideId) { const o = await E.api(E.BASE, `/v2/orders/${l.asideId}`);
+          if (o.status === 'filled') { l.exitPx = +o.filled_avg_price; l.status = 'closed'; l.why = `take profit +${((l.exitPx / l.fill - 1) * 100).toFixed(1)}% (after hold)`; l.pnl = Math.round((l.exitPx - l.fill) * l.qty * 100) / 100; l.closedDay = date;
+            await E.tellOut(`swing20 SOLD ${l.sym}`, `${l.why}: +$${l.pnl}.`); }
+          else if (['canceled', 'expired', 'rejected'].includes(o.status)) l.asideId = null; }
+        if (!l.asideId && l.status === 'open') { const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'limit', limit_price: l.tpPx.toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'hold' + Date.now().toString(36).slice(-4)) }) }); l.asideId = o.id; }
       } else if (l.status === 'open') {
         if (l.ocoId && !l.exitId) {
           const oc = await E.api(E.BASE, `/v2/orders/${l.ocoId}?nested=true`), hit = [oc, ...(oc.legs || [])].find(x => x.status === 'filled');
@@ -501,7 +519,9 @@ async function tick() {
     if (P && P.entered && !P.sizeRetried && now.min < 11 * 60) { const sk = S.lots.filter(l => l.entryDay === date && l.status === 'skipped' && /^size under/.test(l.why || '')); if (sk.length) { S.lots = S.lots.filter(l => !sk.includes(l)); P.entered = false; P.sizeRetried = true; } }
     // 2026-12-02 brake (tools/ddcut.py): when the book falls 8% from its high, no new buys for 5 trading days (open trades run on).
     //   Worst drop 26.6% -> 19.4% and 19.0% -> 15.7% on the two seed sets, worst-year profit -1 to -4 points.
-    if (S.brakeDay !== date) { S.brakeDay = date; const B = book(S); S.peak = Math.max(S.peak || BOOK_START, B.equity);
+    // on-hold stocks are left out of the brake (Owner 2026-12-16); first run after the change lifts a pause the on-hold loss caused
+    if (!S.asideV1) { S.asideV1 = date; const eq = book(S).equity - asideUnreal(S); if (eq >= (S.peak || BOOK_START) * (1 - BRAKE)) { S.pauseLeft = 0; if (P && P.skipped === 'brake' && now.min < 11 * 60) { P.entered = false; delete P.skipped; } } }
+    if (S.brakeDay !== date) { S.brakeDay = date; const B = { equity: Math.round((book(S).equity - asideUnreal(S)) * 100) / 100 }; S.peak = Math.max(S.peak || BOOK_START, B.equity);
       if (S.pauseLeft > 0) S.pauseLeft--;
       else if (B.equity < S.peak * (1 - BRAKE)) { S.pauseLeft = 5; S.peak = B.equity; await E.tellOut('swing20 brake', `Book down ${BRAKE * 100}% from its high ($${B.equity}): no new buys for 5 trading days; open trades keep their exits.`); } }
     if (P && !P.entered && S.pauseLeft > 0 && now.min >= 9 * 60 + 31) { P.entered = true; P.skipped = 'brake'; }
@@ -509,9 +529,10 @@ async function tick() {
       for (const v of Object.keys(VERS)) for (let pk of [].concat(P[v] || [])) { const sig = pk.signal;
         // news gate (Owner 2026-12-14): read the last 7 days of headlines; a bad one (share sale, reverse split, delisting, bankruptcy,
         // fraud) skips the pick and the next-best candidate from the same list is used instead
-        for (const alt of [pk, ...(P.top || []).filter(x => x.s !== pk.s)].slice(0, 6)) { const g = await NR.gate(alt.s);
+        const base = pk; pk = null;
+        for (const alt of [base, ...(P.top || []).filter(x => x.s !== base.s)].filter(x => !ASIDE.has(x.s)).slice(0, 6)) { const g = await NR.gate(alt.s);
           if (g.ok) { pk = { ...alt, signal: sig }; break; }
-          (P.newsSkip ||= []).push(`${alt.s}: ${g.why}`); E.noteOut(`swing20 news skip ${alt.s}: ${g.why}`); pk = null; }
+          (P.newsSkip ||= []).push(`${alt.s}: ${g.why}`); E.noteOut(`swing20 news skip ${alt.s}: ${g.why}`); }
         if (pk) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); } }
     await manage(S, date, now.min, Date.parse(c.next_close) - Date.now() < 5 * 60e3);
     save(S);
