@@ -73,7 +73,7 @@ async function claudeJudge(sym, items) {
   if (process.env.ELIS_NEWS_CLAUDE === '0') return null;
   const key = sym + '|' + items.slice(0, 25).map(h => h.t).join(',');
   const c = JCACHE.get(sym); if (c && c.key === key && Date.now() - c.at < 6 * 3600e3) return c.v;
-  sdkQuery ||= (await import('@anthropic-ai/claude-agent-sdk')).query;
+  if (!(process.env.BRAIN_API_KEY || process.env.OPENROUTER_API_KEY)) sdkQuery ||= (await import('@anthropic-ai/claude-agent-sdk')).query;
   const lines = items.slice(0, 25).map(h => `${new Date(h.t).toISOString().slice(0, 10)} | ${h.src} | ${h.title}${h.tone ? ` | feed tone: ${h.tone}` : ''}`).join('\n') || '(no headlines in the last 14 days)';
   const prompt = `Stock: ${sym}. Today: ${new Date().toISOString().slice(0, 10)}.\nHeadlines from the last 14 days (newest first):\n${lines}\n\n` +
     `A trader is deciding whether to buy ${sym} today and hold it for up to 4 weeks, or is already holding it. Read the headlines as an experienced analyst would. ` +
@@ -83,7 +83,19 @@ async function claudeJudge(sym, items) {
     `(new contracts, beats and raises, approvals, upgrades, buybacks, the underlying asset rising); "neutral" if it is routine, stale or mixed. ` +
     `Answer with ONLY a JSON object: {"verdict":"bad|neutral|good","confidence":0.0-1.0,"reason":"one short plain sentence"}.`;
   let txt = '', cost = 0;
-  for await (const m of sdkQuery({ prompt, options: { model: process.env.ELIS_NEWS_MODEL || 'sonnet', systemPrompt: 'You are a careful equity analyst. You reply with one JSON object and nothing else.', tools: [], allowedTools: [], permissionMode: 'dontAsk', maxTurns: 1, thinking: { type: 'disabled' }, maxBudgetUsd: 0.25 } })) {
+  // Server route: OpenRouter (the key Jarvis talks with; the Claude Code key on the server is invalid). Claude first, Jarvis's talk model as backup.
+  const orKey = process.env.BRAIN_API_KEY || process.env.OPENROUTER_API_KEY || '';
+  if (orKey) {
+    const base = (process.env.BRAIN_BASE_URL || 'https://openrouter.ai/api/v1').replace(/\/$/, ''), errs = [];
+    for (const model of [process.env.ELIS_NEWS_OR_MODEL || 'anthropic/claude-sonnet-4.5', 'anthropic/claude-sonnet-4', process.env.TALK_MODEL || 'google/gemini-3.8-flash']) {
+      const r = await fetch(base + '/chat/completions', { method: 'POST', signal: AbortSignal.timeout(45000), headers: { Authorization: 'Bearer ' + orKey, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model, max_tokens: 300, temperature: 0, messages: [{ role: 'system', content: 'You are a careful equity analyst. You reply with one JSON object and nothing else.' }, { role: 'user', content: prompt }] }) });
+      const jj = await r.json().catch(() => ({}));
+      if (r.ok && jj.choices?.[0]?.message?.content) { txt = jj.choices[0].message.content; cost = +jj.usage?.cost || 0; status.judgeModel = model; break; }
+      errs.push(`${model}: ${r.status} ${(jj.error?.message || '').slice(0, 80)}`);
+    }
+    if (!txt) throw new Error('openrouter ' + errs.join(' | '));
+  } else for await (const m of sdkQuery({ prompt, options: { model: process.env.ELIS_NEWS_MODEL || 'sonnet', systemPrompt: 'You are a careful equity analyst. You reply with one JSON object and nothing else.', tools: [], allowedTools: [], permissionMode: 'dontAsk', maxTurns: 1, thinking: { type: 'disabled' }, maxBudgetUsd: 0.25 } })) {
     if (m.type === 'result') { txt = m.result || ''; cost = m.total_cost_usd || 0; }
   }
   const j = JSON.parse((txt.match(/\{[\s\S]*\}/) || ['null'])[0]);
