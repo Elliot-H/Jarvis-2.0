@@ -1616,3 +1616,4 @@ Research queue (one per session, FOREGROUND, log each):
 - 2026-12-17: INTC (next-best) blocked by keyword fallback on a law-firm class-action ad about Guggenheim. Added SPAM filter for law-firm ads; one-time asideV3 re-runs today's entry.
 - 2026-12-17: keyword backup blocked INTC again on 'AI Stocks Have Plunged' (general piece). Wide keyword hits now count only if the headline names the company (Alpaca asset name) or ticker; one-time asideV4 re-run.
 - 2026-12-17 options: no Model 1 buy today -> no call. 0 trades in 9 days. Asked Owner: mid+1/3 spread or shut down.
+- 2026-12-17 OPTIONS SLEEVE SHUT DOWN (Owner): elis-options.js on() now needs ELIS_OPTIONS=1. No positions were open. Options check routine not rescheduled.

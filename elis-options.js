@@ -16,7 +16,8 @@ import * as L from './elis-learn.js';
 
 const DIR = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || './data', 'elis'), SF = path.join(DIR, 'options-state.json');
 const BOOK = Number(process.env.ELIS_OPT_BOOK || 3000), FRAC = Number(process.env.ELIS_OPT_FRAC || 0.05), MAXSPREAD = 0.10, PROBE_MAX = Number(process.env.ELIS_OPT_PROBE_MAX || 0.40);
-export const on = () => process.env.ELIS_OPTIONS !== '0' && E.enabled() && E.BASE.includes('paper-api');
+// SHUT DOWN 2026-12-17 (Owner): 0 trades in 9 days; 4 mid-price probes never filled, spreads 54-174%. On again only with ELIS_OPTIONS=1.
+export const on = () => process.env.ELIS_OPTIONS === '1' && E.enabled() && E.BASE.includes('paper-api');
 export const status = { lastTick: '', error: '', check: null, lastPublish: '' };
 const load = () => { try { return JSON.parse(fs.readFileSync(SF, 'utf8')); } catch { return { trades: [], quotes: [] }; } };
 const save = s => { try { fs.mkdirSync(DIR, { recursive: true }); fs.writeFileSync(SF + '.tmp', JSON.stringify(s)); fs.renameSync(SF + '.tmp', SF); } catch (e) { E.noteOut('options save failed: ' + e.message); } };
