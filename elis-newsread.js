@@ -68,6 +68,13 @@ export const status = { checks: 0, blocked: [], morning: null, lastError: '', ju
 // gold for a miner, one big customer, a drug trial). 'bad' blocks the buy in every model; good/bad on held stocks go to Jarvis.
 // Keyword lists stay as the fallback if Claude can't be reached. Judgments are cached 6 hours per stock.
 const JCACHE = new Map();
+// a 'bad' AI verdict sticks for 7 days, so a stock judged bad yesterday stays blocked even if the AI can't be reached today (2026-12-17)
+import fs from 'node:fs'; import path from 'node:path';
+const STICKY_FILE = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME_MOUNT_PATH || 'data', 'news-sticky.json');
+const STICKY = new Map((() => { try { return Object.entries(JSON.parse(fs.readFileSync(STICKY_FILE, 'utf8'))); } catch { return []; } })());
+// seed: AI read MSTR as bad (0.85) on 2026-12-16 before the OpenRouter limit was hit
+if (!STICKY.has('MSTR')) STICKY.set('MSTR', { at: Date.parse('2026-12-16T15:16:00Z'), v: { verdict: 'bad', confidence: 0.85, reason: 'bitcoin below its cost basis and under $50k, MSCI index removal, quantum encryption fears' } });
+const saveSticky = () => { try { fs.mkdirSync(path.dirname(STICKY_FILE), { recursive: true }); fs.writeFileSync(STICKY_FILE, JSON.stringify(Object.fromEntries(STICKY))); } catch {} };
 let sdkQuery = null;
 async function claudeJudge(sym, items) {
   if (process.env.ELIS_NEWS_CLAUDE === '0') return null;
@@ -103,12 +110,13 @@ async function claudeJudge(sym, items) {
   const v = { verdict: j.verdict, confidence: +j.confidence || 0, reason: String(j.reason || '').slice(0, 240), headlines: items.length };
   status.judgeCost = Math.round((status.judgeCost + cost) * 10000) / 10000;
   status.judged = [...status.judged, { at: new Date().toISOString(), sym, ...v }].slice(-40);
-  JCACHE.set(sym, { key, at: Date.now(), v }); return v;
+  JCACHE.set(sym, { key, at: Date.now(), v }); if (v.verdict === 'bad') { STICKY.set(sym, { at: Date.now(), v }); saveSticky(); } return v;
 }
 export async function judge(sym) {
   const { items } = await read(sym, Date.now() - 14 * 86400e3);
   try { const v = await claudeJudge(sym, items); if (v) return { ...v, items, by: status.judgeModel || 'claude' }; } catch (e) { status.lastError = 'claude judge ' + sym + ': ' + e.message; }
-  const recent = items.filter(h => h.t > Date.now() - 7 * 86400e3), b = recent.find(h => h.kind === 'bad'), g = recent.find(h => h.kind === 'good');
+  const st = STICKY.get(sym); if (st && Date.now() - st.at < 7 * 86400e3) return { ...st.v, reason: st.v.reason + ' (AI verdict from ' + new Date(st.at).toISOString().slice(0, 10) + ')', items, by: 'AI earlier' };
+  const recent = items.filter(h => h.t > Date.now() - 14 * 86400e3), b = recent.find(h => h.kind === 'bad'), g = recent.find(h => h.kind === 'good');
   return b ? { verdict: 'bad', confidence: 0.7, reason: `${b.cat}: "${b.title.slice(0, 120)}"`, items, by: 'keywords' }
     : g ? { verdict: 'good', confidence: 0.6, reason: `${g.cat}: "${g.title.slice(0, 120)}"`, items, by: 'keywords' } : { verdict: 'neutral', confidence: 0.5, reason: 'no clear news', items, by: 'keywords' };
 }
@@ -116,7 +124,7 @@ export async function judge(sym) {
 export async function gate(sym, days = 7, wide = false) {
   try { status.checks++;
     const j = await judge(sym);
-    if (j.by === 'keywords' && j.verdict === 'bad' && !wide) { const b = j.items.find(h => h.kind === 'bad' && !h.wide && h.t > Date.now() - days * 86400e3); if (!b) return { ok: true, verdict: 'neutral', by: 'keywords' }; }
+    if (j.by === 'keywords' && j.verdict === 'bad' && !wide) { const b = j.items.find(h => h.kind === 'bad' && !h.wide && h.t > Date.now() - 14 * 86400e3); if (!b) return { ok: true, verdict: 'neutral', by: 'keywords' }; }
     if (j.verdict === 'bad' && j.confidence >= 0.55) { const why = `${j.by === 'keywords' ? 'keywords' : 'AI read (' + j.by + ')'} ${j.items.length} headlines: bad (${Math.round(j.confidence * 100)}%) - ${j.reason}`;
       status.blocked = [...status.blocked, { at: new Date().toISOString(), sym, why }].slice(-30); return { ok: false, why, verdict: 'bad' }; }
     return { ok: true, verdict: j.verdict, reason: j.reason, by: j.by };
