@@ -1,12 +1,12 @@
 {
- "at": "2026-12-17T15:01:21.036Z",
+ "at": "2026-12-17T15:05:46.798Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2880.6,
+  "equity": 2888.61,
   "cash": 458.13,
   "realized": -4.88,
-  "unrealized": -114.52,
+  "unrealized": -106.51,
   "closed": 5,
   "right": 4,
   "rightPct": 80,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 34.85,
+    "px": 34.82,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 49.71,
+    "px": 49.57,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 14.29,
-    "px": 15.215,
+    "px": 15.28,
     "tp": 15.72,
     "stop": 10.72,
     "exitDay": "2026-12-21"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 58.08,
+    "px": 58.33,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 58.08,
+    "px": 58.33,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -60,7 +60,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 58.08,
+    "px": 58.33,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
@@ -69,7 +69,7 @@
     "sym": "INIO",
     "qty": 29,
     "fill": 13.973448,
-    "px": 15.215,
+    "px": 15.28,
     "tp": 15.37,
     "stop": 10.48,
     "exitDay": "2026-12-29"
@@ -78,7 +78,7 @@
     "sym": "LEVI",
     "qty": 10,
     "fill": 21.3,
-    "px": 21.475,
+    "px": 21.56,
     "tp": 21.94,
     "stop": 15.98,
     "exitDay": "2027-01-14"
@@ -760,7 +760,7 @@
    "entered": true,
    "newsSkip": [
     "MSTR: on hold, using INTC",
-    "INTC: keywords 58 headlines: bad (70%) - price crash: \"AI Stocks Have Plunged. Did the AI Bubble Already Pop? Here's What It Means for Investors.\""
+    "INTC: keywords 58 headlines: bad (70%) - probe / lawsuit / exit: \"Intel Faces Expanded Securities Class Action Lawsuit\""
    ]
   }
  },
@@ -799,7 +799,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-17T15:00:21.674Z",
+  "lastTick": "2026-12-17T15:05:45.823Z",
   "dry": {
    "signal": "2026-12-16",
    "candidates": 1380,
@@ -887,7 +887,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-17T15:00:24.235Z github 409"
+  "lastPublish": "2026-12-17T15:04:48.357Z github 409"
  },
  "rules": {
   "P": {
@@ -902,8 +902,8 @@
    "slots": 7
   }
  },
- "busy": false,
- "busySince": 1797519621447,
+ "busy": true,
+ "busySince": 1797519945603,
  "dataJob": {
   "id": "",
   "running": false,
