@@ -1,12 +1,12 @@
 {
- "at": "2026-12-17T14:36:15.321Z",
+ "at": "2026-12-17T14:53:52.683Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2827.29,
+  "equity": 2865.56,
   "cash": 458.13,
   "realized": -4.88,
-  "unrealized": -167.83,
+  "unrealized": -129.56,
   "closed": 5,
   "right": 4,
   "rightPct": 80,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 34.46,
+    "px": 34.615,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 49.49,
+    "px": 49.69,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 14.29,
-    "px": 14.74,
+    "px": 15.08,
     "tp": 15.72,
     "stop": 10.72,
     "exitDay": "2026-12-21"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 56.55,
+    "px": 57.71,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 56.55,
+    "px": 57.71,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -60,7 +60,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 56.55,
+    "px": 57.71,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
@@ -69,7 +69,7 @@
     "sym": "INIO",
     "qty": 29,
     "fill": 13.973448,
-    "px": 14.74,
+    "px": 15.08,
     "tp": 15.37,
     "stop": 10.48,
     "exitDay": "2026-12-29"
@@ -78,7 +78,7 @@
     "sym": "LEVI",
     "qty": 10,
     "fill": 21.3,
-    "px": 21.68,
+    "px": 21.45,
     "tp": 21.94,
     "stop": 15.98,
     "exitDay": "2027-01-14"
@@ -757,7 +757,11 @@
    "scored": 1380,
    "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
    "at": "2026-12-17T12:00:59.468Z",
-   "entered": true
+   "entered": true,
+   "newsSkip": [
+    "MSTR: on hold, using INTC",
+    "INTC: keywords 58 headlines: bad (70%) - probe / lawsuit / exit: \"GUGGENHEIM ALERT: Bragar Eagel & Squire, P.C. Announces that a Class Action Lawsuit Has Been Filed Against Guggenheim St\""
+   ]
   }
  },
  "shadow": {
@@ -792,98 +796,97 @@
  },
  "status": {
   "building": false,
-  "built": "2026-12-17",
-  "rows": 1380,
+  "built": "",
+  "rows": 0,
   "error": "",
-  "lastTick": "2026-12-17T14:35:16.729Z",
+  "lastTick": "2026-12-17T14:53:51.768Z",
   "dry": {
-   "signal": "2026-12-15",
-   "candidates": 1386,
+   "signal": "2026-12-16",
+   "candidates": 1380,
    "P": [
     {
-     "s": "LEVI",
-     "p": 0.741,
-     "big": 0.485,
+     "s": "MSTR",
+     "p": 0.663,
+     "big": 0.535,
      "reg": 0,
-     "combo": 2.563,
-     "c": 21.350000381469727,
-     "vol20": 0.0235,
-     "t15": 0.165,
-     "t10": 0.141
+     "combo": 2.866,
+     "c": 53.630001068115234,
+     "vol20": 0.0645,
+     "t15": 0.669,
+     "t10": 0.65
     }
    ],
    "top": [
     {
-     "s": "LEVI",
-     "p": 0.741,
-     "big": 0.485,
+     "s": "MSTR",
+     "p": 0.663,
+     "big": 0.535,
      "reg": 0,
-     "combo": 2.563,
-     "c": 21.350000381469727,
-     "vol20": 0.0235,
-     "t15": 0.165,
-     "t10": 0.141
-    },
-    {
-     "s": "FCX",
-     "p": 0.743,
-     "big": 0.479,
-     "reg": 0,
-     "combo": 2.521,
-     "c": 47.790000915527344,
-     "vol20": 0.0384,
-     "t15": 0.373,
-     "t10": 0.334
-    },
-    {
-     "s": "NVDA",
-     "p": 0.71,
-     "big": 0.533,
-     "reg": 0,
-     "combo": 2.479,
-     "c": 119.22000122070312,
-     "vol20": 0.0861,
-     "t15": 0.531,
-     "t10": 0.487
+     "combo": 2.866,
+     "c": 53.630001068115234,
+     "vol20": 0.0645,
+     "t15": 0.669,
+     "t10": 0.65
     },
     {
      "s": "INTC",
-     "p": 0.711,
-     "big": 0.516,
+     "p": 0.676,
+     "big": 0.5,
      "reg": 0,
-     "combo": 2.479,
-     "c": 51.31999969482422,
-     "vol20": 0.0599,
-     "t15": 0.675,
-     "t10": 0.545
+     "combo": 2.791,
+     "c": 53.650001525878906,
+     "vol20": 0.0608,
+     "t15": 0.736,
+     "t10": 0.637
     },
     {
-     "s": "MAT",
-     "p": 0.724,
-     "big": 0.481,
+     "s": "FCX",
+     "p": 0.732,
+     "big": 0.479,
      "reg": 0,
-     "combo": 2.437,
-     "c": 13.970000267028809,
-     "vol20": 0.025,
-     "t15": 0.254,
-     "t10": 0.19
+     "combo": 2.716,
+     "c": 48.11000061035156,
+     "vol20": 0.0385,
+     "t15": 0.404,
+     "t10": 0.322
+    },
+    {
+     "s": "CRCL",
+     "p": 0.653,
+     "big": 0.506,
+     "reg": 0,
+     "combo": 2.597,
+     "c": 40.709999084472656,
+     "vol20": 0.0457,
+     "t15": 0.663,
+     "t10": 0.607
+    },
+    {
+     "s": "CHYM",
+     "p": 0.661,
+     "big": 0.474,
+     "reg": 0,
+     "combo": 2.507,
+     "c": 33.84000015258789,
+     "vol20": 0.03,
+     "t15": 0.326,
+     "t10": 0.271
     }
    ],
    "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
    "shadowSI": {
     "si": [
      {
-      "s": "HXL",
-      "p": 0.717,
-      "big": 0.407,
-      "c": 77.7300033569336,
-      "vol20": 0.0202
+      "s": "CVS",
+      "p": 0.658,
+      "big": 0.454,
+      "c": 76.73999786376953,
+      "vol20": 0.0204
      }
     ],
     "siRows": 313368
    }
-  },
-  "lastPublish": "2026-12-17T14:06:17.077Z ok"
+  }
  },
  "rules": {
   "P": {
@@ -898,8 +901,8 @@
    "slots": 7
   }
  },
- "busy": false,
- "busySince": 1797518116495,
+ "busy": true,
+ "busySince": 1797519231524,
  "dataJob": {
   "id": "",
   "running": false,
