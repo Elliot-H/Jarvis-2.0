@@ -1,21 +1,21 @@
 {
- "at": "2026-12-17T15:05:46.798Z",
+ "at": "2026-12-17T15:24:36.831Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2888.61,
-  "cash": 458.13,
-  "realized": -4.88,
-  "unrealized": -106.51,
-  "closed": 5,
-  "right": 4,
-  "rightPct": 80,
+  "equity": 2871.37,
+  "cash": 903.86,
+  "realized": 35.62,
+  "unrealized": -164.25,
+  "closed": 6,
+  "right": 5,
+  "rightPct": 83.3,
   "open": [
    {
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 34.82,
+    "px": 34.795,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 49.57,
+    "px": 49.75,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 14.29,
-    "px": 15.28,
+    "px": 15.4,
     "tp": 15.72,
     "stop": 10.72,
     "exitDay": "2026-12-21"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 58.33,
+    "px": 56.94,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 58.33,
+    "px": 56.94,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -60,25 +60,16 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 58.33,
+    "px": 56.94,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
    },
    {
-    "sym": "INIO",
-    "qty": 29,
-    "fill": 13.973448,
-    "px": 15.28,
-    "tp": 15.37,
-    "stop": 10.48,
-    "exitDay": "2026-12-29"
-   },
-   {
     "sym": "LEVI",
     "qty": 10,
     "fill": 21.3,
-    "px": 21.56,
+    "px": 21.52,
     "tp": 21.94,
     "stop": 15.98,
     "exitDay": "2027-01-14"
@@ -324,14 +315,17 @@
    "refPx": 13.4399995803833,
    "tpPct": 0.1,
    "hold": 10,
-   "status": "open",
-   "why": "",
+   "status": "closed",
+   "why": "take profit +10.0%",
    "exitDay": "2026-12-29",
    "entryId": "157c8a3c-9fda-4be6-af61-9d595d435d98",
    "fill": 13.973448,
    "stopPx": 10.48,
    "tpPx": 15.37,
-   "ocoId": "5be6ae31-a1f1-48f9-bb1d-03966f8ecece"
+   "ocoId": "5be6ae31-a1f1-48f9-bb1d-03966f8ecece",
+   "exitPx": 15.37,
+   "pnl": 40.5,
+   "closedDay": "2026-12-17"
   },
   {
    "v": "P",
@@ -799,7 +793,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-17T15:05:45.823Z",
+  "lastTick": "2026-12-17T15:24:35.983Z",
   "dry": {
    "signal": "2026-12-16",
    "candidates": 1380,
@@ -886,8 +880,7 @@
     ],
     "siRows": 313368
    }
-  },
-  "lastPublish": "2026-12-17T15:04:48.357Z github 409"
+  }
  },
  "rules": {
   "P": {
@@ -903,7 +896,7 @@
   }
  },
  "busy": true,
- "busySince": 1797519945603,
+ "busySince": 1797521075897,
  "dataJob": {
   "id": "",
   "running": false,
