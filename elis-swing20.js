@@ -520,6 +520,8 @@ async function tick() {
     // 2026-12-02 brake (tools/ddcut.py): when the book falls 8% from its high, no new buys for 5 trading days (open trades run on).
     //   Worst drop 26.6% -> 19.4% and 19.0% -> 15.7% on the two seed sets, worst-year profit -1 to -4 points.
     // on-hold stocks are left out of the brake (Owner 2026-12-16); first run after the change lifts a pause the on-hold loss caused
+    // one-time: 2026-12-17 the on-hold MSTR pick blocked the day's buy; re-run today's entry with the next-best pick (before 11:00)
+    if (!S.asideV2 && P && P.entered && !(S.lots || []).some(l => l.entryDay === date) && now.min < 11 * 60) { S.asideV2 = date; P.entered = false; }
     if (!S.asideV1) { S.asideV1 = date; const eq = book(S).equity - asideUnreal(S); if (eq >= (S.peak || BOOK_START) * (1 - BRAKE)) { S.pauseLeft = 0; if (P && P.skipped === 'brake' && now.min < 11 * 60) { P.entered = false; delete P.skipped; } } }
     if (S.brakeDay !== date) { S.brakeDay = date; const B = { equity: Math.round((book(S).equity - asideUnreal(S)) * 100) / 100 }; S.peak = Math.max(S.peak || BOOK_START, B.equity);
       if (S.pauseLeft > 0) S.pauseLeft--;
@@ -530,7 +532,9 @@ async function tick() {
         // news gate (Owner 2026-12-14): read the last 7 days of headlines; a bad one (share sale, reverse split, delisting, bankruptcy,
         // fraud) skips the pick and the next-best candidate from the same list is used instead
         // 2026-12-16: wide bad-news list; a flagged pick is skipped with NO replacement (replacing tested worse: 80.5/78.8/81.9%)
-        const base = pk; pk = null;
+        // a pick that is on hold (MSTR) is swapped for the next-best pick so the hold never stops a day's buy (Owner 2026-12-16)
+        let base = pk; pk = null;
+        if (ASIDE.has(base.s)) { const alt = (P.top || []).find(x => !ASIDE.has(x.s)); (P.newsSkip ||= []).push(`${base.s}: on hold${alt ? `, using ${alt.s}` : ''}`); if (alt) base = alt; }
         if (!ASIDE.has(base.s)) { const g = await NR.gate(base.s, 7, true);
           if (g.ok) pk = { ...base, signal: sig }; else { (P.newsSkip ||= []).push(`${base.s}: ${g.why}`); E.noteOut(`swing20 news skip ${base.s}: ${g.why}`); } }
         if (pk) await enter(S, date, v, pk).catch(e => E.noteOut(`swing20 enter ${v} ${pk.s}: ${e.message}`)); } }
