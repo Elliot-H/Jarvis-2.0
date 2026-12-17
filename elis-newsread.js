@@ -32,7 +32,11 @@ const GOOD = [
   ['deal / contract', /\b(contract|agreement|partnership|award(ed)?|acquire[sd]?|merger)\b/i],
   ['approval', /\b(fda|ema) (approv|clear)|approval of/i],
 ];
+// law-firm 'class action filed / investors who lost' press releases are ad spam, often about another company; never count them (2026-12-17:
+// a Guggenheim class-action ad blocked INTC)
+const SPAM = /bragar eagel|rosen law|pomerantz|levi & korsinsky|bronstein|faruqi|glancy|kessler topaz|robbins geller|schall law|gross law|kirby mcinerney|portnoy|howard g\. smith|investors who (lost|purchased)|lead plaintiff deadline|class action (lawsuit )?(has been )?filed against|announces .{0,30}investigation (on behalf|of)|deadline alert|shareholder alert|investor alert/i;
 export function classify(title = '') {
+  if (SPAM.test(title)) return { kind: 'other', cat: 'law-firm ad' };
   for (const [k, r] of BAD) if (r.test(title)) return { kind: 'bad', cat: k };
   for (const [k, r] of WIDE) if (r.test(title)) return { kind: 'bad', cat: k, wide: true };
   for (const [k, r] of GOOD) if (r.test(title)) return { kind: 'good', cat: k };
