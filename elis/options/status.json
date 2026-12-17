@@ -1,5 +1,5 @@
 {
- "at": "2026-12-17T14:47:38.839Z",
+ "at": "2026-12-17T14:52:23.295Z",
  "book": {
   "start": 3000,
   "equity": 3000,
@@ -18,19 +18,19 @@
  "check": {
   "options_approved_level": 3,
   "options_trading_level": 3,
-  "options_buying_power": "97361.36",
+  "options_buying_power": "97372.04",
   "spy": {
-   "contract": "SPY270115C00709000",
+   "contract": "SPY270115C00710000",
    "q": {
-    "bid": 14.8,
-    "ask": 14.95,
-    "mid": 14.875,
+    "bid": 14.75,
+    "ask": 14.85,
+    "mid": 14.8,
     "feed": "indicative",
-    "t": "2026-12-17T14:47:37.768032394Z"
+    "t": "2026-12-17T14:52:21.569707883Z"
    }
   },
   "contractsApi": "ok",
-  "at": "2026-12-17T14:47:38.838Z"
+  "at": "2026-12-17T14:52:23.293Z"
  },
  "status": {
   "lastTick": "",
@@ -38,19 +38,19 @@
   "check": {
    "options_approved_level": 3,
    "options_trading_level": 3,
-   "options_buying_power": "97361.36",
+   "options_buying_power": "97372.04",
    "spy": {
-    "contract": "SPY270115C00709000",
+    "contract": "SPY270115C00710000",
     "q": {
-     "bid": 14.8,
-     "ask": 14.95,
-     "mid": 14.875,
+     "bid": 14.75,
+     "ask": 14.85,
+     "mid": 14.8,
      "feed": "indicative",
-     "t": "2026-12-17T14:47:37.768032394Z"
+     "t": "2026-12-17T14:52:21.569707883Z"
     }
    },
    "contractsApi": "ok",
-   "at": "2026-12-17T14:47:38.838Z"
+   "at": "2026-12-17T14:52:23.293Z"
   },
   "lastPublish": "",
   "lastQuoteError": "opra: Alpaca 403: OPRA agreement is not signed"
