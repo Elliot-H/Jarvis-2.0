@@ -116,8 +116,19 @@ async function claudeJudge(sym, items) {
   status.judged = [...status.judged, { at: new Date().toISOString(), sym, ...v }].slice(-40);
   JCACHE.set(sym, { key, at: Date.now(), v }); if (v.verdict === 'bad') { STICKY.set(sym, { at: Date.now(), v }); saveSticky(); } return v;
 }
+// keyword backup only counts a 'wide' headline (crash, downgrade, probe...) if it names the company or ticker; general market pieces
+// ('AI Stocks Have Plunged') tagged to a stock are not about it (2026-12-17: blocked INTC twice)
+const NAMES = new Map();
+async function names(sym) {
+  if (!NAMES.has(sym)) { const a = await E.api(E.BASE, `/v2/assets/${sym}`).catch(() => null);
+    const w = String(a?.name || '').replace(/\b(inc|corp(oration)?|co|ltd|plc|holdings?|group|class [a-z]|common stock|ordinary shares|the)\b\.?/gi, ' ').split(/[^A-Za-z0-9&'-]+/).filter(x => x.length >= 3);
+    NAMES.set(sym, [sym, ...w.slice(0, 2)]); }
+  return NAMES.get(sym);
+}
+const aboutIt = (title, nm) => nm.some(n => new RegExp(`\\b${n.replace(/[^A-Za-z0-9]/g, '.')}\\b`, 'i').test(title));
 export async function judge(sym) {
-  const { items } = await read(sym, Date.now() - 14 * 86400e3);
+  const { items: raw } = await read(sym, Date.now() - 14 * 86400e3);
+  const nm = await names(sym); const items = raw.map(h => h.kind === 'bad' && h.wide && !aboutIt(h.title, nm) ? { ...h, kind: 'other', cat: 'not about it' } : h);
   try { const v = await claudeJudge(sym, items); if (v) return { ...v, items, by: status.judgeModel || 'claude' }; } catch (e) { status.lastError = 'claude judge ' + sym + ': ' + e.message; }
   const st = STICKY.get(sym); if (st && Date.now() - st.at < 7 * 86400e3) return { ...st.v, reason: st.v.reason + ' (AI verdict from ' + new Date(st.at).toISOString().slice(0, 10) + ')', items, by: 'AI earlier' };
   const recent = items.filter(h => h.t > Date.now() - 14 * 86400e3), b = recent.find(h => h.kind === 'bad'), g = recent.find(h => h.kind === 'good');

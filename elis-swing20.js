@@ -521,6 +521,7 @@ async function tick() {
     //   Worst drop 26.6% -> 19.4% and 19.0% -> 15.7% on the two seed sets, worst-year profit -1 to -4 points.
     // on-hold stocks are left out of the brake (Owner 2026-12-16); first run after the change lifts a pause the on-hold loss caused
     // one-time: 2026-12-17 the on-hold MSTR pick blocked the day's buy; re-run today's entry with the next-best pick (before 11:00)
+    if (!S.asideV4 && S.asideV3 && P && P.entered && (P.newsSkip || []).some(x => /AI Stocks Have Plunged/i.test(x)) && !(S.lots || []).some(l => l.entryDay === date) && now.min < 11 * 60) { S.asideV4 = date; P.entered = false; P.newsSkip = []; }
     if (!S.asideV3 && S.asideV2 && P && P.entered && (P.newsSkip || []).some(x => /Bragar|Class Action/i.test(x)) && !(S.lots || []).some(l => l.entryDay === date) && now.min < 11 * 60) { S.asideV3 = date; P.entered = false; P.newsSkip = []; }
     if (!S.asideV2 && P && P.entered && !(S.lots || []).some(l => l.entryDay === date) && now.min < 11 * 60) { S.asideV2 = date; P.entered = false; }
     if (!S.asideV1) { S.asideV1 = date; const eq = book(S).equity - asideUnreal(S); if (eq >= (S.peak || BOOK_START) * (1 - BRAKE)) { S.pauseLeft = 0; if (P && P.skipped === 'brake' && now.min < 11 * 60) { P.entered = false; delete P.skipped; } } }
