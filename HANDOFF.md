@@ -1615,3 +1615,4 @@ Research queue (one per session, FOREGROUND, log each):
 - 2026-12-17 news fallback hardened: AI 'bad' verdicts persist 7 days (data/news-sticky.json; MSTR seeded from 12-16 read), keyword fallback looks back 14 days (MSTR's 12-03 crash headline was outside the 7-day window). Owner asked how MSTR became top pick: Model 1 ranks on price/volume only; news + hold are gates after ranking; MSTR was not bought.
 - 2026-12-17: INTC (next-best) blocked by keyword fallback on a law-firm class-action ad about Guggenheim. Added SPAM filter for law-firm ads; one-time asideV3 re-runs today's entry.
 - 2026-12-17: keyword backup blocked INTC again on 'AI Stocks Have Plunged' (general piece). Wide keyword hits now count only if the headline names the company (Alpaca asset name) or ticker; one-time asideV4 re-run.
+- 2026-12-17 options: no Model 1 buy today -> no call. 0 trades in 9 days. Asked Owner: mid+1/3 spread or shut down.
