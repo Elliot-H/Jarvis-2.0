@@ -1,12 +1,12 @@
 {
- "at": "2026-12-17T15:24:36.831Z",
+ "at": "2026-12-17T15:54:37.335Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2871.37,
+  "equity": 2901.52,
   "cash": 903.86,
   "realized": 35.62,
-  "unrealized": -164.25,
+  "unrealized": -134.1,
   "closed": 6,
   "right": 5,
   "rightPct": 83.3,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 34.795,
+    "px": 35.305,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 49.75,
+    "px": 50.235,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 14.29,
-    "px": 15.4,
+    "px": 15.53,
     "tp": 15.72,
     "stop": 10.72,
     "exitDay": "2026-12-21"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 56.94,
+    "px": 58.19,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 56.94,
+    "px": 58.19,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -60,7 +60,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 56.94,
+    "px": 58.19,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
@@ -69,7 +69,7 @@
     "sym": "LEVI",
     "qty": 10,
     "fill": 21.3,
-    "px": 21.52,
+    "px": 21.65,
     "tp": 21.94,
     "stop": 15.98,
     "exitDay": "2027-01-14"
@@ -793,7 +793,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-17T15:24:35.983Z",
+  "lastTick": "2026-12-17T15:54:36.516Z",
   "dry": {
    "signal": "2026-12-16",
    "candidates": 1380,
@@ -880,7 +880,8 @@
     ],
     "siRows": 313368
    }
-  }
+  },
+  "lastPublish": "2026-12-17T15:24:38.507Z ok"
  },
  "rules": {
   "P": {
@@ -896,7 +897,7 @@
   }
  },
  "busy": true,
- "busySince": 1797521075897,
+ "busySince": 1797522876302,
  "dataJob": {
   "id": "",
   "running": false,
