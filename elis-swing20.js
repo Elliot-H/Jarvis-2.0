@@ -511,6 +511,12 @@ async function tick() {
         const { rows, days, shadow, pack, si, asOf } = await build(prev, { log: m => E.noteOut(m) }); const pk = pick(rows, { si, asOf });
         S.shadow ||= []; for (const [v, list] of [['P', pk.P], ['SI', shadow?.si || []]]) for (const x of list) if (!S.shadow.some(z => z.v === v && z.signal === prev)) S.shadow.push({ v, signal: prev, s: x.s, p: x.p, tpPct: tpFor('P', x.vol20), status: 'waiting' });
         scoreShadow(S, pack); if (shadow?.error) E.noteOut('swing20 shadow: ' + shadow.error);
+        // NEWS IN THE RANKING (Owner 2026-12-18): before the list is final, the news reader reads every top-10 candidate's headlines
+        // (AI judge, wide keyword backup); bad-news stocks come off the list and the pick is the best one left. Good news is shown,
+        // not used to move a stock up (good news as a booster tested worse: 77% vs 82% hit).
+        const newsRead = [];
+        for (const c of pk.top) { const g = await NR.gate(c.s, 7, true); newsRead.push({ s: c.s, verdict: g.verdict || (g.ok ? 'neutral' : 'bad'), why: g.why || g.reason || '' }); c.news = newsRead.at(-1).verdict; }
+        pk.top = pk.top.filter(c => c.news !== 'bad'); pk.P = pk.top.slice(0, VERS.P.K); pk.newsRead = newsRead;
         for (const k of Object.keys(VERS)) for (const x of pk[k]) x.signal = prev;
         S.picks[date] = { signal: prev, days, candidates: rows.length, ...pk, at: new Date().toISOString() }; status.built = date; status.rows = rows.length; status.error = ''; save(S);
         await E.tellOut('swing20 picks', `From ${prev} close: ${pk.P.map(x => `${x.s} (up ${Math.round(x.p * 100)}%, big-move ${Math.round(x.big * 100)}%)`).join(', ') || 'no pick today'}. Buying at the open; take profit ${pk.P.map(x => ((bigRule(x)?.tp || tpFor('P', x.vol20)) * 100).toFixed(1) + '%' + (bigRule(x) ? ` (big-move, ${bigRule(x).hold} days max)` : '')).join(', ')}, -35% stop, 20 days max otherwise.`);
