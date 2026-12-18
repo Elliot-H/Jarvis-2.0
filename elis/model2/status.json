@@ -1,5 +1,5 @@
 {
- "at": "2026-12-18T19:29:00.668Z",
+ "at": "2026-12-18T19:44:00.674Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,7 +18,7 @@
  "book": {
   "start": 3000,
   "cash": 927.22,
-  "equity": 2946.46,
+  "equity": 2948.94,
   "open": 14,
   "closed": 0,
   "wins": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-18T19:28:00.888Z",
+  "lastTick": "2026-12-18T19:43:00.895Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-18T19:14:02.136Z ok"
+  "lastPublish": "2026-12-18T19:29:02.604Z ok"
  },
  "trades": [
   {
@@ -54,9 +54,9 @@
    "orderId": "1026fabd-f23a-46bf-bb1e-0badc95ddd87",
    "status": "open",
    "fill": 2.970196,
-   "last": 2.72,
+   "last": 2.7,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
-   "lastPxAt": 1797621241218,
+   "lastPxAt": 1797622201438,
    "daysChecked": "2026-12-17",
    "held": 6
   },
@@ -82,7 +82,7 @@
    "fill": 5.63,
    "last": 5.76,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1797621241395,
+   "lastPxAt": 1797622201927,
    "daysChecked": "2026-12-17",
    "held": 6
   },
@@ -108,7 +108,7 @@
    "fill": 1.909367,
    "last": 1.95,
    "ocoId": "1a2f1ba0-0db2-43f6-a4b9-e872612c1ea3",
-   "lastPxAt": 1797622021532,
+   "lastPxAt": 1797622981483,
    "daysChecked": "2026-12-17",
    "held": 5
   },
@@ -132,9 +132,9 @@
    "orderId": "bf926020-9388-47da-9b42-2c7cbeb6d1e4",
    "status": "open",
    "fill": 2.19,
-   "last": 2.025,
+   "last": 2.035,
    "ocoId": "21a05938-a240-43ea-b636-5a8404bd5529",
-   "lastPxAt": 1797621241854,
+   "lastPxAt": 1797622202857,
    "daysChecked": "2026-12-17",
    "held": 5
   },
@@ -158,9 +158,9 @@
    "orderId": "132a67cb-1fea-4dae-93cf-c4de57274318",
    "status": "open",
    "fill": 1.34,
-   "last": 1.37,
+   "last": 1.375,
    "ocoId": "252a6de4-acbe-45b5-9058-1b23deacbd12",
-   "lastPxAt": 1797621242016,
+   "lastPxAt": 1797622203620,
    "daysChecked": "2026-12-17",
    "held": 5
   },
@@ -262,9 +262,9 @@
    "orderId": "d5c7b325-e5e5-4571-8519-c70b27a763dc",
    "status": "open",
    "fill": 1.43,
-   "last": 1.365,
+   "last": 1.355,
    "ocoId": "875a667f-cfd0-4cc0-9858-57f2fe67038a",
-   "lastPxAt": 1797621362418
+   "lastPxAt": 1797622262768
   },
   {
    "sym": "ANNX",
@@ -286,9 +286,9 @@
    "orderId": "45213afa-3b06-4bbf-b6f1-f1019fd0c1ce",
    "status": "open",
    "fill": 1.75,
-   "last": 1.55,
+   "last": 1.575,
    "ocoId": "1d4207b9-7911-419a-9191-6ef44de5578c",
-   "lastPxAt": 1797621362664
+   "lastPxAt": 1797622263180
   },
   {
    "sym": "ALMU",
@@ -312,7 +312,7 @@
    "fill": 5.223929,
    "last": 5.195,
    "ocoId": "c4761f83-fb6d-4843-a9d7-9a00f186363a",
-   "lastPxAt": 1797621483007
+   "lastPxAt": 1797622442461
   },
   {
    "sym": "DFH",
@@ -334,9 +334,9 @@
    "orderId": "e6856920-4b15-4710-826c-1736450bc701",
    "status": "open",
    "fill": 7.1045,
-   "last": 6.475,
+   "last": 6.445,
    "ocoId": "98574f69-7efb-47dc-a34a-671fc611c7c4",
-   "lastPxAt": 1797621483198
+   "lastPxAt": 1797622442726
   },
   {
    "sym": "FIP",
@@ -358,9 +358,9 @@
    "orderId": "169f41f9-b074-4d2f-be8c-d2b70b88d30b",
    "status": "open",
    "fill": 3.413635,
-   "last": 3.29,
+   "last": 3.325,
    "ocoId": "44b6169e-3400-4e72-ba2a-f2b8f1980e01",
-   "lastPxAt": 1797621483561
+   "lastPxAt": 1797622442880
   },
   {
    "sym": "PHAT",
@@ -382,9 +382,9 @@
    "orderId": "3b81e02a-4fc2-4f15-b705-17cb6400cc3b",
    "status": "open",
    "fill": 6.02,
-   "last": 5.915,
+   "last": 5.925,
    "ocoId": "a5d1cb0d-a903-4580-b075-ed85e2f4a5a2",
-   "lastPxAt": 1797621363404
+   "lastPxAt": 1797622263910
   }
  ],
  "days": {
