@@ -176,7 +176,10 @@ export function pick(rows, ctx = {}) {
   const sc = rr.map(r => ({ ...r, up: predict(r[key], mUp), big: predict(r[key], mBig), reg: 0 }));
   const cand = [...new Set(['up', 'big'].flatMap(k => [...sc].sort((a, b) => b[k] - a[k]).slice(0, 40)))];
   const ru = pctRank(cand.map(c => c.up)), rb = pctRank(cand.map(c => c.big)); cand.forEach((c, i) => { c.combo = ru[i] + VERS.P.bigW * rb[i]; });
-  const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015).sort((a, b) => b.combo - a.combo);
+  // Owner 2026-12-18 ("this stock is done for and needs to not be on the list"): stocks on hold, on the ban list (ELIS_SWING20_BAN) or read
+  // as bad news in the last 7 days are removed from the ranking itself, so they never show as the pick
+  const BAN = new Set([...ASIDE, ...(process.env.ELIS_SWING20_BAN ?? '').split(',').map(x => x.trim()).filter(Boolean)]);
+  const ok = cand.filter(c => c.up >= VERS.P.minUp && c.vol20 >= 0.02 && c.range >= 0.015 && !BAN.has(c.s) && !NR.badNow(c.s)).sort((a, b) => b.combo - a.combo);
   // 2026-12-04 big-move targets (tools/research_big15.py + bigtest.py, confirmed on seeds 16-30): keep the pick, but if the
   // big-move models are confident, aim higher: P(touch +15% in 20d) >= .75 -> 15% target; else P(touch +10% in 10d) >= .75 -> 10% target, 10-day hold.
   if (mUp.target && /15 seeds/.test(mUp.target)) for (const c of ok.slice(0, 10)) { try { c.t15 = predict(c[key], model('t15_20')); c.t10 = predict(c[key], model('t10_10')); } catch { } }

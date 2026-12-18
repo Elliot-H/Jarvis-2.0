@@ -78,6 +78,8 @@ const STICKY_FILE = path.join(process.env.DATA_DIR || process.env.RAILWAY_VOLUME
 const STICKY = new Map((() => { try { return Object.entries(JSON.parse(fs.readFileSync(STICKY_FILE, 'utf8'))); } catch { return []; } })());
 // seed: AI read MSTR as bad (0.85) on 2026-12-16 before the OpenRouter limit was hit
 if (!STICKY.has('MSTR')) STICKY.set('MSTR', { at: Date.parse('2026-12-16T15:16:00Z'), v: { verdict: 'bad', confidence: 0.85, reason: 'bitcoin below its cost basis and under $50k, MSCI index removal, quantum encryption fears' } });
+// stocks the AI read as bad in the last 7 days; Model 1 removes them from its ranking (Owner 2026-12-18)
+export const badNow = sym => { const st = STICKY.get(sym); return !!(st && Date.now() - st.at < 7 * 86400e3); };
 const saveSticky = () => { try { fs.mkdirSync(path.dirname(STICKY_FILE), { recursive: true }); fs.writeFileSync(STICKY_FILE, JSON.stringify(Object.fromEntries(STICKY))); } catch {} };
 let sdkQuery = null;
 async function claudeJudge(sym, items) {
