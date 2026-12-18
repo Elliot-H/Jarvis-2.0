@@ -1,110 +1,110 @@
 {
- "date": "2026-12-16",
- "generated": "2026-12-17T18:00:06.946257+00:00",
- "threshold": 0.11011257400713591,
- "threshold_strong": 0.2509197692449753,
- "threshold_buy": 0.18170731546952462,
- "universe": 2885,
+ "date": "2026-12-17",
+ "generated": "2026-12-18T02:31:15.712887+00:00",
+ "threshold": 0.10873397697169379,
+ "threshold_strong": 0.2509379650970765,
+ "threshold_buy": 0.18121216580847674,
+ "universe": 2901,
  "alerts": [
   {
    "s": "AMRO",
-   "score": 0.3918,
+   "score": 0.4033,
    "strong": true,
    "buy": true,
-   "close": 6.010000228881836,
-   "range20": 0.1136,
-   "offath": 0.696,
-   "logdv": 14.19,
-   "ret20": 0.049,
+   "close": 6.179999828338623,
+   "range20": 0.1142,
+   "offath": 0.715,
+   "logdv": 14.18,
+   "ret20": 0.039,
    "n_all5": 0.0
   },
   {
    "s": "CD",
-   "score": 0.191,
+   "score": 0.1864,
    "strong": false,
    "buy": true,
-   "close": 5.28000020980835,
-   "range20": 0.219,
-   "offath": 0.374,
-   "logdv": 14.96,
-   "ret20": 0.443,
+   "close": 4.75,
+   "range20": 0.2221,
+   "offath": 0.337,
+   "logdv": 14.97,
+   "ret20": 0.182,
    "n_all5": 0.0
   },
   {
    "s": "XTND",
-   "score": 0.1391,
+   "score": 0.133,
    "strong": false,
    "buy": false,
-   "close": 2.490000009536743,
-   "range20": 0.1764,
-   "offath": 0.348,
-   "logdv": 15.84,
-   "ret20": 0.576,
+   "close": 2.5899999141693115,
+   "range20": 0.1802,
+   "offath": 0.362,
+   "logdv": 15.87,
+   "ret20": 0.56,
    "n_all5": 0.0
   },
   {
-   "s": "BWEN",
-   "score": 0.1163,
+   "s": "XLAB",
+   "score": 0.1164,
    "strong": false,
    "buy": false,
-   "close": 2.059999942779541,
-   "range20": 0.0712,
+   "close": 2.5,
+   "range20": 0.182,
    "offath": 0.338,
-   "logdv": 13.65,
-   "ret20": -0.084,
+   "logdv": 17.08,
+   "ret20": 0.506,
    "n_all5": 0.0
   }
  ],
  "top10": [
   {
    "s": "AMRO",
-   "score": 0.3918,
-   "close": 6.010000228881836
+   "score": 0.4033,
+   "close": 6.179999828338623
   },
   {
    "s": "CD",
-   "score": 0.191,
-   "close": 5.28000020980835
+   "score": 0.1864,
+   "close": 4.75
   },
   {
    "s": "XTND",
-   "score": 0.1391,
-   "close": 2.490000009536743
-  },
-  {
-   "s": "BWEN",
-   "score": 0.1163,
-   "close": 2.059999942779541
+   "score": 0.133,
+   "close": 2.5899999141693115
   },
   {
    "s": "XLAB",
-   "score": 0.1005,
-   "close": 2.0899999141693115
+   "score": 0.1164,
+   "close": 2.5
+  },
+  {
+   "s": "BWEN",
+   "score": 0.1008,
+   "close": 2.25
   },
   {
    "s": "YARW",
-   "score": 0.0972,
-   "close": 14.3100004196167
-  },
-  {
-   "s": "MTRI",
-   "score": 0.0864,
-   "close": 18.5
-  },
-  {
-   "s": "DTST",
-   "score": 0.0844,
-   "close": 2.119999885559082
+   "score": 0.0945,
+   "close": 15.5
   },
   {
    "s": "PUSA",
-   "score": 0.084,
+   "score": 0.0928,
+   "close": 2.319999933242798
+  },
+  {
+   "s": "DTST",
+   "score": 0.0828,
    "close": 2.1600000858306885
   },
   {
-   "s": "VNCE",
-   "score": 0.0703,
-   "close": 7.199999809265137
+   "s": "MTRI",
+   "score": 0.0801,
+   "close": 18.399999618530273
+  },
+  {
+   "s": "QUBT",
+   "score": 0.0778,
+   "close": 5.630000114440918
   }
  ]
 }
