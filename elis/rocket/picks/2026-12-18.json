@@ -1,0 +1,122 @@
+{
+ "date": "2026-12-18",
+ "generated": "2026-12-19T02:20:32.394334+00:00",
+ "threshold": 0.10812408129768976,
+ "threshold_strong": 0.24859513492806853,
+ "threshold_buy": 0.177536038012401,
+ "universe": 2914,
+ "alerts": [
+  {
+   "s": "AMRO",
+   "score": 0.4588,
+   "strong": true,
+   "buy": true,
+   "close": 6.989999771118164,
+   "range20": 0.1144,
+   "offath": 0.809,
+   "logdv": 14.27,
+   "ret20": 0.248,
+   "n_all5": 0.0
+  },
+  {
+   "s": "CD",
+   "score": 0.2301,
+   "strong": false,
+   "buy": true,
+   "close": 3.5799999237060547,
+   "range20": 0.2319,
+   "offath": 0.254,
+   "logdv": 14.95,
+   "ret20": -0.065,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XTND",
+   "score": 0.1642,
+   "strong": false,
+   "buy": false,
+   "close": 2.630000114440918,
+   "range20": 0.184,
+   "offath": 0.368,
+   "logdv": 15.95,
+   "ret20": 0.469,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XLAB",
+   "score": 0.1125,
+   "strong": false,
+   "buy": false,
+   "close": 2.3299999237060547,
+   "range20": 0.1768,
+   "offath": 0.315,
+   "logdv": 17.08,
+   "ret20": 0.564,
+   "n_all5": 0.0
+  },
+  {
+   "s": "PUSA",
+   "score": 0.1083,
+   "strong": false,
+   "buy": false,
+   "close": 2.359999895095825,
+   "range20": 0.1481,
+   "offath": 0.359,
+   "logdv": 14.84,
+   "ret20": 1.117,
+   "n_all5": 0.0
+  }
+ ],
+ "top10": [
+  {
+   "s": "AMRO",
+   "score": 0.4588,
+   "close": 6.989999771118164
+  },
+  {
+   "s": "CD",
+   "score": 0.2301,
+   "close": 3.5799999237060547
+  },
+  {
+   "s": "XTND",
+   "score": 0.1642,
+   "close": 2.630000114440918
+  },
+  {
+   "s": "XLAB",
+   "score": 0.1125,
+   "close": 2.3299999237060547
+  },
+  {
+   "s": "PUSA",
+   "score": 0.1083,
+   "close": 2.359999895095825
+  },
+  {
+   "s": "STIM",
+   "score": 0.1054,
+   "close": 1.9199999570846558
+  },
+  {
+   "s": "YARW",
+   "score": 0.0866,
+   "close": 15.84000015258789
+  },
+  {
+   "s": "BWEN",
+   "score": 0.0849,
+   "close": 2.2799999713897705
+  },
+  {
+   "s": "MTRI",
+   "score": 0.0788,
+   "close": 18.5
+  },
+  {
+   "s": "FBYD",
+   "score": 0.076,
+   "close": 7.53000020980835
+  }
+ ]
+}
