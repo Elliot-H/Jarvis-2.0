@@ -1,5 +1,5 @@
 {
- "at": "2026-12-20T14:42:00.558Z",
+ "at": "2026-12-20T15:12:00.561Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -806,7 +806,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-20T14:41:03.155Z",
+  "lastTick": "2026-12-20T15:11:03.179Z",
   "dry": {
    "signal": "2026-12-17",
    "candidates": 1385,
@@ -894,7 +894,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-20T14:12:02.023Z ok"
+  "lastPublish": "2026-12-20T14:42:02.120Z ok"
  },
  "rules": {
   "P": {
@@ -910,7 +910,7 @@
   }
  },
  "busy": false,
- "busySince": 1797777662944,
+ "busySince": 1797779462954,
  "dataJob": {
   "id": "",
   "running": false,
