@@ -130,7 +130,7 @@ async function names(sym) {
 const aboutIt = (title, nm) => nm.some(n => new RegExp(`\\b${n.replace(/[^A-Za-z0-9]/g, '.')}\\b`, 'i').test(title));
 export async function judge(sym) {
   const { items: raw } = await read(sym, Date.now() - 14 * 86400e3);
-  const nm = await names(sym); const items = raw.map(h => h.kind === 'bad' && h.wide && !aboutIt(h.title, nm) ? { ...h, kind: 'other', cat: 'not about it' } : h);
+  const nm = await names(sym); const items = raw.map(h => (h.kind === 'bad' || h.kind === 'good') && !aboutIt(h.title, nm) ? { ...h, kind: 'other', cat: 'not about it' } : h);
   try { const v = await claudeJudge(sym, items); if (v) return { ...v, items, by: status.judgeModel || 'claude' }; } catch (e) { status.lastError = 'claude judge ' + sym + ': ' + e.message; }
   const st = STICKY.get(sym); if (st && Date.now() - st.at < 7 * 86400e3) return { ...st.v, reason: st.v.reason + ' (AI verdict from ' + new Date(st.at).toISOString().slice(0, 10) + ')', items, by: 'AI earlier' };
   const recent = items.filter(h => h.t > Date.now() - 14 * 86400e3), b = recent.find(h => h.kind === 'bad'), g = recent.find(h => h.kind === 'good');
