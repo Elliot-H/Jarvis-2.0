@@ -1622,3 +1622,4 @@ Research queue (one per session, FOREGROUND, log each):
 - 2026-12-18 Owner: MSTR off the list. pick() now drops ASIDE, ELIS_SWING20_BAN and NR.badNow (AI bad verdict within 7 days) before ranking.
 - 2026-12-18 Owner: news must be in the ranking. Morning build now runs NR.gate (AI judge, wide keywords) on all top-10 candidates, drops bad-news stocks, pick = best remaining; picks[date].newsRead lists each verdict.
 - 2026-12-21: keyword backup marked BMNR 'good' on a FactSet headline; now every keyword good/bad hit must name the company or ticker. Model 1: LEVI +3.0% and CORZ +4.7% closed 12-18/21, 8 of 9 right, realized +102.22. Today pick COIN (newsRead top-10 ran; FCX/SCCO bad).
+- 2026-12-21 brake test (book_corr, stop 25%, 6 runs): 8% +53.3%/yr drop 11.8% (max 13.3); 10% +51.0 / 13.9 (19.0); 12% +51.7 / 14.5 (18.0); none +53.6 / 13.9 (16.7). 8% keeps the smallest drops for the same return; stays.
