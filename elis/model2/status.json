@@ -1,5 +1,5 @@
 {
- "at": "2026-12-21T14:31:03.963Z",
+ "at": "2026-12-21T14:46:03.973Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -17,9 +17,9 @@
  },
  "book": {
   "start": 3000,
-  "cash": 927.22,
-  "equity": 2978.32,
-  "open": 14,
+  "cash": 778.6,
+  "equity": 2976.92,
+  "open": 15,
   "closed": 0,
   "wins": 0,
   "doubles": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-21T14:30:04.203Z",
+  "lastTick": "2026-12-21T14:45:04.210Z",
   "error": "",
-  "picksDate": "",
-  "lastPublish": "2026-12-21T14:16:05.661Z ok"
+  "picksDate": "2026-12-18",
+  "lastPublish": "2026-12-21T14:31:05.456Z ok"
  },
  "trades": [
   {
@@ -397,6 +397,30 @@
    "lastPxAt": 1797863420688,
    "daysChecked": "2026-12-18",
    "held": 0
+  },
+  {
+   "sym": "SPIR",
+   "entryDay": "2026-12-21",
+   "alertDay": "2026-12-18",
+   "qty": 17,
+   "ref": 8.66,
+   "setup": {
+    "s": "SPIR",
+    "close": 8.31,
+    "up": 0.159,
+    "dv50": 4636564,
+    "vol20": 0.0617,
+    "dtc": 6.48,
+    "mcap": 325046032,
+    "float_share": 0.873,
+    "age_days": 1949
+   },
+   "orderId": "6269c1c7-8b72-470c-862a-390f3c48e5f9",
+   "status": "open",
+   "fill": 8.742353,
+   "last": 8.66,
+   "ocoId": "f0dd968a-c314-4af0-9675-307c68c0f9eb",
+   "lastPxAt": 1797863886155
   }
  ],
  "days": {
@@ -460,6 +484,14 @@
     "PHAT"
    ],
    "skip": " INDI:held"
+  },
+  "2026-12-21": {
+   "at": "2026-12-21T14:31:04.205Z",
+   "picks": [
+    "SPIR",
+    "TDUP"
+   ],
+   "skip": " TDUP:held"
   }
  }
 }
