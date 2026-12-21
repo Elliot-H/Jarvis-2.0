@@ -1,12 +1,12 @@
 {
- "at": "2026-12-21T14:17:00.954Z",
+ "at": "2026-12-21T14:47:00.958Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2967.92,
-  "cash": 1583.58,
+  "equity": 2921.73,
+  "cash": 1206.38,
   "realized": 102.22,
-  "unrealized": -134.3,
+  "unrealized": -180.49,
   "closed": 9,
   "right": 8,
   "rightPct": 88.9,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 35.27,
+    "px": 35.215,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 50.89,
+    "px": 50.83,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 60.24,
+    "px": 57.72,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 60.24,
+    "px": 57.72,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -51,10 +51,19 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 60.24,
+    "px": 57.72,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
+   },
+   {
+    "sym": "COIN",
+    "qty": 4,
+    "fill": 94.3,
+    "px": 93.58,
+    "tp": 98.25,
+    "stop": 70.72,
+    "exitDay": "2027-01-20"
    }
   ]
  },
@@ -355,6 +364,25 @@
    "exitPx": 11.96,
    "pnl": 20.16,
    "closedDay": "2026-12-18"
+  },
+  {
+   "v": "P",
+   "sym": "COIN",
+   "p": 0.656,
+   "signal": "2026-12-18",
+   "entryDay": "2026-12-21",
+   "qty": 4,
+   "refPx": 93.66999816894531,
+   "tpPct": 0.041925,
+   "hold": 20,
+   "status": "open",
+   "why": "",
+   "exitDay": "2027-01-20",
+   "entryId": "556376a1-5a6e-41da-869d-efee80242ec9",
+   "fill": 94.3,
+   "stopPx": 70.72,
+   "tpPx": 98.25,
+   "ocoId": "22ae727c-e089-4b4d-aff4-08df1e83b391"
   }
  ],
  "picks": {
@@ -807,7 +835,8 @@
      "why": "no clear news"
     }
    ],
-   "at": "2026-12-21T12:00:52.371Z"
+   "at": "2026-12-21T12:00:52.371Z",
+   "entered": true
   }
  },
  "shadow": {
@@ -845,7 +874,7 @@
   "built": "2026-12-21",
   "rows": 1367,
   "error": "",
-  "lastTick": "2026-12-21T14:16:04.119Z",
+  "lastTick": "2026-12-21T14:46:04.193Z",
   "dry": {
    "signal": "2026-12-17",
    "candidates": 1385,
@@ -933,7 +962,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-21T13:47:02.647Z ok"
+  "lastPublish": "2026-12-21T14:17:02.721Z ok"
  },
  "rules": {
   "P": {
@@ -949,7 +978,7 @@
   }
  },
  "busy": false,
- "busySince": 1797862563907,
+ "busySince": 1797864363951,
  "dataJob": {
   "id": "",
   "running": false,
@@ -959,7 +988,7 @@
   "lastError": ""
  },
  "brake": {
-  "peak": 3046.24,
+  "peak": 3073.96,
   "pauseLeft": 0
  }
 }
