@@ -1,13 +1,13 @@
 {
- "at": "2026-12-22T14:27:34.920Z",
+ "at": "2026-12-22T14:42:34.949Z",
  "book": {
   "start": 3000,
-  "cash": 448.85,
-  "equity": 3332.65,
-  "open": 4,
-  "closed": 1,
-  "wins": 1,
-  "best": 20.78,
+  "cash": 1437.83,
+  "equity": 3491.98,
+  "open": 3,
+  "closed": 2,
+  "wins": 2,
+  "best": 25.19,
   "perTrade": "25% of the book",
   "perWeek": 4,
   "maxOpen": 4,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-22T14:26:35.146Z",
-  "error": "The operation was aborted due to timeout",
-  "picksDate": "",
-  "lastPublish": "2026-12-22T14:12:36.600Z ok"
+  "lastTick": "2026-12-22T14:41:35.218Z",
+  "error": "",
+  "picksDate": "2026-12-21",
+  "lastPublish": "2026-12-22T14:27:36.642Z ok"
  },
  "trades": [
   {
@@ -32,7 +32,7 @@
    "orderId": "35d2637b-36a7-4e4c-94eb-db5493a130b6",
    "fill": 6.7,
    "peak": 8.145,
-   "last": 6.535,
+   "last": 6.57,
    "tpId": "673d8038-6045-40e9-9517-255af00ae13a"
   },
   {
@@ -63,7 +63,7 @@
    "orderId": "2ddb3def-6655-492f-9113-05041dbaca22",
    "fill": 5.95,
    "peak": 7.285,
-   "last": 6.535,
+   "last": 6.57,
    "tpId": "c53f8356-8c9d-482d-98db-24ffa61cb3f5"
   },
   {
@@ -72,13 +72,15 @@
    "alertDay": "2026-12-14",
    "score": 0.2252,
    "qty": 318,
-   "status": "open",
+   "status": "closed",
    "ref": 2.37,
    "orderId": "24da6a2c-a532-4105-a8ae-dfb36fac8061",
    "fill": 2.484277,
-   "peak": 2.95,
-   "last": 2.91,
-   "tpId": "8def161d-f590-42fd-bb79-66259a255892"
+   "peak": 3.145,
+   "last": 3.145,
+   "exitPx": 3.11,
+   "closedDay": "2026-12-22",
+   "why": "hit the +25% target"
   },
   {
    "sym": "XTND",
@@ -90,18 +92,12 @@
    "ref": 2.85,
    "orderId": "53e03b6f-c97d-4a7e-9520-a803237895e7",
    "fill": 2.67,
-   "peak": 2.95,
-   "last": 2.91,
+   "peak": 3.23,
+   "last": 3.23,
    "tpId": "5f60cdf1-215c-414a-a855-683fddc1b4db"
   }
  ],
  "days": {
-  "2026-12-08": {
-   "at": "2026-12-08T14:31:03.951Z",
-   "alerts": 4,
-   "slots": 0,
-   "mode": "watch only (2026-12-08 review: no honest edge; new buys only with ELIS_ROCKET_TRADE=1)"
-  },
   "2026-12-09": {
    "at": "2026-12-09T14:56:57.972Z",
    "alerts": 4,
@@ -154,6 +150,12 @@
    "at": "2026-12-21T14:31:04.152Z",
    "v2": true,
    "alerts": 5,
+   "slots": 4
+  },
+  "2026-12-22": {
+   "at": "2026-12-22T14:31:35.155Z",
+   "v2": true,
+   "alerts": 4,
    "slots": 4
   }
  },
@@ -445,6 +447,30 @@
    "s": "PUSA",
    "score": 0.1083,
    "close": 2.359999895095825
+  },
+  {
+   "d": "2026-12-21",
+   "s": "AMRO",
+   "score": 0.4172,
+   "close": 6.519999980926514
+  },
+  {
+   "d": "2026-12-21",
+   "s": "CD",
+   "score": 0.2822,
+   "close": 3.130000114440918
+  },
+  {
+   "d": "2026-12-21",
+   "s": "XTND",
+   "score": 0.1273,
+   "close": 2.9200000762939453
+  },
+  {
+   "d": "2026-12-21",
+   "s": "XLAB",
+   "score": 0.1261,
+   "close": 2.4800000190734863
   }
  ]
 }
