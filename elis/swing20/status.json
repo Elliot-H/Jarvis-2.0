@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T11:58:36.671Z",
+ "at": "2026-12-22T12:29:31.065Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -380,145 +380,6 @@
   }
  ],
  "picks": {
-  "2026-12-17": {
-   "signal": "2026-12-16",
-   "days": 1244,
-   "candidates": 1380,
-   "P": [
-    {
-     "s": "MSTR",
-     "p": 0.663,
-     "big": 0.535,
-     "reg": 0,
-     "combo": 2.866,
-     "c": 53.630001068115234,
-     "vol20": 0.0645,
-     "t15": 0.669,
-     "t10": 0.65,
-     "signal": "2026-12-16"
-    }
-   ],
-   "top": [
-    {
-     "s": "MSTR",
-     "p": 0.663,
-     "big": 0.535,
-     "reg": 0,
-     "combo": 2.866,
-     "c": 53.630001068115234,
-     "vol20": 0.0645,
-     "t15": 0.669,
-     "t10": 0.65
-    },
-    {
-     "s": "INTC",
-     "p": 0.676,
-     "big": 0.5,
-     "reg": 0,
-     "combo": 2.791,
-     "c": 53.650001525878906,
-     "vol20": 0.0608,
-     "t15": 0.736,
-     "t10": 0.637
-    },
-    {
-     "s": "FCX",
-     "p": 0.732,
-     "big": 0.479,
-     "reg": 0,
-     "combo": 2.716,
-     "c": 48.11000061035156,
-     "vol20": 0.0385,
-     "t15": 0.404,
-     "t10": 0.322
-    },
-    {
-     "s": "CRCL",
-     "p": 0.653,
-     "big": 0.506,
-     "reg": 0,
-     "combo": 2.597,
-     "c": 40.709999084472656,
-     "vol20": 0.0457,
-     "t15": 0.663,
-     "t10": 0.607
-    },
-    {
-     "s": "CHYM",
-     "p": 0.661,
-     "big": 0.474,
-     "reg": 0,
-     "combo": 2.507,
-     "c": 33.84000015258789,
-     "vol20": 0.03,
-     "t15": 0.326,
-     "t10": 0.271
-    },
-    {
-     "s": "AMD",
-     "p": 0.656,
-     "big": 0.476,
-     "reg": 0,
-     "combo": 2.463,
-     "c": 454.45001220703125,
-     "vol20": 0.0651,
-     "t15": 0.577,
-     "t10": 0.567
-    },
-    {
-     "s": "NEM",
-     "p": 0.74,
-     "big": 0.462,
-     "reg": 0,
-     "combo": 2.433,
-     "c": 102.86000061035156,
-     "vol20": 0.0361,
-     "t15": 0.286,
-     "t10": 0.181
-    },
-    {
-     "s": "BMNR",
-     "p": 0.638,
-     "big": 0.491,
-     "reg": 0,
-     "combo": 2.284,
-     "c": 10.65999984741211,
-     "vol20": 0.0571,
-     "t15": 0.645,
-     "t10": 0.637
-    },
-    {
-     "s": "INIO",
-     "p": 0.624,
-     "big": 0.522,
-     "reg": 0,
-     "combo": 2.284,
-     "c": 13.890000343322754,
-     "vol20": 0.0581,
-     "t15": 0.704,
-     "t10": 0.723
-    },
-    {
-     "s": "HUT",
-     "p": 0.603,
-     "big": 0.527,
-     "reg": 0,
-     "combo": 2.209,
-     "c": 57.20000076293945,
-     "vol20": 0.0786,
-     "t15": 0.708,
-     "t10": 0.692
-    }
-   ],
-   "scored": 1380,
-   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
-   "at": "2026-12-17T12:00:59.468Z",
-   "entered": true,
-   "newsSkip": [
-    "MSTR: on hold, using INTC",
-    "INTC: keywords 58 headlines: bad (70%) - probe / lawsuit / exit: \"Intel Faces Expanded Securities Class Action Lawsuit\""
-   ]
-  },
   "2026-12-18": {
    "signal": "2026-12-17",
    "days": 1245,
@@ -831,44 +692,206 @@
    ],
    "at": "2026-12-21T12:00:52.371Z",
    "entered": true
+  },
+  "2026-12-22": {
+   "signal": "2026-12-21",
+   "days": 1247,
+   "candidates": 1375,
+   "P": [
+    {
+     "s": "BMNR",
+     "p": 0.704,
+     "big": 0.592,
+     "reg": 0,
+     "combo": 2.547,
+     "c": 12.729999542236328,
+     "vol20": 0.0642,
+     "t15": 0.555,
+     "t10": 0.635,
+     "news": "neutral",
+     "signal": "2026-12-21"
+    }
+   ],
+   "top": [
+    {
+     "s": "BMNR",
+     "p": 0.704,
+     "big": 0.592,
+     "reg": 0,
+     "combo": 2.547,
+     "c": 12.729999542236328,
+     "vol20": 0.0642,
+     "t15": 0.555,
+     "t10": 0.635,
+     "news": "neutral",
+     "signal": "2026-12-21"
+    },
+    {
+     "s": "MUX",
+     "p": 0.682,
+     "big": 0.611,
+     "reg": 0,
+     "combo": 2.484,
+     "c": 10.460000038146973,
+     "vol20": 0.0608,
+     "t15": 0.624,
+     "t10": 0.652,
+     "news": "neutral"
+    },
+    {
+     "s": "LEU",
+     "p": 0.69,
+     "big": 0.585,
+     "reg": 0,
+     "combo": 2.406,
+     "c": 79.83999633789062,
+     "vol20": 0.0516,
+     "t15": 0.683,
+     "t10": 0.694,
+     "news": "neutral"
+    },
+    {
+     "s": "INIO",
+     "p": 0.654,
+     "big": 0.625,
+     "reg": 0,
+     "combo": 2.297,
+     "c": 15.640000343322754,
+     "vol20": 0.0607,
+     "t15": 0.675,
+     "t10": 0.686,
+     "news": "neutral"
+    },
+    {
+     "s": "RIOT",
+     "p": 0.672,
+     "big": 0.599,
+     "reg": 0,
+     "combo": 2.25,
+     "c": 17.549999237060547,
+     "vol20": 0.0547,
+     "t15": 0.553,
+     "t10": 0.602,
+     "news": "neutral"
+    },
+    {
+     "s": "HL",
+     "p": 0.738,
+     "big": 0.546,
+     "reg": 0,
+     "combo": 2.203,
+     "c": 11.539999961853027,
+     "vol20": 0.0334,
+     "t15": 0.428,
+     "t10": 0.472,
+     "news": "neutral"
+    },
+    {
+     "s": "CRCL",
+     "p": 0.693,
+     "big": 0.555,
+     "reg": 0,
+     "combo": 2.156,
+     "c": 46.18000030517578,
+     "vol20": 0.0491,
+     "t15": 0.637,
+     "t10": 0.661,
+     "news": "good"
+    }
+   ],
+   "scored": 1375,
+   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
+   "newsRead": [
+    {
+     "s": "BMNR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "MUX",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "COIN",
+     "verdict": "bad",
+     "why": "keywords 40 headlines: bad (70%) - price crash: \"Coinbase Trades Near 52-Week Low: Should You Buy the Stock?\""
+    },
+    {
+     "s": "LEU",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "FCX",
+     "verdict": "bad",
+     "why": "keywords 8 headlines: bad (70%) - downgrade / guidance cut: \"Wells Fargo Downgrades Freeport-McMoRan to Equalweight\""
+    },
+    {
+     "s": "INIO",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "RIOT",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "HL",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "SCCO",
+     "verdict": "bad",
+     "why": "keywords 8 headlines: bad (70%) - downgrade / guidance cut: \"Wells Fargo Downgrades Southern Copper to Underweight\""
+    },
+    {
+     "s": "CRCL",
+     "verdict": "good",
+     "why": "deal / contract: \"Binance Expands Strategic Partnership with Circle to Launch USDC-Settled Perpetual Futures\""
+    }
+   ],
+   "at": "2026-12-22T12:01:21.447Z"
   }
  },
  "shadow": {
   "P": {
+   "picks": 16,
+   "closed": 12,
+   "right": 11,
+   "rightPct": 91.7,
+   "avgRet": 1.87,
+   "recent": [
+    "2026-12-15 LEVI closed 2.96%",
+    "2026-12-16 MSTR closed 4.64%",
+    "2026-12-17 MSTR closed 5%",
+    "2026-12-18 COIN closed 3.99%",
+    "2026-12-21 BMNR waiting"
+   ]
+  },
+  "SI": {
    "picks": 15,
    "closed": 11,
    "right": 10,
    "rightPct": 90.9,
-   "avgRet": 1.68,
+   "avgRet": 1.63,
    "recent": [
-    "2026-12-14 INIO closed 4.17%",
-    "2026-12-15 LEVI closed 2.96%",
-    "2026-12-16 MSTR closed 4.64%",
-    "2026-12-17 MSTR closed 5%",
-    "2026-12-18 COIN waiting"
-   ]
-  },
-  "SI": {
-   "picks": 14,
-   "closed": 10,
-   "right": 9,
-   "rightPct": 90,
-   "avgRet": 1.51,
-   "recent": [
-    "2026-12-11 SN closed 2.8%",
-    "2026-12-15 HXL open",
+    "2026-12-15 HXL closed 2.8%",
     "2026-12-16 CVS closed 2.8%",
     "2026-12-17 NAT closed 2.8%",
-    "2026-12-18 NOW waiting"
+    "2026-12-18 NOW open",
+    "2026-12-21 ALNY waiting"
    ]
   }
  },
  "status": {
   "building": false,
-  "built": "",
-  "rows": 0,
-  "error": "The operation was aborted due to timeout",
-  "lastTick": "2026-12-22T11:58:35.412Z",
+  "built": "2026-12-22",
+  "rows": 1375,
+  "error": "",
+  "lastTick": "2026-12-22T12:28:34.725Z",
   "dry": {
    "signal": "2026-12-18",
    "candidates": 1367,
@@ -956,7 +979,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-22T11:28:36.868Z ok"
+  "lastPublish": "2026-12-22T11:58:38.522Z ok"
  },
  "rules": {
   "P": {
@@ -971,8 +994,8 @@
    "slots": 7
   }
  },
- "busy": true,
- "busySince": 1797940714414,
+ "busy": false,
+ "busySince": 1797942514428,
  "dataJob": {
   "id": "",
   "running": false,
