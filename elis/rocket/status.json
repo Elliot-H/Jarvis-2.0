@@ -1,5 +1,5 @@
 {
- "at": "2026-12-22T13:12:34.825Z",
+ "at": "2026-12-22T13:27:34.827Z",
  "book": {
   "start": 3000,
   "cash": 448.85,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-22T13:11:35.040Z",
+  "lastTick": "2026-12-22T13:26:35.036Z",
   "error": "The operation was aborted due to timeout",
   "picksDate": "",
-  "lastPublish": "2026-12-22T12:57:36.536Z ok"
+  "lastPublish": "2026-12-22T13:12:36.969Z ok"
  },
  "trades": [
   {
