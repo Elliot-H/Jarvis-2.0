@@ -1,12 +1,12 @@
 {
- "at": "2026-12-22T19:22:27.439Z",
+ "at": "2026-12-22T19:52:27.442Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2939.31,
+  "equity": 2936.82,
   "cash": 1182.57,
   "realized": 118.09,
-  "unrealized": -178.78,
+  "unrealized": -181.27,
   "closed": 10,
   "right": 9,
   "rightPct": 90,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 35.135,
+    "px": 35.035,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 51.065,
+    "px": 50.935,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 58.3,
+    "px": 58.19,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 58.3,
+    "px": 58.19,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 58.3,
+    "px": 58.19,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
@@ -60,7 +60,7 @@
     "sym": "BMNR",
     "qty": 33,
     "fill": 12.632727,
-    "px": 12.27,
+    "px": 12.28,
     "tp": 13.24,
     "stop": 9.47,
     "exitDay": "2027-01-21"
@@ -920,7 +920,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-22T19:21:37.982Z",
+  "lastTick": "2026-12-22T19:51:37.999Z",
   "dry": {
    "signal": "2026-12-21",
    "candidates": 1375,
@@ -1008,7 +1008,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-22T18:52:29.081Z ok"
+  "lastPublish": "2026-12-22T19:22:29.323Z ok"
  },
  "rules": {
   "P": {
@@ -1024,7 +1024,7 @@
   }
  },
  "busy": false,
- "busySince": 1797967297759,
+ "busySince": 1797969097777,
  "dataJob": {
   "id": "",
   "running": false,
