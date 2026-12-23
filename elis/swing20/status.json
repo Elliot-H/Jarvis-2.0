@@ -1,12 +1,12 @@
 {
- "at": "2026-12-23T16:04:34.934Z",
+ "at": "2026-12-23T16:34:35.315Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 2968.7,
+  "equity": 2976.86,
   "cash": 772.98,
   "realized": 118.09,
-  "unrealized": -149.39,
+  "unrealized": -141.23,
   "closed": 10,
   "right": 9,
   "rightPct": 90,
@@ -15,7 +15,7 @@
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 34.85,
+    "px": 34.815,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 50.43,
+    "px": 50.655,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 59.59,
+    "px": 59.91,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 59.59,
+    "px": 59.91,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -51,7 +51,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 59.59,
+    "px": 59.91,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
@@ -60,7 +60,7 @@
     "sym": "BMNR",
     "qty": 33,
     "fill": 12.632727,
-    "px": 12.52,
+    "px": 12.555,
     "tp": 13.24,
     "stop": 9.47,
     "exitDay": "2027-01-21"
@@ -69,7 +69,7 @@
     "sym": "INIO",
     "qty": 27,
     "fill": 15.17,
-    "px": 15.29,
+    "px": 15.31,
     "tp": 15.84,
     "stop": 11.38,
     "exitDay": "2027-01-22"
@@ -985,7 +985,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-23T16:04:34.111Z",
+  "lastTick": "2026-12-23T16:34:34.262Z",
   "dry": {
    "signal": "2026-12-22",
    "candidates": 1347,
@@ -1073,7 +1073,7 @@
     "siRows": 291474
    }
   },
-  "lastPublish": "2026-12-23T15:33:36.309Z ok"
+  "lastPublish": "2026-12-23T16:04:36.958Z ok"
  },
  "rules": {
   "P": {
@@ -1089,7 +1089,7 @@
   }
  },
  "busy": true,
- "busySince": 1798041873642,
+ "busySince": 1798043673658,
  "dataJob": {
   "id": "",
   "running": false,
