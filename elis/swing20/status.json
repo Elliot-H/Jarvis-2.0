@@ -1,21 +1,21 @@
 {
- "at": "2026-12-23T20:34:42.783Z",
+ "at": "2026-12-23T21:04:42.786Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 3024.89,
-  "cash": 772.98,
-  "realized": 118.09,
-  "unrealized": -93.2,
-  "closed": 10,
-  "right": 9,
-  "rightPct": 90,
+  "equity": 3037.21,
+  "cash": 1210.23,
+  "realized": 138.46,
+  "unrealized": -101.25,
+  "closed": 11,
+  "right": 10,
+  "rightPct": 90.9,
   "open": [
    {
     "sym": "LVS",
     "qty": 3,
     "fill": 39.176667,
-    "px": 34.99,
+    "px": 35.21,
     "tp": 40.74,
     "stop": 25.46,
     "exitDay": "2026-12-28"
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 51.355,
+    "px": 51.52,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -33,7 +33,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 61.19,
+    "px": 61.39,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -42,7 +42,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 61.19,
+    "px": 61.39,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -51,25 +51,16 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 61.19,
+    "px": 61.39,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
    },
    {
-    "sym": "BMNR",
-    "qty": 33,
-    "fill": 12.632727,
-    "px": 13.045,
-    "tp": 13.24,
-    "stop": 9.47,
-    "exitDay": "2027-01-21"
-   },
-   {
     "sym": "INIO",
     "qty": 27,
     "fill": 15.17,
-    "px": 15.535,
+    "px": 15.56,
     "tp": 15.84,
     "stop": 11.38,
     "exitDay": "2027-01-22"
@@ -406,14 +397,17 @@
    "refPx": 12.729999542236328,
    "tpPct": 0.04815,
    "hold": 20,
-   "status": "open",
-   "why": "",
+   "status": "closed",
+   "why": "take profit +4.8%",
    "exitDay": "2027-01-21",
    "entryId": "8068429a-3cfd-403f-a289-7b83a755c4b9",
    "fill": 12.632727,
    "stopPx": 9.47,
    "tpPx": 13.24,
-   "ocoId": "b52e4d05-7650-47b4-a7db-e38865a819b7"
+   "ocoId": "b52e4d05-7650-47b4-a7db-e38865a819b7",
+   "exitPx": 13.25,
+   "pnl": 20.37,
+   "closedDay": "2026-12-23"
   },
   {
    "v": "P",
@@ -985,7 +979,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-23T20:34:34.964Z",
+  "lastTick": "2026-12-23T21:04:35.004Z",
   "dry": {
    "signal": "2026-12-22",
    "candidates": 1347,
@@ -1073,7 +1067,7 @@
     "siRows": 291474
    }
   },
-  "lastPublish": "2026-12-23T20:04:44.393Z ok"
+  "lastPublish": "2026-12-23T20:34:44.542Z ok"
  },
  "rules": {
   "P": {
@@ -1089,7 +1083,7 @@
   }
  },
  "busy": false,
- "busySince": 1798058074763,
+ "busySince": 1798059874775,
  "dataJob": {
   "id": "",
   "running": false,
