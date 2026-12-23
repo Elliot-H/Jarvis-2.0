@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T20:00:34.995Z",
+ "at": "2026-12-23T20:15:35.000Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -18,7 +18,7 @@
  "book": {
   "start": 3000,
   "cash": 639.71,
-  "equity": 2917.36,
+  "equity": 2916.71,
   "open": 16,
   "closed": 0,
   "wins": 0,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-23T19:59:35.072Z",
+  "lastTick": "2026-12-23T20:14:35.070Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-23T19:45:37.336Z ok"
+  "lastPublish": "2026-12-23T20:00:36.769Z ok"
  },
  "trades": [
   {
@@ -54,9 +54,9 @@
    "orderId": "1026fabd-f23a-46bf-bb1e-0badc95ddd87",
    "status": "open",
    "fill": 2.970196,
-   "last": 2.86,
+   "last": 2.855,
    "ocoId": "7736e7c2-8bbc-4e0c-a9a0-17e4f375e4af",
-   "lastPxAt": 1798055075303,
+   "lastPxAt": 1798056035690,
    "daysChecked": "2026-12-22",
    "held": 9
   },
@@ -80,9 +80,9 @@
    "orderId": "3ee2dd78-164d-4b74-b4b2-73d0c0a7bd19",
    "status": "open",
    "fill": 5.63,
-   "last": 5.3,
+   "last": 5.28,
    "ocoId": "d2ba231c-6f96-40c5-a4eb-210c891189a6",
-   "lastPxAt": 1798055075493,
+   "lastPxAt": 1798056035960,
    "daysChecked": "2026-12-22",
    "held": 9
   },
@@ -108,7 +108,7 @@
    "fill": 1.909367,
    "last": 1.87,
    "ocoId": "1a2f1ba0-0db2-43f6-a4b9-e872612c1ea3",
-   "lastPxAt": 1798055075661,
+   "lastPxAt": 1798056036363,
    "daysChecked": "2026-12-22",
    "held": 8
   },
@@ -132,9 +132,9 @@
    "orderId": "bf926020-9388-47da-9b42-2c7cbeb6d1e4",
    "status": "open",
    "fill": 2.19,
-   "last": 1.885,
+   "last": 1.88,
    "ocoId": "21a05938-a240-43ea-b636-5a8404bd5529",
-   "lastPxAt": 1798055075828,
+   "lastPxAt": 1798056036932,
    "daysChecked": "2026-12-22",
    "held": 8
   },
@@ -158,9 +158,9 @@
    "orderId": "132a67cb-1fea-4dae-93cf-c4de57274318",
    "status": "open",
    "fill": 1.34,
-   "last": 1.355,
+   "last": 1.365,
    "ocoId": "252a6de4-acbe-45b5-9058-1b23deacbd12",
-   "lastPxAt": 1798055075989,
+   "lastPxAt": 1798056037376,
    "daysChecked": "2026-12-22",
    "held": 8
   },
@@ -444,9 +444,9 @@
    "orderId": "ebcef332-9434-4700-9020-0a32d5539899",
    "status": "open",
    "fill": 1.102301,
-   "last": 1.05,
+   "last": 1.045,
    "ocoId": "f4bd6fba-5bbd-486e-a1f0-f01264bfb3d2",
-   "lastPxAt": 1798055496367
+   "lastPxAt": 1798056456398
   }
  ],
  "days": {
