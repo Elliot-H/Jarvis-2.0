@@ -387,7 +387,8 @@ export async function summary(force = false) {
   return hudCache.v;
 }
 async function sendHud(force = false) {
-  try { hud({ type: 'elis', ...(await summary(force)) }); } catch (e) { note('hud summary failed: ' + e.message); }
+  // 2026-12-23: the Elis panel belongs to Model 1/2/Perfect Storm (elis-swing20.js); the old day-trade summary no longer overwrites it
+  try { hud({ type: 'elisDay', ...(await summary(force)) }); } catch (e) { note('hud summary failed: ' + e.message); }
 }
 export const lastHud = () => (hudCache.v ? { type: 'elis', ...hudCache.v } : null);
 export const _tick = () => tick();

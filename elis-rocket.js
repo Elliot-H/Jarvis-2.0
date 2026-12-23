@@ -131,7 +131,7 @@ async function tick() {
       } catch (e) { E.noteOut(`rocket ${t.sym}: ${e.message}`); }
     }
     status.error = '';
-  } catch (e) { status.error = e.message; } finally { save(S); }
+  } catch (e) { status.error = e.message; } finally { try { const d_ = E.et().date; (S.daily ||= {})[d_] = book(S).equity; } catch {} save(S); }
 }
 let lastPub = 0;
 async function publish() {
@@ -147,3 +147,6 @@ export function start() {
   return true;
 }
 export const state = () => load();
+// Jarvis Elis panel (2026-12-23): Perfect Storm book line next to Model 1 and Model 2
+export function hudInfo() { const S = load(), B = book(S), days = Object.keys(S.daily || {}).sort();
+  return { on: on(), start: B.start, equity: B.equity, lifetime: r2(B.equity - B.start), open: S.trades.filter(t => t.status === 'open').map(t => t.sym), closed: B.closed, wins: B.wins, series: days.map(d => ({ d, cum: r2(S.daily[d] - B.start) })) }; }

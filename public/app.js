@@ -369,8 +369,22 @@
     box.innerHTML = svg +
       `<div class="elis-n"><span>PORTFOLIO <b class="${cl(m.lifetime)}">${usd(m.equity || 0)}</b></span><span>TODAY <b class="${cl(m.today)}">${sg(m.today || 0)}</b></span></div>` +
       `<div class="elis-n"><span>SINCE START <b class="${cl(m.lifetime)}">${sg(m.lifetime || 0)}</b></span><span>RIGHT <b>${m.closed ? `${m.right}/${m.closed} · ${m.rightPct}%` : '--'}</b></span></div>` +
-      `<div class="elis-s"><small>MODEL 1 · started ${usd(m.start || 3000)} · ${(m.open || []).length ? 'holding ' + esc((m.open || []).join(', ')) : 'no open positions'} · ${esc(m.rule || '')}</small></div>` + model2Block(m.m2, usd, sg, cl);
+      `<div class="elis-s"><small>MODEL 1 · started ${usd(m.start || 3000)} · ${(m.open || []).length ? 'holding ' + esc((m.open || []).join(', ')) : 'no open positions'} · ${esc(m.rule || '')}</small></div>` + model2Block(m.m2, usd, sg, cl) + psBlock(m.ps, usd, sg, cl) + totalBlock(m, usd, sg, cl);
     fr.style.display = '';
+  }
+  function psBlock(q, usd, sg, cl) {   // Elis Perfect Storm (+25% plan): own paper book, mini P/L line
+    if (!q) return '';
+    const pts = [0, ...(q.series || []).map(x => x.cum)], W = 240, H = 34; let g = '';
+    if (pts.length > 1) { const lo = Math.min(0, ...pts), hi = Math.max(0, ...pts), r = hi - lo || 1, y = v => (H - 2 - (v - lo) / r * (H - 4)).toFixed(1), x = i => (i * W / (pts.length - 1)).toFixed(1);
+      const col = pts.at(-1) >= 0 ? '#4dff9a' : '#ff6b6b'; g = `<svg class="elis-g" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="rgba(120,200,255,.25)" stroke-dasharray="3 3"/><polyline fill="none" stroke="${col}" stroke-width="1.6" points="${pts.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/></svg>`; }
+    return `<div class="elis-n hunt-h"><span>PERFECT STORM · +25%</span><span>${q.on ? 'paper' : 'off'}</span></div>` + g
+      + `<div class="elis-n"><span>PORTFOLIO <b class="${cl(q.lifetime)}">${usd(q.equity || 0)}</b></span><span>SINCE START <b class="${cl(q.lifetime)}">${sg(q.lifetime || 0)}</b></span></div>`
+      + `<div class="elis-n"><span>RIGHT <b>${q.closed ? `${q.wins}/${q.closed}` : '--'}</b></span><span><small>${(q.open || []).length ? 'holding ' + esc(q.open.join(', ')) : 'no open positions'}</small></span></div>`;
+  }
+  function totalBlock(m, usd, sg, cl) {   // all Elis books together
+    const books = [m, m.m2, m.ps].filter(b => b && Number.isFinite(b.equity)); if (books.length < 2) return '';
+    const eq = books.reduce((a, b) => a + b.equity, 0), st = books.reduce((a, b) => a + (b.start || 3000), 0), d = eq - st;
+    return `<div class="elis-n hunt-h"><span>ALL BOOKS <b class="${cl(d)}">${usd(eq)}</b></span><span>SINCE START <b class="${cl(d)}">${sg(d)} (${(d / st * 100).toFixed(1)}%)</b></span></div>`;
   }
   function model2Block(q, usd, sg, cl) {   // Elis Model 2 (2x hunter): own paper book, mini P/L line
     if (!q) return '';
