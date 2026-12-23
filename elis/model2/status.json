@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T15:06:39.268Z",
+ "at": "2026-12-23T15:12:18.465Z",
  "rules": {
   "book": 3000,
   "frac": 0.05,
@@ -28,10 +28,10 @@
   "verdict": "testing: 0/50 trades"
  },
  "status": {
-  "lastTick": "2026-12-23T15:05:39.508Z",
+  "lastTick": "",
   "error": "",
-  "picksDate": "2026-12-22",
-  "lastPublish": "2026-12-23T14:51:41.062Z ok"
+  "picksDate": "",
+  "lastPublish": ""
  },
  "trades": [
   {
@@ -446,7 +446,7 @@
    "fill": 1.102301,
    "last": 1.085,
    "ocoId": "f4bd6fba-5bbd-486e-a1f0-f01264bfb3d2",
-   "lastPxAt": 1798037501056
+   "lastPxAt": 1798038401446
   }
  ],
  "days": {
