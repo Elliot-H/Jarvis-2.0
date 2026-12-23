@@ -1,5 +1,5 @@
 {
- "at": "2026-12-23T11:52:27.594Z",
+ "at": "2026-12-23T12:22:27.602Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -408,144 +408,6 @@
   }
  ],
  "picks": {
-  "2026-12-18": {
-   "signal": "2026-12-17",
-   "days": 1245,
-   "candidates": 1385,
-   "P": [
-    {
-     "s": "MSTR",
-     "p": 0.755,
-     "big": 0.639,
-     "reg": 0,
-     "combo": 2.804,
-     "c": 58.79999923706055,
-     "vol20": 0.0694,
-     "t15": 0.628,
-     "t10": 0.661,
-     "signal": "2026-12-17"
-    }
-   ],
-   "top": [
-    {
-     "s": "MSTR",
-     "p": 0.755,
-     "big": 0.639,
-     "reg": 0,
-     "combo": 2.804,
-     "c": 58.79999923706055,
-     "vol20": 0.0694,
-     "t15": 0.628,
-     "t10": 0.661
-    },
-    {
-     "s": "CORZ",
-     "p": 0.744,
-     "big": 0.633,
-     "reg": 0,
-     "combo": 2.679,
-     "c": 11.050000190734863,
-     "vol20": 0.0632,
-     "t15": 0.697,
-     "t10": 0.687
-    },
-    {
-     "s": "HUT",
-     "p": 0.723,
-     "big": 0.652,
-     "reg": 0,
-     "combo": 2.679,
-     "c": 60.040000915527344,
-     "vol20": 0.0783,
-     "t15": 0.704,
-     "t10": 0.673
-    },
-    {
-     "s": "RIOT",
-     "p": 0.719,
-     "big": 0.643,
-     "reg": 0,
-     "combo": 2.589,
-     "c": 17.520000457763672,
-     "vol20": 0.0566,
-     "t15": 0.649,
-     "t10": 0.603
-    },
-    {
-     "s": "FCX",
-     "p": 0.807,
-     "big": 0.602,
-     "reg": 0,
-     "combo": 2.554,
-     "c": 50.4900016784668,
-     "vol20": 0.0373,
-     "t15": 0.459,
-     "t10": 0.471
-    },
-    {
-     "s": "WULF",
-     "p": 0.728,
-     "big": 0.625,
-     "reg": 0,
-     "combo": 2.482,
-     "c": 10.3100004196167,
-     "vol20": 0.0803,
-     "t15": 0.723,
-     "t10": 0.704
-    },
-    {
-     "s": "COIN",
-     "p": 0.735,
-     "big": 0.623,
-     "reg": 0,
-     "combo": 2.464,
-     "c": 92.87000274658203,
-     "vol20": 0.0558,
-     "t15": 0.639,
-     "t10": 0.658
-    },
-    {
-     "s": "BMNR",
-     "p": 0.719,
-     "big": 0.628,
-     "reg": 0,
-     "combo": 2.429,
-     "c": 12.510000228881836,
-     "vol20": 0.0713,
-     "t15": 0.682,
-     "t10": 0.662
-    },
-    {
-     "s": "CRCL",
-     "p": 0.726,
-     "big": 0.604,
-     "reg": 0,
-     "combo": 2.375,
-     "c": 44.86000061035156,
-     "vol20": 0.0523,
-     "t15": 0.706,
-     "t10": 0.678
-    },
-    {
-     "s": "PURR",
-     "p": 0.707,
-     "big": 0.63,
-     "reg": 0,
-     "combo": 2.339,
-     "c": 8.020000457763672,
-     "vol20": 0.062,
-     "t15": 0.629,
-     "t10": 0.615
-    }
-   ],
-   "scored": 1385,
-   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
-   "at": "2026-12-18T12:01:11.678Z",
-   "entered": true,
-   "newsSkip": [
-    "MSTR: on hold, using CORZ"
-   ]
-  },
   "2026-12-21": {
    "signal": "2026-12-18",
    "days": 1246,
@@ -883,44 +745,218 @@
    ],
    "at": "2026-12-22T12:01:21.447Z",
    "entered": true
+  },
+  "2026-12-23": {
+   "signal": "2026-12-22",
+   "days": 1248,
+   "candidates": 1347,
+   "P": [
+    {
+     "s": "INIO",
+     "p": 0.743,
+     "big": 0.68,
+     "reg": 0,
+     "combo": 2.833,
+     "c": 15.1899995803833,
+     "vol20": 0.0593,
+     "t15": 0.724,
+     "t10": 0.745,
+     "news": "neutral",
+     "signal": "2026-12-22"
+    }
+   ],
+   "top": [
+    {
+     "s": "INIO",
+     "p": 0.743,
+     "big": 0.68,
+     "reg": 0,
+     "combo": 2.833,
+     "c": 15.1899995803833,
+     "vol20": 0.0593,
+     "t15": 0.724,
+     "t10": 0.745,
+     "news": "neutral",
+     "signal": "2026-12-22"
+    },
+    {
+     "s": "BTU",
+     "p": 0.757,
+     "big": 0.582,
+     "reg": 0,
+     "combo": 2.792,
+     "c": 16.469999313354492,
+     "vol20": 0.0378,
+     "t15": 0.499,
+     "t10": 0.55,
+     "news": "neutral"
+    },
+    {
+     "s": "RIOT",
+     "p": 0.753,
+     "big": 0.587,
+     "reg": 0,
+     "combo": 2.792,
+     "c": 17.239999771118164,
+     "vol20": 0.0535,
+     "t15": 0.601,
+     "t10": 0.697,
+     "news": "neutral"
+    },
+    {
+     "s": "BMNR",
+     "p": 0.722,
+     "big": 0.58,
+     "reg": 0,
+     "combo": 2.389,
+     "c": 12.729999542236328,
+     "vol20": 0.0588,
+     "t15": 0.701,
+     "t10": 0.728,
+     "news": "neutral"
+    },
+    {
+     "s": "HUT",
+     "p": 0.711,
+     "big": 0.574,
+     "reg": 0,
+     "combo": 2.194,
+     "c": 57.060001373291016,
+     "vol20": 0.0652,
+     "t15": 0.697,
+     "t10": 0.75,
+     "news": "neutral"
+    },
+    {
+     "s": "HONA",
+     "p": 0.756,
+     "big": 0.539,
+     "reg": 0,
+     "combo": 2.167,
+     "c": 169.7100067138672,
+     "vol20": 0.0267,
+     "t15": 0.405,
+     "t10": 0.453,
+     "news": "good"
+    },
+    {
+     "s": "PURR",
+     "p": 0.709,
+     "big": 0.57,
+     "reg": 0,
+     "combo": 2.111,
+     "c": 8.279999732971191,
+     "vol20": 0.0506,
+     "t15": 0.57,
+     "t10": 0.659,
+     "news": "neutral"
+    },
+    {
+     "s": "METC",
+     "p": 0.659,
+     "big": 0.629,
+     "reg": 0,
+     "combo": 2.056,
+     "c": 6.699999809265137,
+     "vol20": 0.085,
+     "t15": 0.733,
+     "t10": 0.726,
+     "news": "neutral"
+    }
+   ],
+   "scored": 1347,
+   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
+   "newsRead": [
+    {
+     "s": "INIO",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "BTU",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "RIOT",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "INTC",
+     "verdict": "bad",
+     "why": "keywords 61 headlines: bad (70%) - probe / lawsuit / exit: \"Intel Faces Expanded Securities Class Action Lawsuit\""
+    },
+    {
+     "s": "BMNR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "HUT",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "HONA",
+     "verdict": "good",
+     "why": "upgrade: \"Evercore ISI Upgrades Honeywell Aerospace Inc. Rating\""
+    },
+    {
+     "s": "COIN",
+     "verdict": "bad",
+     "why": "keywords 42 headlines: bad (70%) - downgrade / guidance cut: \"Keefe, Bruyette & Woods Downgrades Coinbase Global to Market Perform\""
+    },
+    {
+     "s": "PURR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "METC",
+     "verdict": "neutral",
+     "why": "no clear news"
+    }
+   ],
+   "at": "2026-12-23T12:01:39.595Z"
   }
  },
  "shadow": {
   "P": {
-   "picks": 16,
+   "picks": 17,
    "closed": 12,
    "right": 11,
    "rightPct": 91.7,
    "avgRet": 1.87,
    "recent": [
-    "2026-12-15 LEVI closed 2.96%",
     "2026-12-16 MSTR closed 4.64%",
     "2026-12-17 MSTR closed 5%",
     "2026-12-18 COIN closed 3.99%",
-    "2026-12-21 BMNR waiting"
+    "2026-12-21 BMNR open",
+    "2026-12-22 INIO waiting"
    ]
   },
   "SI": {
-   "picks": 15,
+   "picks": 16,
    "closed": 11,
    "right": 10,
    "rightPct": 90.9,
    "avgRet": 1.63,
    "recent": [
-    "2026-12-15 HXL closed 2.8%",
     "2026-12-16 CVS closed 2.8%",
     "2026-12-17 NAT closed 2.8%",
     "2026-12-18 NOW open",
-    "2026-12-21 ALNY waiting"
+    "2026-12-21 ALNY open",
+    "2026-12-22 ALNY waiting"
    ]
   }
  },
  "status": {
   "building": false,
-  "built": "",
-  "rows": 0,
+  "built": "2026-12-23",
+  "rows": 1347,
   "error": "",
-  "lastTick": "2026-12-23T11:51:39.123Z",
+  "lastTick": "2026-12-23T12:21:39.154Z",
   "dry": {
    "signal": "2026-12-21",
    "candidates": 1375,
@@ -1008,7 +1044,7 @@
     "siRows": 313368
    }
   },
-  "lastPublish": "2026-12-23T11:22:29.192Z ok"
+  "lastPublish": "2026-12-23T11:52:29.297Z ok"
  },
  "rules": {
   "P": {
@@ -1024,7 +1060,7 @@
   }
  },
  "busy": false,
- "busySince": 1798026698917,
+ "busySince": 1798028498946,
  "dataJob": {
   "id": "",
   "running": false,
