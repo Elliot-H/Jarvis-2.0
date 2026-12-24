@@ -1,5 +1,5 @@
 {
- "at": "2026-12-24T11:39:36.629Z",
+ "at": "2026-12-24T12:09:36.653Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -430,181 +430,6 @@
   }
  ],
  "picks": {
-  "2026-12-21": {
-   "signal": "2026-12-18",
-   "days": 1246,
-   "candidates": 1367,
-   "P": [
-    {
-     "s": "COIN",
-     "p": 0.656,
-     "big": 0.541,
-     "reg": 0,
-     "combo": 2.627,
-     "c": 93.66999816894531,
-     "vol20": 0.0559,
-     "t15": 0.579,
-     "t10": 0.63,
-     "news": "neutral",
-     "signal": "2026-12-18"
-    }
-   ],
-   "top": [
-    {
-     "s": "COIN",
-     "p": 0.656,
-     "big": 0.541,
-     "reg": 0,
-     "combo": 2.627,
-     "c": 93.66999816894531,
-     "vol20": 0.0559,
-     "t15": 0.579,
-     "t10": 0.63,
-     "news": "neutral",
-     "signal": "2026-12-18"
-    },
-    {
-     "s": "BMNR",
-     "p": 0.621,
-     "big": 0.535,
-     "reg": 0,
-     "combo": 2.339,
-     "c": 12.670000076293945,
-     "vol20": 0.0714,
-     "t15": 0.61,
-     "t10": 0.634,
-     "news": "good"
-    },
-    {
-     "s": "LEU",
-     "p": 0.643,
-     "big": 0.508,
-     "reg": 0,
-     "combo": 2.254,
-     "c": 79.69000244140625,
-     "vol20": 0.0556,
-     "t15": 0.594,
-     "t10": 0.623,
-     "news": "neutral"
-    },
-    {
-     "s": "PURR",
-     "p": 0.611,
-     "big": 0.556,
-     "reg": 0,
-     "combo": 2.237,
-     "c": 8.15999984741211,
-     "vol20": 0.0608,
-     "t15": 0.549,
-     "t10": 0.613,
-     "news": "good"
-    },
-    {
-     "s": "CDE",
-     "p": 0.678,
-     "big": 0.504,
-     "reg": 0,
-     "combo": 2.22,
-     "c": 12.600000381469727,
-     "vol20": 0.0409,
-     "t15": 0.484,
-     "t10": 0.523,
-     "news": "neutral"
-    },
-    {
-     "s": "HL",
-     "p": 0.683,
-     "big": 0.497,
-     "reg": 0,
-     "combo": 2.169,
-     "c": 11.699999809265137,
-     "vol20": 0.0359,
-     "t15": 0.512,
-     "t10": 0.519,
-     "news": "neutral"
-    },
-    {
-     "s": "UEC",
-     "p": 0.638,
-     "big": 0.505,
-     "reg": 0,
-     "combo": 2.119,
-     "c": 5.699999809265137,
-     "vol20": 0.0577,
-     "t15": 0.577,
-     "t10": 0.638,
-     "news": "neutral"
-    },
-    {
-     "s": "RIOT",
-     "p": 0.615,
-     "big": 0.529,
-     "reg": 0,
-     "combo": 2.119,
-     "c": 18.389999389648438,
-     "vol20": 0.0572,
-     "t15": 0.551,
-     "t10": 0.564,
-     "news": "neutral"
-    }
-   ],
-   "scored": 1367,
-   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
-   "newsRead": [
-    {
-     "s": "COIN",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "FCX",
-     "verdict": "bad",
-     "why": "keywords 8 headlines: bad (70%) - downgrade / guidance cut: \"Wells Fargo Downgrades Freeport-McMoRan to Equalweight\""
-    },
-    {
-     "s": "BMNR",
-     "verdict": "good",
-     "why": "results beat: \"FactSet Research (FDS) Beats Q1 Earnings and Revenue Estimates\""
-    },
-    {
-     "s": "LEU",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "PURR",
-     "verdict": "good",
-     "why": "deal / contract: \"Panther Metals Signs Option and Purchase Agreement for Mining Claims at Obonga Project\""
-    },
-    {
-     "s": "CDE",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "SCCO",
-     "verdict": "bad",
-     "why": "keywords 8 headlines: bad (70%) - downgrade / guidance cut: \"Wells Fargo Downgrades Southern Copper to Underweight\""
-    },
-    {
-     "s": "HL",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "UEC",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "RIOT",
-     "verdict": "neutral",
-     "why": "no clear news"
-    }
-   ],
-   "at": "2026-12-21T12:00:52.371Z",
-   "entered": true
-  },
   "2026-12-22": {
    "signal": "2026-12-21",
    "days": 1247,
@@ -942,44 +767,218 @@
    ],
    "at": "2026-12-23T12:01:39.595Z",
    "entered": true
+  },
+  "2026-12-24": {
+   "signal": "2026-12-23",
+   "days": 1249,
+   "candidates": 1327,
+   "P": [
+    {
+     "s": "LZB",
+     "p": 0.757,
+     "big": 0.595,
+     "reg": 0,
+     "combo": 2.912,
+     "c": 22.459999084472656,
+     "vol20": 0.0314,
+     "t15": 0.438,
+     "t10": 0.49,
+     "news": "neutral",
+     "signal": "2026-12-23"
+    }
+   ],
+   "top": [
+    {
+     "s": "LZB",
+     "p": 0.757,
+     "big": 0.595,
+     "reg": 0,
+     "combo": 2.912,
+     "c": 22.459999084472656,
+     "vol20": 0.0314,
+     "t15": 0.438,
+     "t10": 0.49,
+     "news": "neutral",
+     "signal": "2026-12-23"
+    },
+    {
+     "s": "INIO",
+     "p": 0.703,
+     "big": 0.649,
+     "reg": 0,
+     "combo": 2.853,
+     "c": 15.579999923706055,
+     "vol20": 0.0555,
+     "t15": 0.639,
+     "t10": 0.631,
+     "news": "neutral"
+    },
+    {
+     "s": "PURR",
+     "p": 0.664,
+     "big": 0.559,
+     "reg": 0,
+     "combo": 2.338,
+     "c": 8.369999885559082,
+     "vol20": 0.0482,
+     "t15": 0.602,
+     "t10": 0.612,
+     "news": "neutral"
+    },
+    {
+     "s": "FPS",
+     "p": 0.668,
+     "big": 0.532,
+     "reg": 0,
+     "combo": 2.265,
+     "c": 24.079999923706055,
+     "vol20": 0.0566,
+     "t15": 0.633,
+     "t10": 0.628,
+     "news": "neutral"
+    },
+    {
+     "s": "RIOT",
+     "p": 0.652,
+     "big": 0.577,
+     "reg": 0,
+     "combo": 2.176,
+     "c": 17.809999465942383,
+     "vol20": 0.0527,
+     "t15": 0.585,
+     "t10": 0.553,
+     "news": "neutral"
+    },
+    {
+     "s": "BMNR",
+     "p": 0.654,
+     "big": 0.545,
+     "reg": 0,
+     "combo": 2.103,
+     "c": 13.25,
+     "vol20": 0.0563,
+     "t15": 0.642,
+     "t10": 0.66,
+     "news": "neutral"
+    },
+    {
+     "s": "HUT",
+     "p": 0.633,
+     "big": 0.56,
+     "reg": 0,
+     "combo": 2,
+     "c": 58.650001525878906,
+     "vol20": 0.0633,
+     "t15": 0.691,
+     "t10": 0.701,
+     "news": "neutral"
+    },
+    {
+     "s": "TTMI",
+     "p": 0.655,
+     "big": 0.53,
+     "reg": 0,
+     "combo": 1.971,
+     "c": 69.4800033569336,
+     "vol20": 0.0642,
+     "t15": 0.577,
+     "t10": 0.619,
+     "news": "neutral"
+    }
+   ],
+   "scored": 1327,
+   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
+   "newsRead": [
+    {
+     "s": "MLKN",
+     "verdict": "bad",
+     "why": "keywords 3 headlines: bad (70%) - probe / lawsuit / exit: \"MillerKnoll, Inc. Faces Investor Investigations Following Fiscal Q2 2027 Results and Guidance Cut\""
+    },
+    {
+     "s": "LZB",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "INIO",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "INTC",
+     "verdict": "bad",
+     "why": "keywords 60 headlines: bad (70%) - probe / lawsuit / exit: \"Intel (INTC) Faces Expanded Class Period in Pending Securities Lawsuit – Hagens Berman\""
+    },
+    {
+     "s": "PURR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "FPS",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "RIOT",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "BMNR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "HUT",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "TTMI",
+     "verdict": "neutral",
+     "why": "no clear news"
+    }
+   ],
+   "at": "2026-12-24T12:01:26.031Z"
   }
  },
  "shadow": {
   "P": {
-   "picks": 17,
-   "closed": 12,
-   "right": 11,
-   "rightPct": 91.7,
-   "avgRet": 1.87,
+   "picks": 18,
+   "closed": 13,
+   "right": 12,
+   "rightPct": 92.3,
+   "avgRet": 2.08,
    "recent": [
-    "2026-12-16 MSTR closed 4.64%",
     "2026-12-17 MSTR closed 5%",
     "2026-12-18 COIN closed 3.99%",
-    "2026-12-21 BMNR open",
-    "2026-12-22 INIO waiting"
+    "2026-12-21 BMNR closed 4.61%",
+    "2026-12-22 INIO open",
+    "2026-12-23 MLKN waiting"
    ]
   },
   "SI": {
-   "picks": 16,
+   "picks": 17,
    "closed": 11,
    "right": 10,
    "rightPct": 90.9,
    "avgRet": 1.63,
    "recent": [
-    "2026-12-16 CVS closed 2.8%",
     "2026-12-17 NAT closed 2.8%",
     "2026-12-18 NOW open",
     "2026-12-21 ALNY open",
-    "2026-12-22 ALNY waiting"
+    "2026-12-22 ALNY open",
+    "2026-12-23 MSTR waiting"
    ]
   }
  },
  "status": {
   "building": false,
-  "built": "",
-  "rows": 0,
+  "built": "2026-12-24",
+  "rows": 1327,
   "error": "",
-  "lastTick": "2026-12-24T11:39:35.916Z",
+  "lastTick": "2026-12-24T12:09:35.959Z",
   "dry": {
    "signal": "2026-12-22",
    "candidates": 1347,
@@ -1067,7 +1066,7 @@
     "siRows": 291474
    }
   },
-  "lastPublish": "2026-12-24T11:09:38.128Z ok"
+  "lastPublish": "2026-12-24T11:39:38.218Z ok"
  },
  "rules": {
   "P": {
@@ -1083,7 +1082,7 @@
   }
  },
  "busy": true,
- "busySince": 1798112375712,
+ "busySince": 1798114175754,
  "dataJob": {
   "id": "",
   "running": false,
