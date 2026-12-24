@@ -1,146 +1,134 @@
 {
- "date": "2026-12-22",
- "generated": "2026-12-23T19:12:20.043206+00:00",
- "threshold": 0.10541172102695928,
- "threshold_strong": 0.2451586143851553,
- "threshold_buy": 0.1731253491828297,
- "universe": 2906,
+ "date": "2026-12-23",
+ "generated": "2026-12-24T03:29:03.573534+00:00",
+ "threshold": 0.10535265667150155,
+ "threshold_strong": 0.24666646707555945,
+ "threshold_buy": 0.17189337130056787,
+ "universe": 2901,
  "alerts": [
   {
    "s": "AMRO",
-   "score": 0.4578,
+   "score": 0.5038,
    "strong": true,
    "buy": true,
-   "close": 5.829999923706055,
-   "range20": 0.1196,
-   "offath": 0.675,
-   "logdv": 14.25,
-   "ret20": -0.01,
+   "close": 6.289999961853027,
+   "range20": 0.1188,
+   "offath": 0.728,
+   "logdv": 14.23,
+   "ret20": 0.121,
    "n_all5": 0.0
   },
   {
-   "s": "CD",
-   "score": 0.2655,
+   "s": "FLD",
+   "score": 0.3559,
    "strong": true,
    "buy": true,
-   "close": 3.0199999809265137,
-   "range20": 0.2455,
-   "offath": 0.214,
-   "logdv": 14.94,
-   "ret20": -0.33,
+   "close": 7.650000095367432,
+   "range20": 0.2257,
+   "offath": 0.546,
+   "logdv": 13.73,
+   "ret20": 21.606,
+   "n_all5": 1.0
+  },
+  {
+   "s": "PUSA",
+   "score": 0.1416,
+   "strong": false,
+   "buy": false,
+   "close": 2.0,
+   "range20": 0.1439,
+   "offath": 0.304,
+   "logdv": 14.86,
+   "ret20": 0.667,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XTND",
+   "score": 0.1375,
+   "strong": false,
+   "buy": false,
+   "close": 2.5999999046325684,
+   "range20": 0.1727,
+   "offath": 0.364,
+   "logdv": 16.02,
+   "ret20": 0.818,
    "n_all5": 0.0
   },
   {
    "s": "SAIQ",
-   "score": 0.1446,
+   "score": 0.1374,
    "strong": false,
    "buy": false,
-   "close": 2.4000000953674316,
-   "range20": 0.1092,
-   "offath": 0.241,
+   "close": 2.430000066757202,
+   "range20": 0.1057,
+   "offath": 0.244,
    "logdv": 16.54,
-   "ret20": -0.111,
+   "ret20": -0.144,
    "n_all5": 1.0
   },
   {
-   "s": "XTND",
-   "score": 0.1379,
-   "strong": false,
-   "buy": false,
-   "close": 2.880000114440918,
-   "range20": 0.1739,
-   "offath": 0.403,
-   "logdv": 16.01,
-   "ret20": 0.933,
-   "n_all5": 0.0
-  },
-  {
-   "s": "KOS",
-   "score": 0.1361,
-   "strong": false,
-   "buy": false,
-   "close": 1.7100000381469727,
-   "range20": 0.0665,
-   "offath": 0.2,
-   "logdv": 17.37,
-   "ret20": 0.069,
-   "n_all5": 0.0
-  },
-  {
    "s": "XLAB",
-   "score": 0.1211,
+   "score": 0.1267,
    "strong": false,
    "buy": false,
-   "close": 2.440000057220459,
-   "range20": 0.1624,
-   "offath": 0.33,
+   "close": 2.240000009536743,
+   "range20": 0.1633,
+   "offath": 0.303,
    "logdv": 17.08,
-   "ret20": 0.683,
-   "n_all5": 0.0
-  },
-  {
-   "s": "MTRI",
-   "score": 0.1119,
-   "strong": false,
-   "buy": false,
-   "close": 16.670000076293945,
-   "range20": 0.1059,
-   "offath": 0.834,
-   "logdv": 15.34,
-   "ret20": 0.229,
+   "ret20": 0.635,
    "n_all5": 0.0
   }
  ],
  "top10": [
   {
    "s": "AMRO",
-   "score": 0.4578,
-   "close": 5.829999923706055
+   "score": 0.5038,
+   "close": 6.289999961853027
   },
   {
-   "s": "CD",
-   "score": 0.2655,
-   "close": 3.0199999809265137
-  },
-  {
-   "s": "SAIQ",
-   "score": 0.1446,
-   "close": 2.4000000953674316
-  },
-  {
-   "s": "XTND",
-   "score": 0.1379,
-   "close": 2.880000114440918
-  },
-  {
-   "s": "KOS",
-   "score": 0.1361,
-   "close": 1.7100000381469727
-  },
-  {
-   "s": "XLAB",
-   "score": 0.1211,
-   "close": 2.440000057220459
-  },
-  {
-   "s": "MTRI",
-   "score": 0.1119,
-   "close": 16.670000076293945
-  },
-  {
-   "s": "YARW",
-   "score": 0.0972,
-   "close": 12.720000267028809
+   "s": "FLD",
+   "score": 0.3559,
+   "close": 7.650000095367432
   },
   {
    "s": "PUSA",
-   "score": 0.0888,
-   "close": 2.109999895095825
+   "score": 0.1416,
+   "close": 2.0
   },
   {
-   "s": "BWEN",
-   "score": 0.0796,
+   "s": "XTND",
+   "score": 0.1375,
+   "close": 2.5999999046325684
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.1374,
+   "close": 2.430000066757202
+  },
+  {
+   "s": "XLAB",
+   "score": 0.1267,
    "close": 2.240000009536743
+  },
+  {
+   "s": "HCAC",
+   "score": 0.0968,
+   "close": 5.829999923706055
+  },
+  {
+   "s": "QUBT",
+   "score": 0.0849,
+   "close": 5.505000114440918
+  },
+  {
+   "s": "YARW",
+   "score": 0.0831,
+   "close": 13.180000305175781
+  },
+  {
+   "s": "MB",
+   "score": 0.0821,
+   "close": 4.929999828338623
   }
  ]
 }
