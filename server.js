@@ -1439,6 +1439,12 @@ function investTick() {
     v.reasked = true; state.pendingQ = { type: 'invest', at: Date.now(), again: true }; saveState();
     return deliver("Heading out, sir. Would you like today's investment update now?", 'Jarvis', true);
   }
+  // 2026-12-24 (Owner: "I have not gotten any updates"): if the second question also goes unanswered, the day's summary is sent anyway
+  // as a written update and a phone notification. Only a spoken 'no' to the second question means no update.
+  if (v.reasked && !v.eod && !v.saidNo && !v.autoSent && !(state.pendingQ?.type === 'invest' && Date.now() - state.pendingQ.at < 10 * 60e3) && mins < 1380) {
+    v.autoSent = true; saveState(); let sum = ''; try { sum = investSummary(true); } catch (e) { sum = 'I could not read the books just now.'; }
+    pushNtfy('Elis today', sum).catch(() => {}); return deliver(`Today's investments, sir. ${sum}`, 'Elis');
+  }
 }
 function investAnswer(q, text) {
   const t = norm(text).replace(/^(hey )?jarvis /, '');
@@ -1448,7 +1454,7 @@ function investAnswer(q, text) {
   state.pendingQ = null; const v = state.invest || (state.invest = { day: nowCtx().day });
   let reply;
   if (yes) { v.eod = true; let sum = ''; try { sum = investSummary(false); } catch (e) { sum = 'I could not read the books just now.'; } reply = `${sum} I will update you at the end of the day.`; }
-  else { if (q.again) reply = 'Very good, sir. No update today.'; else { v.declined = true; reply = 'Very good, sir. I will ask again when you leave work.'; } }
+  else { if (q.again) { v.saidNo = true; reply = 'Very good, sir. No update today.'; } else { v.declined = true; reply = 'Very good, sir. I will ask again when you leave work.'; } }
   saveState(); broadcast({ type: 'log', role: 'user', text }); remember('user', text); remember('jarvis', reply); broadcast({ type: 'say', text: reply, speak: true });
   return true;
 }
