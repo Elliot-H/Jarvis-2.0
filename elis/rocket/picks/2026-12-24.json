@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-24",
+ "generated": "2026-12-25T03:14:12.068097+00:00",
+ "threshold": 0.10513390924496271,
+ "threshold_strong": 0.24968560008655655,
+ "threshold_buy": 0.1717486168784393,
+ "universe": 2899,
+ "alerts": [
+  {
+   "s": "AMRO",
+   "score": 0.4876,
+   "strong": true,
+   "buy": true,
+   "close": 6.239999771118164,
+   "range20": 0.1139,
+   "offath": 0.722,
+   "logdv": 14.21,
+   "ret20": 0.224,
+   "n_all5": 0.0
+  },
+  {
+   "s": "FLD",
+   "score": 0.3875,
+   "strong": true,
+   "buy": true,
+   "close": 9.800000190734863,
+   "range20": 0.2363,
+   "offath": 0.7,
+   "logdv": 13.77,
+   "ret20": 24.186,
+   "n_all5": 1.0
+  },
+  {
+   "s": "CD",
+   "score": 0.2856,
+   "strong": true,
+   "buy": true,
+   "close": 2.8399999141693115,
+   "range20": 0.2344,
+   "offath": 0.201,
+   "logdv": 14.94,
+   "ret20": -0.499,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XLAB",
+   "score": 0.2383,
+   "strong": false,
+   "buy": true,
+   "close": 2.4000000953674316,
+   "range20": 0.1564,
+   "offath": 0.325,
+   "logdv": 17.08,
+   "ret20": 0.569,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XTND",
+   "score": 0.1376,
+   "strong": false,
+   "buy": false,
+   "close": 2.890000104904175,
+   "range20": 0.1785,
+   "offath": 0.404,
+   "logdv": 16.04,
+   "ret20": 1.079,
+   "n_all5": 0.0
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.1366,
+   "strong": false,
+   "buy": false,
+   "close": 2.390000104904175,
+   "range20": 0.1008,
+   "offath": 0.24,
+   "logdv": 16.53,
+   "ret20": -0.134,
+   "n_all5": 1.0
+  },
+  {
+   "s": "MB",
+   "score": 0.1169,
+   "strong": false,
+   "buy": false,
+   "close": 4.96999979019165,
+   "range20": 0.1413,
+   "offath": 0.252,
+   "logdv": 13.7,
+   "ret20": 0.588,
+   "n_all5": 0.0
+  }
+ ],
+ "top10": [
+  {
+   "s": "AMRO",
+   "score": 0.4876,
+   "close": 6.239999771118164
+  },
+  {
+   "s": "FLD",
+   "score": 0.3875,
+   "close": 9.800000190734863
+  },
+  {
+   "s": "CD",
+   "score": 0.2856,
+   "close": 2.8399999141693115
+  },
+  {
+   "s": "XLAB",
+   "score": 0.2383,
+   "close": 2.4000000953674316
+  },
+  {
+   "s": "XTND",
+   "score": 0.1376,
+   "close": 2.890000104904175
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.1366,
+   "close": 2.390000104904175
+  },
+  {
+   "s": "MB",
+   "score": 0.1169,
+   "close": 4.96999979019165
+  },
+  {
+   "s": "PUSA",
+   "score": 0.0928,
+   "close": 2.0199999809265137
+  },
+  {
+   "s": "NUCL",
+   "score": 0.0923,
+   "close": 3.5399999618530273
+  },
+  {
+   "s": "JBLU",
+   "score": 0.0863,
+   "close": 3.5
+  }
+ ]
+}
