@@ -1,12 +1,12 @@
 {
- "at": "2026-12-28T13:52:13.172Z",
+ "at": "2026-12-28T14:22:13.180Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 3099.1,
+  "equity": 3093.65,
   "cash": 1210.23,
   "realized": 156.55,
-  "unrealized": -57.45,
+  "unrealized": -62.9,
   "closed": 12,
   "right": 11,
   "rightPct": 91.7,
@@ -24,7 +24,7 @@
     "sym": "FCX",
     "qty": 5,
     "fill": 53.962,
-    "px": 51.2,
+    "px": 50.11,
     "tp": 56.4,
     "stop": 35.08,
     "exitDay": "2026-12-31"
@@ -1012,7 +1012,7 @@
   "built": "2026-12-28",
   "rows": 1327,
   "error": "",
-  "lastTick": "2026-12-28T13:51:40.848Z",
+  "lastTick": "2026-12-28T14:21:40.882Z",
   "dry": {
    "signal": "2026-12-23",
    "candidates": 1327,
@@ -1100,7 +1100,7 @@
     "siRows": 314069
    }
   },
-  "lastPublish": "2026-12-28T13:22:14.708Z ok"
+  "lastPublish": "2026-12-28T13:52:14.898Z ok"
  },
  "rules": {
   "P": {
@@ -1116,7 +1116,7 @@
   }
  },
  "busy": false,
- "busySince": 1798465900565,
+ "busySince": 1798467700645,
  "dataJob": {
   "id": "",
   "running": false,
