@@ -1,146 +1,134 @@
 {
- "date": "2026-12-24",
- "generated": "2026-12-28T21:43:16.639214+00:00",
- "threshold": 0.10513390924496271,
- "threshold_strong": 0.24968560008655655,
- "threshold_buy": 0.1717486168784393,
- "universe": 2899,
+ "date": "2026-12-28",
+ "generated": "2026-12-28T22:48:21.922535+00:00",
+ "threshold": 0.10504551521582993,
+ "threshold_strong": 0.2540257636586177,
+ "threshold_buy": 0.1726359762880849,
+ "universe": 2910,
  "alerts": [
   {
    "s": "AMRO",
-   "score": 0.4876,
+   "score": 0.4111,
    "strong": true,
    "buy": true,
-   "close": 6.239999771118164,
-   "range20": 0.1139,
-   "offath": 0.722,
-   "logdv": 14.21,
-   "ret20": 0.224,
-   "n_all5": 0.0
-  },
-  {
-   "s": "FLD",
-   "score": 0.3875,
-   "strong": true,
-   "buy": true,
-   "close": 9.800000190734863,
-   "range20": 0.2363,
-   "offath": 0.7,
-   "logdv": 13.77,
-   "ret20": 24.186,
-   "n_all5": 1.0
-  },
-  {
-   "s": "CD",
-   "score": 0.2856,
-   "strong": true,
-   "buy": true,
-   "close": 2.8399999141693115,
-   "range20": 0.2344,
-   "offath": 0.201,
-   "logdv": 14.94,
-   "ret20": -0.499,
+   "close": 6.300000190734863,
+   "range20": 0.1116,
+   "offath": 0.729,
+   "logdv": 14.17,
+   "ret20": 0.26,
    "n_all5": 0.0
   },
   {
    "s": "XLAB",
-   "score": 0.2383,
+   "score": 0.2449,
    "strong": false,
    "buy": true,
-   "close": 2.4000000953674316,
-   "range20": 0.1564,
-   "offath": 0.325,
-   "logdv": 17.08,
-   "ret20": 0.569,
+   "close": 2.3399999141693115,
+   "range20": 0.1488,
+   "offath": 0.317,
+   "logdv": 17.06,
+   "ret20": 0.219,
+   "n_all5": 0.0
+  },
+  {
+   "s": "FLD",
+   "score": 0.2077,
+   "strong": false,
+   "buy": true,
+   "close": 11.220000267028809,
+   "range20": 0.2448,
+   "offath": 0.801,
+   "logdv": 13.8,
+   "ret20": 31.039,
+   "n_all5": 1.0
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.1846,
+   "strong": false,
+   "buy": true,
+   "close": 2.3299999237060547,
+   "range20": 0.0931,
+   "offath": 0.234,
+   "logdv": 16.53,
+   "ret20": -0.296,
    "n_all5": 0.0
   },
   {
    "s": "XTND",
-   "score": 0.1376,
+   "score": 0.164,
    "strong": false,
    "buy": false,
-   "close": 2.890000104904175,
-   "range20": 0.1785,
-   "offath": 0.404,
-   "logdv": 16.04,
-   "ret20": 1.079,
+   "close": 3.0299999713897705,
+   "range20": 0.1765,
+   "offath": 0.424,
+   "logdv": 16.05,
+   "ret20": 0.894,
    "n_all5": 0.0
   },
   {
-   "s": "SAIQ",
-   "score": 0.1366,
+   "s": "RITR",
+   "score": 0.1097,
    "strong": false,
    "buy": false,
-   "close": 2.390000104904175,
-   "range20": 0.1008,
-   "offath": 0.24,
-   "logdv": 16.53,
-   "ret20": -0.134,
-   "n_all5": 1.0
-  },
-  {
-   "s": "MB",
-   "score": 0.1169,
-   "strong": false,
-   "buy": false,
-   "close": 4.96999979019165,
-   "range20": 0.1413,
-   "offath": 0.252,
-   "logdv": 13.7,
-   "ret20": 0.588,
+   "close": 3.990000009536743,
+   "range20": 0.1306,
+   "offath": 0.436,
+   "logdv": 16.71,
+   "ret20": 44.809,
    "n_all5": 0.0
   }
  ],
  "top10": [
   {
    "s": "AMRO",
-   "score": 0.4876,
-   "close": 6.239999771118164
-  },
-  {
-   "s": "FLD",
-   "score": 0.3875,
-   "close": 9.800000190734863
-  },
-  {
-   "s": "CD",
-   "score": 0.2856,
-   "close": 2.8399999141693115
+   "score": 0.4111,
+   "close": 6.300000190734863
   },
   {
    "s": "XLAB",
-   "score": 0.2383,
-   "close": 2.4000000953674316
+   "score": 0.2449,
+   "close": 2.3399999141693115
   },
   {
-   "s": "XTND",
-   "score": 0.1376,
-   "close": 2.890000104904175
+   "s": "FLD",
+   "score": 0.2077,
+   "close": 11.220000267028809
   },
   {
    "s": "SAIQ",
-   "score": 0.1366,
-   "close": 2.390000104904175
+   "score": 0.1846,
+   "close": 2.3299999237060547
   },
   {
-   "s": "MB",
-   "score": 0.1169,
-   "close": 4.96999979019165
+   "s": "XTND",
+   "score": 0.164,
+   "close": 3.0299999713897705
   },
   {
-   "s": "PUSA",
-   "score": 0.0928,
-   "close": 2.0199999809265137
+   "s": "RITR",
+   "score": 0.1097,
+   "close": 3.990000009536743
   },
   {
-   "s": "NUCL",
-   "score": 0.0923,
-   "close": 3.5399999618530273
+   "s": "HCAC",
+   "score": 0.1042,
+   "close": 6.78000020980835
   },
   {
-   "s": "JBLU",
-   "score": 0.0863,
-   "close": 3.5
+   "s": "RFAI",
+   "score": 0.0947,
+   "close": 34.44499969482422
+  },
+  {
+   "s": "DTST",
+   "score": 0.0908,
+   "close": 2.319999933242798
+  },
+  {
+   "s": "YARW",
+   "score": 0.0855,
+   "close": 12.920000076293945
   }
  ]
 }
