@@ -2946,9 +2946,11 @@ handlers.watch_status = async () => {
 // NEWS READER morning pass (Owner 2026-12-14): 9:20 ET each trading day, read overnight headlines on every stock Elis holds (all books)
 let newsMorningDay = '';
 async function newsMorningTick() {
-  try { const n = elis.et(); if (n.min < 9 * 60 + 20 || n.min > (newsMorningDay ? 9 * 60 + 29 : 16 * 60) || newsMorningDay === n.date || [0, 6].includes(new Date(n.date + 'T12:00:00Z').getUTCDay())) return; newsMorningDay = n.date;
+  try { const n = elis.et(); if ([0, 6].includes(new Date(n.date + 'T12:00:00Z').getUTCDay())) return;
+    const slot = n.min >= 12 * 60 + 30 && n.min < 12 * 60 + 40 ? n.date + 'b' : (n.min >= 9 * 60 + 20 && n.min <= (newsMorningDay ? 9 * 60 + 29 : 16 * 60) ? n.date : null);
+    if (!slot || newsMorningDay === slot || (slot === n.date && newsMorningDay === n.date + 'b')) return; newsMorningDay = slot;
     const h = [];
-    for (const l of elisSwing20.state().lots || []) if (l.status === 'open') h.push({ sym: l.sym, book: 'Model 1' });
+    for (const l of elisSwing20.state().lots || []) if (l.status === 'open') h.push({ sym: l.sym, book: 'Model 1', hold: elisSwing20.ASIDE.has(l.sym) });
     for (const t of elisRocket.state().trades || []) if (t.status === 'open') h.push({ sym: t.sym, book: 'Perfect Storm' });
     for (const t of elisModel2.state().trades || []) if (t.status === 'open') h.push({ sym: t.sym, book: 'Model 2' });
     const uniq = [...new Map(h.map(x => [x.sym, x])).values()];

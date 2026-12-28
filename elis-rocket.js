@@ -111,6 +111,10 @@ async function tick() {
               await E.tellOut(`Perfect Storm SOLD ${t.sym}`, `${t.why}: $${t.fill} -> $${t.exitPx} (${pct >= 0 ? '+' : ''}${pct.toFixed(0)}%). Rocket book $${book(S).equity}.`); continue; }
             if (['canceled', 'expired', 'rejected'].includes(o.status)) delete t.tpId;
           }
+          const nx = NR.exitWhy(t.sym);
+          if (nx) { await cancelTp(t); t.why = `bad news: ${nx}`;
+            const o = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: t.sym, qty: String(t.qty), side: 'sell', type: 'market', time_in_force: 'day', client_order_id: cid(date, t.sym, 'news') }) });
+            t.exitId = o.id; t.status = 'selling'; continue; }
           const held = await tradingDaysSince(t.entryDay, date);
           if (held >= MAX_HOLD) {
             await cancelTp(t); t.why = `${MAX_HOLD}-day limit`;

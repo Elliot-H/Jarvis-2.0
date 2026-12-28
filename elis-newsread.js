@@ -64,7 +64,12 @@ export async function read(sym, sinceMs) {
   const errors = got.filter(g => g.status === 'rejected').map(g => g.reason?.message);
   return { items: out.sort((a, b) => b.t - a.t), errors };
 }
-export const status = { checks: 0, blocked: [], morning: null, lastError: '', judged: [], judgeCost: 0 };
+export const status = { checks: 0, blocked: [], morning: null, lastError: '', judged: [], judgeCost: 0, exits: [] };
+// SELL ON BAD NEWS (Owner 2026-12-28: "everybody else sees it and sells, you just sit on it"). The news pass on held stocks flags a stock
+// for sale when the AI reads its news as bad (>= 60%) with a bad headline in the last 3 days, or a hard-bad headline (share sale,
+// reverse split, delisting notice, bankruptcy, fraud charges) names it in the last 3 days. Every model sells a flagged stock that day.
+const EXITS = new Map();
+export const exitWhy = sym => { const x = EXITS.get(sym); return x && Date.now() - x.at < 20 * 3600e3 ? x.why : null; };
 // CLAUDE READS THE NEWS (Owner 2026-12-16: "fix all the ways we read the news... discern what is good and what is bad for an investment").
 // Keyword lists only catch the words someone thought of; MSTR's 'CFO to step down', 'MSCI cutting it from its indexes', 'crashes as
 // bitcoin tumbles' slipped past. Now Claude reads the last 14 days of headlines for a stock and judges, like an analyst would, whether
@@ -153,6 +158,11 @@ export async function morning(holdings) {
   for (const h of holdings) { const j = await judge(h.sym).catch(e => ({ verdict: 'neutral', reason: 'error ' + e.message, items: [], by: 'error' }));
     const since = Date.now() - 18 * 3600e3, fresh = (j.items || []).filter(x => x.t > since);
     rep.push({ sym: h.sym, book: h.book, verdict: j.verdict, confidence: j.confidence, reason: j.reason, by: j.by, headlines: (j.items || []).length, overnight: fresh.length, latest: fresh[0]?.title?.slice(0, 140) || (j.items || [])[0]?.title?.slice(0, 140) || '' });
+    const recentBad = (j.items || []).filter(x => x.kind === 'bad' && x.t > Date.now() - 3 * 86400e3), hard = recentBad.find(x => !x.wide);
+    if (!h.hold && ((j.verdict === 'bad' && (j.confidence || 0) >= 0.6 && recentBad.length && j.by !== 'keywords') || hard)) {
+      const why = hard ? `${hard.cat}: "${hard.title.slice(0, 120)}"` : j.reason;
+      EXITS.set(h.sym, { at: Date.now(), why }); status.exits = [...status.exits, { at: new Date().toISOString(), sym: h.sym, book: h.book, why }].slice(-30);
+      await E.tellOut(`Selling ${h.sym} on bad news`, `${h.book} is selling ${h.sym} today. ${why}`); continue; }
     if (j.verdict === 'bad' && fresh.length) await E.tellOut(`Bad news: ${h.sym}`, `${h.book} holds ${h.sym}. ${j.reason} Latest: "${fresh[0].title.slice(0, 140)}". Nothing sold automatically.`);
     if (j.verdict === 'good' && fresh.length) await E.tellOut(`Good news: ${h.sym}`, `${h.book} holds ${h.sym}. ${j.reason} Latest: "${fresh[0].title.slice(0, 140)}".`); }
   status.morning = { at: new Date().toISOString(), stocks: rep };

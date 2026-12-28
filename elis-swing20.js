@@ -445,7 +445,7 @@ export async function manage(S, date, nowMin, closingSoon) {
           const oc = await E.api(E.BASE, `/v2/orders/${l.ocoId}?nested=true`), hit = [oc, ...(oc.legs || [])].find(x => x.status === 'filled');
           if (hit) { l.exitPx = +hit.filled_avg_price; l.status = 'closed'; l.why = hit.id === oc.id ? `take profit +${((l.tpPct || VERS[l.v].tp) * 100).toFixed(1)}%` : `stop -${VERS[l.v].stop * 100}%`; }
           else if ([oc, ...(oc.legs || [])].every(x => ['canceled', 'expired', 'rejected'].includes(x.status))) { l.ocoId = null; const ns = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'stop', stop_price: l.stopPx.toFixed(2), time_in_force: 'gtc', client_order_id: cid(l.v, l.entryDay, l.sym, 'stop' + Date.now().toString(36).slice(-4)) }) }); l.stopId = ns.id; }
-          else if (date > l.exitDay || (date === l.exitDay && (nowMin >= 15 * 60 + 50 || closingSoon))) {
+          else if (date > l.exitDay || (date === l.exitDay && (nowMin >= 15 * 60 + 50 || closingSoon)) || (NR.exitWhy(l.sym) && (l.newsWhy = NR.exitWhy(l.sym)))) {
             for (const x of [oc, ...(oc.legs || [])]) await E.api(E.BASE, `/v2/orders/${x.id}`, { method: 'DELETE' }).catch(() => {});
             const x = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'market', time_in_force: 'day', client_order_id: cid(l.v, l.entryDay, l.sym, 'exit') }) }); l.exitId = x.id;
           }
@@ -460,7 +460,7 @@ export async function manage(S, date, nowMin, closingSoon) {
           if (l.stopId) await E.api(E.BASE, `/v2/orders/${l.stopId}`, { method: 'DELETE' }).catch(() => {});
           const x = await E.api(E.BASE, '/v2/orders', { method: 'POST', body: JSON.stringify({ symbol: l.sym, qty: String(l.qty), side: 'sell', type: 'market', time_in_force: 'day', client_order_id: cid(l.v, l.entryDay, l.sym, 'exit') }) }); l.exitId = x.id;
         } else if (l.exitId) {
-          const x = await E.api(E.BASE, `/v2/orders/${l.exitId}`); if (x.status === 'filled') { l.exitPx = +x.filled_avg_price; l.status = 'closed'; l.why = '20-day exit'; }
+          const x = await E.api(E.BASE, `/v2/orders/${l.exitId}`); if (x.status === 'filled') { l.exitPx = +x.filled_avg_price; l.status = 'closed'; l.why = l.newsWhy ? `bad news: ${l.newsWhy}` : '20-day exit'; }
         }
         if (l.status === 'closed') { l.pnl = Math.round((l.exitPx - l.fill) * l.qty * 100) / 100; l.closedDay = date; await E.tellOut(`swing20 SOLD ${l.sym}`, `${l.why}: ${l.pnl >= 0 ? '+' : ''}$${l.pnl} (${(((l.exitPx / l.fill) - 1) * 100).toFixed(1)}%).`); }
       }

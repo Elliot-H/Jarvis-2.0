@@ -90,6 +90,7 @@ async function manage(S, date, now) {
         const legs = [o, ...(o.legs || [])], hit = legs.find(x => x.status === 'filled');
         if (hit) { t.exitPx = +hit.filled_avg_price; t.why = hit.type === 'limit' ? '2x target' : '-30% stop'; t.status = 'closed'; t.closedDay = date; }
         else if (legs.every(x => ['canceled', 'expired', 'rejected'].includes(x.status))) t.status = 'sell-now';
+        else if (NR.exitWhy(t.sym)) { await E.api(E.BASE, `/v2/orders/${t.ocoId}`, { method: 'DELETE' }).catch(() => {}); t.status = 'sell-now'; t.why = `bad news: ${NR.exitWhy(t.sym)}`; }
         else {
           if (!t.lastPxAt || Date.now() - t.lastPxAt > 15 * 60e3) { const j = await E.api(E.DATA, `/v2/stocks/trades/latest?symbols=${t.sym}&feed=iex`); t.last = j.trades?.[t.sym]?.p || t.last; t.lastPxAt = Date.now(); }
           if (now.min >= 15 * 60 + 50 && !t.daysChecked?.startsWith(date)) { t.daysChecked = date; t.held = await tradingDaysSince(t.entryDay, date);
