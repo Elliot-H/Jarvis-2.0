@@ -28,7 +28,7 @@ const WIDE = [
 ];
 const GOOD = [
   ['results beat', /\b(beats?|tops?|exceeds?) .{0,30}(estimates|expectations|consensus)|record (revenue|quarter|results)/i],
-  ['upgrade', /\bupgrade|raises? (price )?target|initiates? .{0,20}buy/i],
+  ['upgrade', /\bupgrades? .{0,60}\bto (buy|strong buy|outperform|overweight|market perform|neutral|equal[- ]weight)\b|raises? (its )?(price )?target|initiates? .{0,20}(buy|outperform|overweight)/i],
   ['deal / contract', /\b(contract|agreement|partnership|award(ed)?|acquire[sd]?|merger)\b/i],
   ['approval', /\b(fda|ema) (approv|clear)|approval of/i],
 ];
