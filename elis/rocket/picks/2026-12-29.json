@@ -1,0 +1,170 @@
+{
+ "date": "2026-12-29",
+ "generated": "2026-12-30T03:36:21.183600+00:00",
+ "threshold": 0.104698311521893,
+ "threshold_strong": 0.25018364394897336,
+ "threshold_buy": 0.17343719703569208,
+ "universe": 2892,
+ "alerts": [
+  {
+   "s": "AMRO",
+   "score": 0.4896,
+   "strong": true,
+   "buy": true,
+   "close": 6.190000057220459,
+   "range20": 0.1108,
+   "offath": 0.717,
+   "logdv": 14.15,
+   "ret20": 0.153,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XLAB",
+   "score": 0.2117,
+   "strong": false,
+   "buy": true,
+   "close": 2.059999942779541,
+   "range20": 0.1457,
+   "offath": 0.279,
+   "logdv": 16.69,
+   "ret20": 0.151,
+   "n_all5": 0.0
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.1885,
+   "strong": false,
+   "buy": true,
+   "close": 2.240000009536743,
+   "range20": 0.0906,
+   "offath": 0.225,
+   "logdv": 16.53,
+   "ret20": -0.36,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XTND",
+   "score": 0.1873,
+   "strong": false,
+   "buy": true,
+   "close": 2.5999999046325684,
+   "range20": 0.1849,
+   "offath": 0.364,
+   "logdv": 16.07,
+   "ret20": 0.615,
+   "n_all5": 0.0
+  },
+  {
+   "s": "FLD",
+   "score": 0.1794,
+   "strong": false,
+   "buy": true,
+   "close": 14.949999809265137,
+   "range20": 0.2513,
+   "offath": 1.0,
+   "logdv": 13.86,
+   "ret20": 37.953,
+   "n_all5": 0.0
+  },
+  {
+   "s": "MIRA",
+   "score": 0.1585,
+   "strong": false,
+   "buy": false,
+   "close": 2.7899999618530273,
+   "range20": 0.1845,
+   "offath": 0.35,
+   "logdv": 14.17,
+   "ret20": 11.74,
+   "n_all5": 0.0
+  },
+  {
+   "s": "HCAC",
+   "score": 0.1272,
+   "strong": false,
+   "buy": false,
+   "close": 6.5,
+   "range20": 0.1765,
+   "offath": 0.549,
+   "logdv": 13.45,
+   "ret20": -0.369,
+   "n_all5": 0.0
+  },
+  {
+   "s": "RFAI",
+   "score": 0.1244,
+   "strong": false,
+   "buy": false,
+   "close": 30.510000228881836,
+   "range20": 0.1009,
+   "offath": 0.418,
+   "logdv": 12.65,
+   "ret20": -0.108,
+   "n_all5": 0.0
+  },
+  {
+   "s": "RITR",
+   "score": 0.1091,
+   "strong": false,
+   "buy": false,
+   "close": 3.7000999450683594,
+   "range20": 0.1315,
+   "offath": 0.404,
+   "logdv": 16.71,
+   "ret20": 41.53,
+   "n_all5": 0.0
+  }
+ ],
+ "top10": [
+  {
+   "s": "AMRO",
+   "score": 0.4896,
+   "close": 6.190000057220459
+  },
+  {
+   "s": "XLAB",
+   "score": 0.2117,
+   "close": 2.059999942779541
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.1885,
+   "close": 2.240000009536743
+  },
+  {
+   "s": "XTND",
+   "score": 0.1873,
+   "close": 2.5999999046325684
+  },
+  {
+   "s": "FLD",
+   "score": 0.1794,
+   "close": 14.949999809265137
+  },
+  {
+   "s": "MIRA",
+   "score": 0.1585,
+   "close": 2.7899999618530273
+  },
+  {
+   "s": "HCAC",
+   "score": 0.1272,
+   "close": 6.5
+  },
+  {
+   "s": "RFAI",
+   "score": 0.1244,
+   "close": 30.510000228881836
+  },
+  {
+   "s": "RITR",
+   "score": 0.1091,
+   "close": 3.7000999450683594
+  },
+  {
+   "s": "JBLU",
+   "score": 0.0863,
+   "close": 3.3299999237060547
+  }
+ ]
+}
