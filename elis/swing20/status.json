@@ -1,5 +1,5 @@
 {
- "at": "2026-12-30T11:54:03.513Z",
+ "at": "2026-12-30T12:24:03.516Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -504,181 +504,6 @@
   }
  ],
  "picks": {
-  "2026-12-24": {
-   "signal": "2026-12-23",
-   "days": 1249,
-   "candidates": 1327,
-   "P": [
-    {
-     "s": "LZB",
-     "p": 0.757,
-     "big": 0.595,
-     "reg": 0,
-     "combo": 2.912,
-     "c": 22.459999084472656,
-     "vol20": 0.0314,
-     "t15": 0.438,
-     "t10": 0.49,
-     "news": "neutral",
-     "signal": "2026-12-23"
-    }
-   ],
-   "top": [
-    {
-     "s": "LZB",
-     "p": 0.757,
-     "big": 0.595,
-     "reg": 0,
-     "combo": 2.912,
-     "c": 22.459999084472656,
-     "vol20": 0.0314,
-     "t15": 0.438,
-     "t10": 0.49,
-     "news": "neutral",
-     "signal": "2026-12-23"
-    },
-    {
-     "s": "INIO",
-     "p": 0.703,
-     "big": 0.649,
-     "reg": 0,
-     "combo": 2.853,
-     "c": 15.579999923706055,
-     "vol20": 0.0555,
-     "t15": 0.639,
-     "t10": 0.631,
-     "news": "neutral"
-    },
-    {
-     "s": "PURR",
-     "p": 0.664,
-     "big": 0.559,
-     "reg": 0,
-     "combo": 2.338,
-     "c": 8.369999885559082,
-     "vol20": 0.0482,
-     "t15": 0.602,
-     "t10": 0.612,
-     "news": "neutral"
-    },
-    {
-     "s": "FPS",
-     "p": 0.668,
-     "big": 0.532,
-     "reg": 0,
-     "combo": 2.265,
-     "c": 24.079999923706055,
-     "vol20": 0.0566,
-     "t15": 0.633,
-     "t10": 0.628,
-     "news": "neutral"
-    },
-    {
-     "s": "RIOT",
-     "p": 0.652,
-     "big": 0.577,
-     "reg": 0,
-     "combo": 2.176,
-     "c": 17.809999465942383,
-     "vol20": 0.0527,
-     "t15": 0.585,
-     "t10": 0.553,
-     "news": "neutral"
-    },
-    {
-     "s": "BMNR",
-     "p": 0.654,
-     "big": 0.545,
-     "reg": 0,
-     "combo": 2.103,
-     "c": 13.25,
-     "vol20": 0.0563,
-     "t15": 0.642,
-     "t10": 0.66,
-     "news": "neutral"
-    },
-    {
-     "s": "HUT",
-     "p": 0.633,
-     "big": 0.56,
-     "reg": 0,
-     "combo": 2,
-     "c": 58.650001525878906,
-     "vol20": 0.0633,
-     "t15": 0.691,
-     "t10": 0.701,
-     "news": "neutral"
-    },
-    {
-     "s": "TTMI",
-     "p": 0.655,
-     "big": 0.53,
-     "reg": 0,
-     "combo": 1.971,
-     "c": 69.4800033569336,
-     "vol20": 0.0642,
-     "t15": 0.577,
-     "t10": 0.619,
-     "news": "neutral"
-    }
-   ],
-   "scored": 1327,
-   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
-   "newsRead": [
-    {
-     "s": "MLKN",
-     "verdict": "bad",
-     "why": "keywords 3 headlines: bad (70%) - probe / lawsuit / exit: \"MillerKnoll, Inc. Faces Investor Investigations Following Fiscal Q2 2027 Results and Guidance Cut\""
-    },
-    {
-     "s": "LZB",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "INIO",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "INTC",
-     "verdict": "bad",
-     "why": "keywords 60 headlines: bad (70%) - probe / lawsuit / exit: \"Intel (INTC) Faces Expanded Class Period in Pending Securities Lawsuit – Hagens Berman\""
-    },
-    {
-     "s": "PURR",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "FPS",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "RIOT",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "BMNR",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "HUT",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "TTMI",
-     "verdict": "neutral",
-     "why": "no clear news"
-    }
-   ],
-   "at": "2026-12-24T12:01:26.031Z",
-   "entered": true
-  },
   "2026-12-28": {
    "signal": "2026-12-24",
    "days": 1250,
@@ -1016,44 +841,206 @@
    ],
    "at": "2026-12-29T12:02:03.854Z",
    "entered": true
+  },
+  "2026-12-30": {
+   "signal": "2026-12-29",
+   "days": 1252,
+   "candidates": 1317,
+   "P": [
+    {
+     "s": "INIO",
+     "p": 0.745,
+     "big": 0.709,
+     "reg": 0,
+     "combo": 2.967,
+     "c": 15.380000114440918,
+     "vol20": 0.051,
+     "t15": 0.824,
+     "t10": 0.786,
+     "news": "neutral",
+     "signal": "2026-12-29"
+    }
+   ],
+   "top": [
+    {
+     "s": "INIO",
+     "p": 0.745,
+     "big": 0.709,
+     "reg": 0,
+     "combo": 2.967,
+     "c": 15.380000114440918,
+     "vol20": 0.051,
+     "t15": 0.824,
+     "t10": 0.786,
+     "news": "neutral",
+     "signal": "2026-12-29"
+    },
+    {
+     "s": "WULF",
+     "p": 0.713,
+     "big": 0.609,
+     "reg": 0,
+     "combo": 2.623,
+     "c": 10.609999656677246,
+     "vol20": 0.0665,
+     "t15": 0.738,
+     "t10": 0.74,
+     "news": "neutral"
+    },
+    {
+     "s": "BMNR",
+     "p": 0.705,
+     "big": 0.606,
+     "reg": 0,
+     "combo": 2.525,
+     "c": 12.75,
+     "vol20": 0.0569,
+     "t15": 0.704,
+     "t10": 0.698,
+     "news": "neutral"
+    },
+    {
+     "s": "HUT",
+     "p": 0.683,
+     "big": 0.618,
+     "reg": 0,
+     "combo": 2.311,
+     "c": 57.47999954223633,
+     "vol20": 0.0598,
+     "t15": 0.782,
+     "t10": 0.759,
+     "news": "neutral"
+    },
+    {
+     "s": "LPTH",
+     "p": 0.69,
+     "big": 0.597,
+     "reg": 0,
+     "combo": 2.246,
+     "c": 6.800000190734863,
+     "vol20": 0.1239,
+     "t15": 0.762,
+     "t10": 0.748,
+     "news": "neutral"
+    },
+    {
+     "s": "CLSK",
+     "p": 0.679,
+     "big": 0.611,
+     "reg": 0,
+     "combo": 2.197,
+     "c": 5.099999904632568,
+     "vol20": 0.0474,
+     "t15": 0.749,
+     "t10": 0.74,
+     "news": "neutral"
+    },
+    {
+     "s": "PURR",
+     "p": 0.673,
+     "big": 0.629,
+     "reg": 0,
+     "combo": 2.197,
+     "c": 7.46999979019165,
+     "vol20": 0.0505,
+     "t15": 0.662,
+     "t10": 0.696,
+     "news": "neutral"
+    }
+   ],
+   "scored": 1317,
+   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
+   "newsRead": [
+    {
+     "s": "INIO",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "WULF",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "PWP",
+     "verdict": "bad",
+     "why": "keywords 6 headlines: bad (70%) - downgrade / guidance cut: \"Keefe, Bruyette & Woods Downgrades Perella Weinberg Partners to Market Perform\""
+    },
+    {
+     "s": "BMNR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "WYFI",
+     "verdict": "bad",
+     "why": "keywords 7 headlines: bad (70%) - share sale: \"WhiteFiber Files $500 Million Shelf Registration and Issues Cloud Revenue Warning\""
+    },
+    {
+     "s": "HUT",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "INTC",
+     "verdict": "bad",
+     "why": "keywords 54 headlines: bad (70%) - probe / lawsuit / exit: \"INTC SHAREHOLDER NOTICE: Intel Corporation Investors with Substantial Losses Have Opportunity to Lead the Intel Class Ac\""
+    },
+    {
+     "s": "LPTH",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "CLSK",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "PURR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    }
+   ],
+   "at": "2026-12-30T12:01:19.448Z"
   }
  },
  "shadow": {
   "P": {
-   "picks": 20,
+   "picks": 21,
    "closed": 15,
    "right": 14,
    "rightPct": 93.3,
    "avgRet": 2.3,
    "recent": [
-    "2026-12-21 BMNR closed 4.61%",
     "2026-12-22 INIO closed 4.25%",
     "2026-12-23 MLKN open",
     "2026-12-24 INTC closed 3.27%",
-    "2026-12-28 LZB waiting"
+    "2026-12-28 LZB open",
+    "2026-12-29 INIO waiting"
    ]
   },
   "SI": {
-   "picks": 18,
+   "picks": 19,
    "closed": 11,
    "right": 10,
    "rightPct": 90.9,
    "avgRet": 1.63,
    "recent": [
-    "2026-12-18 NOW open",
     "2026-12-21 ALNY open",
     "2026-12-22 ALNY open",
     "2026-12-23 MSTR open",
-    "2026-12-28 ETOR waiting"
+    "2026-12-28 ETOR open",
+    "2026-12-29 OMDA waiting"
    ]
   }
  },
  "status": {
   "building": false,
-  "built": "",
-  "rows": 0,
+  "built": "2026-12-30",
+  "rows": 1317,
   "error": "",
-  "lastTick": "2026-12-30T11:53:22.249Z",
+  "lastTick": "2026-12-30T12:23:22.280Z",
   "dry": {
    "signal": "2026-12-28",
    "candidates": 1335,
@@ -1141,7 +1128,7 @@
     "siRows": 314069
    }
   },
-  "lastPublish": "2026-12-30T11:24:05.025Z ok"
+  "lastPublish": "2026-12-30T11:54:05.196Z ok"
  },
  "rules": {
   "P": {
@@ -1157,7 +1144,7 @@
   }
  },
  "busy": false,
- "busySince": 1798631602027,
+ "busySince": 1798633402053,
  "dataJob": {
   "id": "",
   "running": false,
