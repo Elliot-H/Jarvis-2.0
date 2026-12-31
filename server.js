@@ -1506,9 +1506,11 @@ async function dumpTradedBars() {
       pt = j?.next_page_token || '';
     } while (pt);
   }
-  return elisLearn.publish('elis/research/traded-bars.json', JSON.stringify({ at: new Date().toISOString(), bars: out }));
+  let r = '';
+  for (let t = 0; t < 6; t++) { r = await elisLearn.publish('elis/research/traded-bars.json', JSON.stringify({ at: new Date().toISOString(), n: list.length, bars: out })); if (r === 'ok') break; await new Promise(z => setTimeout(z, 15000)); }
+  console.log('traded bars publish:', r, list.length, Object.keys(out).length); return r;
 }
-if (!process.env.JARVIS_SMOKE) { setTimeout(() => dumpTradedBars().catch(e => console.warn('traded bars:', e.message)), 90_000); setInterval(() => { if (minsNow() === 1215) dumpTradedBars().catch(() => {}); }, 60_000); }
+if (!process.env.JARVIS_SMOKE) { setTimeout(() => dumpTradedBars().catch(e => elisLearn.publish('elis/research/traded-bars-error.txt', String(e.stack || e)).catch(() => {})), 30_000); setInterval(() => { if (minsNow() === 1215) dumpTradedBars().catch(() => {}); }, 60_000); }
 
 if (!process.env.JARVIS_SMOKE) { setInterval(mealTick, 60_000); setTimeout(mealTick, 15_000); }
 
