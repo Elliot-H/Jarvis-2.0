@@ -1471,6 +1471,26 @@ function investAnswer(q, text) {
   return true;
 }
 if (!process.env.JARVIS_SMOKE) { setInterval(investTick, 60_000); setTimeout(investTick, 20_000); }
+// Owner 2026-12-31: a silent phone update at 9:40 ET every weekday after Elis's morning trades, without being asked.
+// What Elis bought and sold this morning, then the two-part summary (locked in vs still open). Priority 2 = no sound or buzz.
+function elisMorningText() {
+  const day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' }), buys = [], sells = [];
+  const st = elisSwing20.state();
+  for (const l of st.lots) { if (l.entryDay === day && l.fill) buys.push(`Model 1 ${l.sym}`); if (l.closedDay === day && l.exitPx) sells.push(`Model 1 ${l.sym} ${l.exitPx >= l.fill ? '+' : '-'}${money(Math.abs((l.exitPx - l.fill) * l.qty))}`); }
+  for (const [n, m] of [['Perfect Storm', elisRocket], ['Model 2', elisModel2]]) {
+    try { for (const t of m.state().trades || []) { if (t.entryDay === day && t.fill) buys.push(`${n} ${t.sym}`); if (t.closedDay === day && t.exitPx) sells.push(`${n} ${t.sym} ${t.exitPx >= t.fill ? '+' : '-'}${money(Math.abs((t.exitPx - t.fill) * t.qty))}`); } } catch {}
+  }
+  return `This morning: ${buys.length ? 'bought ' + buys.join(', ') : 'no buys'}; ${sells.length ? 'sold ' + sells.join(', ') : 'no sells'}. ${elisTwoParts()}`;
+}
+function elisMorningTick() {
+  const c = nowCtx(), mins = minsNow(), wd = new Date().toLocaleDateString('en-US', { weekday: 'short', timeZone: 'America/New_York' });
+  if (['Sat', 'Sun'].includes(wd) || process.env.ELIS_MORNING === '0' || mins < 580 || mins > 660) return;
+  if (state.elisMorning === c.day) return;
+  let txt; try { txt = elisMorningText(); } catch (e) { return; }
+  state.elisMorning = c.day; saveState();
+  pushNtfy('Elis this morning', txt, null, null, null, '2', 1500).catch(() => {});
+}
+if (!process.env.JARVIS_SMOKE) setInterval(elisMorningTick, 60_000);
 
 if (!process.env.JARVIS_SMOKE) { setInterval(mealTick, 60_000); setTimeout(mealTick, 15_000); }
 
@@ -2487,11 +2507,11 @@ async function tgPoll() {
   setImmediate(tgPoll);
 }
 if (!process.env.JARVIS_SMOKE) setTimeout(tgPoll, 5000);
-async function pushNtfy(title, body, link, watch, buy) {
+async function pushNtfy(title, body, link, watch, buy, prio, maxLen) {
   const topic = process.env.NTFY_TOPIC;
   if (!topic) return 'NTFY_TOPIC is not set in Railway yet.';
   try {
-    const r = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, { method: 'POST', headers: { Title: encodeURIComponent(String(title).slice(0, 80)).replace(/%20/g, ' '), Tags: 'chart_with_upwards_trend', Priority: process.env.NTFY_PRIORITY || '4', ...(link ? { Click: link } : {}), ...(watch ? { Actions: `view, Buy, ${buy}; view, Add to watch list, ${watch}` } : {}) }, body: String(body).slice(0, link ? 440 : 500) + (link ? `\n${link}` : ''), signal: AbortSignal.timeout(10000) });
+    const r = await fetch(`https://ntfy.sh/${encodeURIComponent(topic)}`, { method: 'POST', headers: { Title: encodeURIComponent(String(title).slice(0, 80)).replace(/%20/g, ' '), Tags: 'chart_with_upwards_trend', Priority: prio || process.env.NTFY_PRIORITY || '4', ...(link ? { Click: link } : {}), ...(watch ? { Actions: `view, Buy, ${buy}; view, Add to watch list, ${watch}` } : {}) }, body: String(body).slice(0, maxLen || (link ? 440 : 500)) + (link ? `\n${link}` : ''), signal: AbortSignal.timeout(10000) });
     return r.ok ? null : `ntfy answered ${r.status}`;
   } catch (e) { console.warn('phone notification failed:', String(e.message || e)); return String(e.message || e).slice(0, 120); }
 }
