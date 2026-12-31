@@ -1,12 +1,12 @@
 {
- "at": "2026-12-31T17:10:33.732Z",
+ "at": "2026-12-31T17:40:33.734Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
-  "equity": 3033.24,
+  "equity": 3019.62,
   "cash": 295.74,
   "realized": 161.44,
-  "unrealized": -128.2,
+  "unrealized": -141.82,
   "closed": 14,
   "right": 12,
   "rightPct": 85.7,
@@ -15,7 +15,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 68.57,
-    "px": 64.18,
+    "px": 63.88,
     "tp": 71.61,
     "stop": null,
     "exitDay": "on hold"
@@ -24,7 +24,7 @@
     "sym": "MSTR",
     "qty": 5,
     "fill": 68.352,
-    "px": 64.18,
+    "px": 63.88,
     "tp": 71.68,
     "stop": null,
     "exitDay": "on hold"
@@ -33,7 +33,7 @@
     "sym": "MSTR",
     "qty": 6,
     "fill": 63.02,
-    "px": 64.18,
+    "px": 63.88,
     "tp": 69.32,
     "stop": null,
     "exitDay": "on hold"
@@ -42,7 +42,7 @@
     "sym": "LZB",
     "qty": 19,
     "fill": 22.509474,
-    "px": 21.62,
+    "px": 21.58,
     "tp": 23.18,
     "stop": 16.88,
     "exitDay": "2027-01-25"
@@ -51,7 +51,7 @@
     "sym": "INIO",
     "qty": 27,
     "fill": 15.9,
-    "px": 14.73,
+    "px": 14.605,
     "tp": 16.54,
     "stop": 11.93,
     "exitDay": "2027-01-26"
@@ -60,7 +60,7 @@
     "sym": "LZB",
     "qty": 19,
     "fill": 22.37,
-    "px": 21.62,
+    "px": 21.58,
     "tp": 23.04,
     "stop": 16.78,
     "exitDay": "2027-01-27"
@@ -69,7 +69,7 @@
     "sym": "INIO",
     "qty": 28,
     "fill": 15.615714,
-    "px": 14.73,
+    "px": 14.605,
     "tp": 17.96,
     "stop": 11.71,
     "exitDay": "2027-01-28"
@@ -78,7 +78,7 @@
     "sym": "INIO",
     "qty": 1,
     "fill": 15.15,
-    "px": 14.73,
+    "px": 14.605,
     "tp": 17.42,
     "stop": 11.36,
     "exitDay": "2027-01-29"
@@ -1115,7 +1115,7 @@
   "built": "",
   "rows": 0,
   "error": "",
-  "lastTick": "2026-12-31T17:09:49.735Z",
+  "lastTick": "2026-12-31T17:39:49.781Z",
   "dry": {
    "signal": "2026-12-30",
    "candidates": 1304,
@@ -1203,7 +1203,7 @@
     "siRows": 314069
    }
   },
-  "lastPublish": "2026-12-31T16:39:52.226Z ok"
+  "lastPublish": "2026-12-31T17:10:35.244Z ok"
  },
  "rules": {
   "P": {
@@ -1219,7 +1219,7 @@
   }
  },
  "busy": false,
- "busySince": 1798736989508,
+ "busySince": 1798738789565,
  "dataJob": {
   "id": "",
   "running": false,
