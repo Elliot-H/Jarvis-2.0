@@ -1417,7 +1417,7 @@ function elisTwoParts() {
   const sum = (a, k) => a.reduce((s, x) => s + x[k], 0), sg = x => (x >= 0 ? '+' : '-') + money(Math.abs(x));
   const C = books.flatMap(b => b.closed), O = books.flatMap(b => b.open), won = C.filter(x => x.v > x.c), lost = C.filter(x => x.v <= x.c);
   const cp = sum(C, 'v') - sum(C, 'c'), op = sum(O, 'v') - sum(O, 'c');
-  const p1 = `Done and locked in: ${C.length} trades closed, ${won.length} won, ${lost.length} lost. Spent ${money(sum(C, 'c'))}. Won ${sg(sum(won, 'v') - sum(won, 'c'))}, lost ${sg(sum(lost, 'v') - sum(lost, 'c'))}, net ${sg(cp)} secured. Locked-in total ${money(9000 + cp)} ($9,000 start plus locked-in profit).`;
+  const p1 = `Done and locked in: ${C.length} trades closed, ${won.length} won, ${lost.length} lost (${C.length ? Math.round(won.length / C.length * 100) : 0}% right). Spent ${money(sum(C, 'c'))}. Won ${sg(sum(won, 'v') - sum(won, 'c'))}, lost ${sg(sum(lost, 'v') - sum(lost, 'c'))}, net ${sg(cp)} secured. Locked-in total ${money(9000 + cp)} ($9,000 start plus locked-in profit).`;
   const p2 = `Still open: ${O.length} positions, cost ${money(sum(O, 'c'))}, worth ${money(sum(O, 'v'))} now, ${sg(op)} so far (not locked in, not counted in the total). ` + books.filter(b => b.open.length).map(b => `${b.n} ${b.open.length} open ${sg(sum(b.open, 'v') - sum(b.open, 'c'))}`).join(', ') + '.';
   return `${p1} ${p2}`;
 }
