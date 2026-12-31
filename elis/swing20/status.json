@@ -1,5 +1,5 @@
 {
- "at": "2026-12-31T11:41:15.431Z",
+ "at": "2026-12-31T12:11:15.557Z",
  "book": {
   "start": 3000,
   "startDay": "2026-11-29",
@@ -532,181 +532,6 @@
   }
  ],
  "picks": {
-  "2026-12-28": {
-   "signal": "2026-12-24",
-   "days": 1250,
-   "candidates": 1327,
-   "P": [
-    {
-     "s": "INIO",
-     "p": 0.627,
-     "big": 0.571,
-     "reg": 0,
-     "combo": 2.818,
-     "c": 15.970000267028809,
-     "vol20": 0.0533,
-     "t15": 0.664,
-     "t10": 0.666,
-     "news": "neutral",
-     "signal": "2026-12-24"
-    }
-   ],
-   "top": [
-    {
-     "s": "INIO",
-     "p": 0.627,
-     "big": 0.571,
-     "reg": 0,
-     "combo": 2.818,
-     "c": 15.970000267028809,
-     "vol20": 0.0533,
-     "t15": 0.664,
-     "t10": 0.666,
-     "news": "neutral",
-     "signal": "2026-12-24"
-    },
-    {
-     "s": "BMNR",
-     "p": 0.582,
-     "big": 0.461,
-     "reg": 0,
-     "combo": 2.485,
-     "c": 13.699999809265137,
-     "vol20": 0.0566,
-     "t15": 0.593,
-     "t10": 0.634,
-     "news": "neutral"
-    },
-    {
-     "s": "FPS",
-     "p": 0.614,
-     "big": 0.437,
-     "reg": 0,
-     "combo": 2.424,
-     "c": 23.700000762939453,
-     "vol20": 0.057,
-     "t15": 0.586,
-     "t10": 0.659,
-     "news": "neutral"
-    },
-    {
-     "s": "AMAT",
-     "p": 0.619,
-     "big": 0.436,
-     "reg": 0,
-     "combo": 2.379,
-     "c": 297.5199890136719,
-     "vol20": 0.0444,
-     "t15": 0.601,
-     "t10": 0.664,
-     "news": "neutral"
-    },
-    {
-     "s": "ON",
-     "p": 0.603,
-     "big": 0.436,
-     "reg": 0,
-     "combo": 2.348,
-     "c": 68.98999786376953,
-     "vol20": 0.0454,
-     "t15": 0.555,
-     "t10": 0.639,
-     "news": "neutral"
-    },
-    {
-     "s": "MTSI",
-     "p": 0.581,
-     "big": 0.45,
-     "reg": 0,
-     "combo": 2.333,
-     "c": 245.41000366210938,
-     "vol20": 0.0482,
-     "t15": 0.52,
-     "t10": 0.57,
-     "news": "good"
-    },
-    {
-     "s": "ICHR",
-     "p": 0.572,
-     "big": 0.454,
-     "reg": 0,
-     "combo": 2.212,
-     "c": 28.329999923706055,
-     "vol20": 0.0625,
-     "t15": 0.605,
-     "t10": 0.631,
-     "news": "good"
-    },
-    {
-     "s": "CRDO",
-     "p": 0.573,
-     "big": 0.445,
-     "reg": 0,
-     "combo": 2.152,
-     "c": 94.1500015258789,
-     "vol20": 0.0658,
-     "t15": 0.605,
-     "t10": 0.67,
-     "news": "neutral"
-    }
-   ],
-   "scored": 1327,
-   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
-   "newsRead": [
-    {
-     "s": "INTC",
-     "verdict": "bad",
-     "why": "keywords 53 headlines: bad (70%) - probe / lawsuit / exit: \"INTC DEADLINE: ROSEN, TRUSTED INVESTOR COUNSEL, Encourages Intel Corporation Investors with Losses in Excess of $100K to\""
-    },
-    {
-     "s": "INIO",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "BMNR",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "FPS",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "AMAT",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "ON",
-     "verdict": "neutral",
-     "why": "no clear news"
-    },
-    {
-     "s": "MTSI",
-     "verdict": "good",
-     "why": "upgrade: \"All You Need to Know About M/A-Com (MTSI) Rating Upgrade to Strong Buy\""
-    },
-    {
-     "s": "NVDA",
-     "verdict": "bad",
-     "why": "keywords 92 headlines: bad (70%) - downgrade / guidance cut: \"S&P Global Ratings Downgrades NVIDIA to 'AA-' with Negative Outlook\""
-    },
-    {
-     "s": "ICHR",
-     "verdict": "good",
-     "why": "upgrade: \"Oppenheimer Upgrades Ichor to Outperform with $50 Price Target\""
-    },
-    {
-     "s": "CRDO",
-     "verdict": "neutral",
-     "why": "no clear news"
-    }
-   ],
-   "at": "2026-12-28T12:01:37.724Z",
-   "entered": true
-  },
   "2026-12-29": {
    "signal": "2026-12-28",
    "days": 1251,
@@ -1032,44 +857,242 @@
    ],
    "at": "2026-12-30T12:01:19.448Z",
    "entered": true
+  },
+  "2026-12-31": {
+   "signal": "2026-12-30",
+   "days": 1253,
+   "candidates": 1304,
+   "P": [
+    {
+     "s": "INIO",
+     "p": 0.746,
+     "big": 0.68,
+     "reg": 0,
+     "combo": 2.924,
+     "c": 15.149999618530273,
+     "vol20": 0.0485,
+     "t15": 0.755,
+     "t10": 0.706,
+     "news": "neutral",
+     "signal": "2026-12-30"
+    }
+   ],
+   "top": [
+    {
+     "s": "INIO",
+     "p": 0.746,
+     "big": 0.68,
+     "reg": 0,
+     "combo": 2.924,
+     "c": 15.149999618530273,
+     "vol20": 0.0485,
+     "t15": 0.755,
+     "t10": 0.706,
+     "news": "neutral",
+     "signal": "2026-12-30"
+    },
+    {
+     "s": "FCX",
+     "p": 0.797,
+     "big": 0.611,
+     "reg": 0,
+     "combo": 2.879,
+     "c": 50.029998779296875,
+     "vol20": 0.0226,
+     "t15": 0.367,
+     "t10": 0.279,
+     "news": "neutral"
+    },
+    {
+     "s": "SCCO",
+     "p": 0.765,
+     "big": 0.613,
+     "reg": 0,
+     "combo": 2.864,
+     "c": 139.60000610351562,
+     "vol20": 0.0227,
+     "t15": 0.393,
+     "t10": 0.281,
+     "news": "good"
+    },
+    {
+     "s": "MUX",
+     "p": 0.727,
+     "big": 0.636,
+     "reg": 0,
+     "combo": 2.818,
+     "c": 9.920000076293945,
+     "vol20": 0.0607,
+     "t15": 0.658,
+     "t10": 0.632,
+     "news": "neutral"
+    },
+    {
+     "s": "UEC",
+     "p": 0.724,
+     "big": 0.611,
+     "reg": 0,
+     "combo": 2.652,
+     "c": 5.480000019073486,
+     "vol20": 0.0484,
+     "t15": 0.681,
+     "t10": 0.595,
+     "news": "neutral"
+    },
+    {
+     "s": "PPTA",
+     "p": 0.714,
+     "big": 0.614,
+     "reg": 0,
+     "combo": 2.621,
+     "c": 15.489999771118164,
+     "vol20": 0.0465,
+     "t15": 0.621,
+     "t10": 0.571,
+     "news": "neutral"
+    },
+    {
+     "s": "ON",
+     "p": 0.736,
+     "big": 0.574,
+     "reg": 0,
+     "combo": 2.53,
+     "c": 66.5199966430664,
+     "vol20": 0.0411,
+     "t15": 0.587,
+     "t10": 0.525,
+     "news": "neutral"
+    },
+    {
+     "s": "HONA",
+     "p": 0.72,
+     "big": 0.58,
+     "reg": 0,
+     "combo": 2.439,
+     "c": 170.19000244140625,
+     "vol20": 0.0218,
+     "t15": 0.368,
+     "t10": 0.269,
+     "news": "neutral"
+    },
+    {
+     "s": "CDE",
+     "p": 0.762,
+     "big": 0.563,
+     "reg": 0,
+     "combo": 2.333,
+     "c": 11.199999809265137,
+     "vol20": 0.0269,
+     "t15": 0.452,
+     "t10": 0.385,
+     "news": "neutral"
+    },
+    {
+     "s": "VICR",
+     "p": 0.723,
+     "big": 0.572,
+     "reg": 0,
+     "combo": 2.333,
+     "c": 123.2300033569336,
+     "vol20": 0.0466,
+     "t15": 0.665,
+     "t10": 0.595,
+     "news": "neutral"
+    }
+   ],
+   "scored": 1304,
+   "model": "up (average of 15 seeds, industry strength + short interest + listing age)",
+   "newsRead": [
+    {
+     "s": "INIO",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "FCX",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "SCCO",
+     "verdict": "good",
+     "why": "upgrade: \"JPMorgan Upgrades Southern Copper to Neutral\""
+    },
+    {
+     "s": "MUX",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "UEC",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "PPTA",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "ON",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "HONA",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "CDE",
+     "verdict": "neutral",
+     "why": "no clear news"
+    },
+    {
+     "s": "VICR",
+     "verdict": "neutral",
+     "why": "no clear news"
+    }
+   ],
+   "at": "2026-12-31T12:01:05.924Z"
   }
  },
  "shadow": {
   "P": {
-   "picks": 21,
+   "picks": 22,
    "closed": 15,
    "right": 14,
    "rightPct": 93.3,
    "avgRet": 2.3,
    "recent": [
-    "2026-12-22 INIO closed 4.25%",
     "2026-12-23 MLKN open",
     "2026-12-24 INTC closed 3.27%",
     "2026-12-28 LZB open",
-    "2026-12-29 INIO waiting"
+    "2026-12-29 INIO open",
+    "2026-12-30 INIO waiting"
    ]
   },
   "SI": {
-   "picks": 19,
+   "picks": 20,
    "closed": 11,
    "right": 10,
    "rightPct": 90.9,
    "avgRet": 1.63,
    "recent": [
-    "2026-12-21 ALNY open",
     "2026-12-22 ALNY open",
     "2026-12-23 MSTR open",
     "2026-12-28 ETOR open",
-    "2026-12-29 OMDA waiting"
+    "2026-12-29 OMDA waiting",
+    "2026-12-30 BKR waiting"
    ]
   }
  },
  "status": {
   "building": false,
-  "built": "",
-  "rows": 0,
+  "built": "2026-12-31",
+  "rows": 1304,
   "error": "",
-  "lastTick": "2026-12-31T11:41:14.498Z",
+  "lastTick": "2026-12-31T12:11:14.575Z",
   "dry": {
    "signal": "2026-12-30",
    "candidates": 1304,
@@ -1157,7 +1180,7 @@
     "siRows": 314069
    }
   },
-  "lastPublish": "2026-12-31T11:10:19.261Z ok"
+  "lastPublish": "2026-12-31T11:41:17.096Z ok"
  },
  "rules": {
   "P": {
@@ -1173,7 +1196,7 @@
   }
  },
  "busy": true,
- "busySince": 1798717274275,
+ "busySince": 1798719074315,
  "dataJob": {
   "id": "",
   "running": false,
