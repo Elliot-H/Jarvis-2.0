@@ -1491,6 +1491,24 @@ function elisMorningTick() {
   pushNtfy('Elis this morning', txt, null, null, null, '2', 1500).catch(() => {});
 }
 if (!process.env.JARVIS_SMOKE) setInterval(elisMorningTick, 60_000);
+// 2026-12-31: daily bars for every stock Elis has traded (all books, since 2026-11-01), published after each deploy and nightly
+// to elis/research/traded-bars.json, so Claude can check exits (money left on the table) without the Railway keys.
+async function dumpTradedBars() {
+  const syms = new Set();
+  try { for (const l of elisSwing20.state().lots) syms.add(l.sym); } catch {}
+  for (const m of [elisRocket, elisModel2]) { try { for (const t of m.state().trades || []) if (t.fill) syms.add(t.sym); } catch {} }
+  const list = [...syms].filter(Boolean), out = {};
+  for (let i = 0; i < list.length; i += 50) {
+    let pt = '';
+    do {
+      const j = await elis.api(elis.DATA, `/v2/stocks/bars?symbols=${list.slice(i, i + 50).map(encodeURIComponent).join(',')}&timeframe=1Day&start=2026-11-01&adjustment=split&feed=sip&limit=10000${pt ? '&page_token=' + pt : ''}`);
+      for (const [k, bs] of Object.entries(j?.bars || {})) (out[k] ||= []).push(...bs.map(b => [b.t.slice(0, 10), b.o, b.h, b.l, b.c]));
+      pt = j?.next_page_token || '';
+    } while (pt);
+  }
+  return elisLearn.publish('elis/research/traded-bars.json', JSON.stringify({ at: new Date().toISOString(), bars: out }));
+}
+if (!process.env.JARVIS_SMOKE) { setTimeout(() => dumpTradedBars().catch(e => console.warn('traded bars:', e.message)), 90_000); setInterval(() => { if (minsNow() === 1215) dumpTradedBars().catch(() => {}); }, 60_000); }
 
 if (!process.env.JARVIS_SMOKE) { setInterval(mealTick, 60_000); setTimeout(mealTick, 15_000); }
 
