@@ -1,45 +1,45 @@
 {
- "date": "2026-12-29",
- "generated": "2026-12-30T19:47:06.259967+00:00",
- "threshold": 0.104698311521893,
- "threshold_strong": 0.25018364394897336,
- "threshold_buy": 0.17343719703569208,
- "universe": 2892,
+ "date": "2026-12-30",
+ "generated": "2026-12-31T03:46:35.437446+00:00",
+ "threshold": 0.10537359019322079,
+ "threshold_strong": 0.2504535515906596,
+ "threshold_buy": 0.1747097811219467,
+ "universe": 2876,
  "alerts": [
   {
    "s": "AMRO",
-   "score": 0.4896,
+   "score": 0.5327,
    "strong": true,
    "buy": true,
-   "close": 6.190000057220459,
-   "range20": 0.1108,
-   "offath": 0.717,
-   "logdv": 14.15,
-   "ret20": 0.153,
+   "close": 6.230000019073486,
+   "range20": 0.1096,
+   "offath": 0.721,
+   "logdv": 13.77,
+   "ret20": 0.184,
+   "n_all5": 0.0
+  },
+  {
+   "s": "MIRA",
+   "score": 0.4626,
+   "strong": true,
+   "buy": true,
+   "close": 2.2899999618530273,
+   "range20": 0.1873,
+   "offath": 0.287,
+   "logdv": 14.18,
+   "ret20": 9.843,
    "n_all5": 0.0
   },
   {
    "s": "XLAB",
-   "score": 0.2117,
+   "score": 0.2056,
    "strong": false,
    "buy": true,
-   "close": 2.059999942779541,
-   "range20": 0.1457,
-   "offath": 0.279,
-   "logdv": 16.69,
-   "ret20": 0.151,
-   "n_all5": 0.0
-  },
-  {
-   "s": "SAIQ",
-   "score": 0.1885,
-   "strong": false,
-   "buy": true,
-   "close": 2.240000009536743,
-   "range20": 0.0906,
-   "offath": 0.225,
-   "logdv": 16.53,
-   "ret20": -0.36,
+   "close": 2.069999933242798,
+   "range20": 0.1413,
+   "offath": 0.28,
+   "logdv": 16.4,
+   "ret20": 0.101,
    "n_all5": 0.0
   },
   {
@@ -47,124 +47,88 @@
    "score": 0.1873,
    "strong": false,
    "buy": true,
-   "close": 2.5999999046325684,
-   "range20": 0.1849,
-   "offath": 0.364,
-   "logdv": 16.07,
-   "ret20": 0.615,
+   "close": 2.2200000286102295,
+   "range20": 0.1847,
+   "offath": 0.31,
+   "logdv": 16.09,
+   "ret20": 0.451,
    "n_all5": 0.0
   },
   {
    "s": "FLD",
-   "score": 0.1794,
-   "strong": false,
-   "buy": true,
-   "close": 14.949999809265137,
-   "range20": 0.2513,
-   "offath": 1.0,
-   "logdv": 13.86,
-   "ret20": 37.953,
-   "n_all5": 0.0
-  },
-  {
-   "s": "MIRA",
-   "score": 0.1585,
+   "score": 0.1512,
    "strong": false,
    "buy": false,
-   "close": 2.7899999618530273,
-   "range20": 0.1845,
-   "offath": 0.35,
-   "logdv": 14.17,
-   "ret20": 11.74,
+   "close": 14.0600004196167,
+   "range20": 0.2478,
+   "offath": 0.94,
+   "logdv": 13.87,
+   "ret20": 35.014,
    "n_all5": 0.0
   },
   {
    "s": "HCAC",
-   "score": 0.1272,
+   "score": 0.1118,
    "strong": false,
    "buy": false,
-   "close": 6.5,
-   "range20": 0.1765,
-   "offath": 0.549,
-   "logdv": 13.45,
-   "ret20": -0.369,
-   "n_all5": 0.0
-  },
-  {
-   "s": "RFAI",
-   "score": 0.1244,
-   "strong": false,
-   "buy": false,
-   "close": 30.510000228881836,
-   "range20": 0.1009,
-   "offath": 0.418,
-   "logdv": 12.65,
-   "ret20": -0.108,
-   "n_all5": 0.0
-  },
-  {
-   "s": "RITR",
-   "score": 0.1091,
-   "strong": false,
-   "buy": false,
-   "close": 3.7000999450683594,
-   "range20": 0.1315,
-   "offath": 0.404,
-   "logdv": 16.71,
-   "ret20": 41.53,
+   "close": 6.465000152587891,
+   "range20": 0.186,
+   "offath": 0.546,
+   "logdv": 13.39,
+   "ret20": -0.372,
    "n_all5": 0.0
   }
  ],
  "top10": [
   {
    "s": "AMRO",
-   "score": 0.4896,
-   "close": 6.190000057220459
+   "score": 0.5327,
+   "close": 6.230000019073486
+  },
+  {
+   "s": "MIRA",
+   "score": 0.4626,
+   "close": 2.2899999618530273
   },
   {
    "s": "XLAB",
-   "score": 0.2117,
-   "close": 2.059999942779541
-  },
-  {
-   "s": "SAIQ",
-   "score": 0.1885,
-   "close": 2.240000009536743
+   "score": 0.2056,
+   "close": 2.069999933242798
   },
   {
    "s": "XTND",
    "score": 0.1873,
-   "close": 2.5999999046325684
+   "close": 2.2200000286102295
   },
   {
    "s": "FLD",
-   "score": 0.1794,
-   "close": 14.949999809265137
-  },
-  {
-   "s": "MIRA",
-   "score": 0.1585,
-   "close": 2.7899999618530273
+   "score": 0.1512,
+   "close": 14.0600004196167
   },
   {
    "s": "HCAC",
-   "score": 0.1272,
-   "close": 6.5
-  },
-  {
-   "s": "RFAI",
-   "score": 0.1244,
-   "close": 30.510000228881836
+   "score": 0.1118,
+   "close": 6.465000152587891
   },
   {
    "s": "RITR",
-   "score": 0.1091,
-   "close": 3.7000999450683594
+   "score": 0.1046,
+   "close": 3.7850000858306885
   },
   {
    "s": "JBLU",
-   "score": 0.0863,
-   "close": 3.3299999237060547
+   "score": 0.0988,
+   "close": 3.3499999046325684
+  },
+  {
+   "s": "SES",
+   "score": 0.0959,
+   "close": 6.400000095367432
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.0934,
+   "close": 2.2899999618530273
   }
  ]
 }
