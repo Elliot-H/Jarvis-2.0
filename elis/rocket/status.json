@@ -1,9 +1,9 @@
 {
- "at": "2026-12-31T18:07:49.601Z",
+ "at": "2026-12-31T18:22:49.605Z",
  "book": {
   "start": 3000,
   "cash": 613.28,
-  "equity": 3030.98,
+  "equity": 3027.48,
   "open": 4,
   "closed": 2,
   "wins": 2,
@@ -15,10 +15,10 @@
   "maxHoldDays": 250
  },
  "status": {
-  "lastTick": "2026-12-31T18:06:49.818Z",
+  "lastTick": "2026-12-31T18:21:49.828Z",
   "error": "",
   "picksDate": "",
-  "lastPublish": "2026-12-31T17:52:51.121Z ok"
+  "lastPublish": "2026-12-31T18:07:51.247Z ok"
  },
  "trades": [
   {
@@ -32,7 +32,7 @@
    "orderId": "35d2637b-36a7-4e4c-94eb-db5493a130b6",
    "fill": 6.7,
    "peak": 8.145,
-   "last": 6.39,
+   "last": 6.37,
    "tpId": "673d8038-6045-40e9-9517-255af00ae13a"
   },
   {
@@ -63,7 +63,7 @@
    "orderId": "2ddb3def-6655-492f-9113-05041dbaca22",
    "fill": 5.95,
    "peak": 7.285,
-   "last": 6.39,
+   "last": 6.37,
    "tpId": "c53f8356-8c9d-482d-98db-24ffa61cb3f5"
   },
   {
