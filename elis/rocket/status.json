@@ -1,9 +1,9 @@
 {
- "at": "2026-12-31T18:39:52.876Z",
+ "at": "2026-12-31T18:42:27.576Z",
  "book": {
   "start": 3000,
   "cash": 613.28,
-  "equity": 3027.48,
+  "equity": 3061.98,
   "open": 4,
   "closed": 2,
   "wins": 2,
@@ -18,7 +18,7 @@
   "lastTick": "",
   "error": "",
   "picksDate": "",
-  "lastPublish": ""
+  "lastPublish": "2026-12-31T18:42:14.232Z github 409"
  },
  "trades": [
   {
@@ -107,7 +107,7 @@
    "orderId": "70d07721-d72a-49bf-9d15-1b8f9af14699",
    "fill": 2.39,
    "peak": 2.425,
-   "last": 2.05,
+   "last": 2.15,
    "tpId": "dc1506b2-0fb0-4471-9080-8ceff3d106d6"
   }
  ],
