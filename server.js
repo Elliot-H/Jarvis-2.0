@@ -1405,21 +1405,33 @@ handlers.meal_answer = async ({ kind }) => mealSet(['both', 'coffee', 'none'].in
 // pushes from Elis/Rocket are off while this is on (elis.js tellOut); ELIS_TWOSTEP=0 restores them.
 const INVEST_ASK_MIN = Number(process.env.INVEST_ASK_MIN ?? 615), INVEST_EOD_MIN = Number(process.env.INVEST_EOD_MIN ?? 975), INVEST_REASK_MIN = Number(process.env.INVEST_REASK_MIN ?? 1050);
 const money = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+// Owner 2026-12-30: every Elis update is two parts. 1) Done and locked in: all closed trades to date, money spent, profit and loss.
+// 2) Still open: what is held now, what it cost and what it is worth today (can change tomorrow).
+function elisTwoParts() {
+  const books = [];
+  const st = elisSwing20.state(), bk = elisSwing20.book(st);
+  books.push({ n: 'Model 1', closed: st.lots.filter(l => l.status === 'closed' && l.fill && l.exitPx).map(l => ({ c: l.fill * l.qty, v: l.exitPx * l.qty })), open: (bk.open || []).map(o => ({ c: o.fill * o.qty, v: (o.px || o.fill) * o.qty })) });
+  for (const [n, m] of [['Perfect Storm', elisRocket], ['Model 2', elisModel2]]) {
+    try { const t = (m.state().trades || []).filter(x => x.fill); books.push({ n, closed: t.filter(x => x.status === 'closed' && x.exitPx).map(x => ({ c: x.fill * x.qty, v: x.exitPx * x.qty })), open: t.filter(x => x.status !== 'closed').map(x => ({ c: x.fill * x.qty, v: (x.last || x.fill) * x.qty })) }); } catch {}
+  }
+  const sum = (a, k) => a.reduce((s, x) => s + x[k], 0), sg = x => (x >= 0 ? '+' : '-') + money(Math.abs(x));
+  const C = books.flatMap(b => b.closed), O = books.flatMap(b => b.open), won = C.filter(x => x.v > x.c), lost = C.filter(x => x.v <= x.c);
+  const cp = sum(C, 'v') - sum(C, 'c'), op = sum(O, 'v') - sum(O, 'c');
+  const p1 = `Done and locked in: ${C.length} trades closed, ${won.length} won, ${lost.length} lost. Spent ${money(sum(C, 'c'))}. Won ${sg(sum(won, 'v') - sum(won, 'c'))}, lost ${sg(sum(lost, 'v') - sum(lost, 'c'))}, net ${sg(cp)} secured.`;
+  const p2 = `Still open: ${O.length} positions, cost ${money(sum(O, 'c'))}, worth ${money(sum(O, 'v'))} now, ${sg(op)} so far (not locked in). ` + books.filter(b => b.open.length).map(b => `${b.n} ${b.open.length} open ${sg(sum(b.open, 'v') - sum(b.open, 'c'))}`).join(', ') + '.';
+  return `${p1} ${p2}`;
+}
 function investSummary(eod = false) {
   const st = elisSwing20.state(), bk = elisSwing20.book(st), day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/New_York' });
   const bought = st.lots.filter(l => l.entryDay === day && l.fill), closed = st.lots.filter(l => l.closedDay === day);
-  const near = (bk.open || []).filter(o => o.px && o.tp && o.px >= o.tp * 0.985 && !closed.some(c => c.sym === o.sym));
   const parts = [];
-  parts.push(bought.length ? `Elis bought ${bought.length} today (${bought.map(l => l.sym).join(', ')}).` : 'Elis made no new buy today.');
-  if (closed.length) parts.push(`${closed.length} closed today: ${closed.map(l => `${l.sym} ${l.exitPx >= l.fill ? '+' : ''}${((l.exitPx / l.fill - 1) * 100).toFixed(1)}%`).join(', ')}.`);
-  if (!eod && near.length) parts.push(`${near.length} ${near.length === 1 ? 'is' : 'are'} close to target and may close today (${near.map(o => o.sym).join(', ')}).`);
-  parts.push(`Account ${money(bk.equity)}, ${bk.closed} closed so far, ${bk.right} right.`);
-  // Live proof scorecard (Owner 2026-12-08: prove it, then fund it): pass after 60 closed trades with 80%+ right and +1%+ average.
+  parts.push(bought.length ? `Elis bought ${bought.map(l => l.sym).join(', ')} today.` : 'Elis made no new buy today.');
+  if (closed.length) parts.push(`Closed today: ${closed.map(l => `${l.sym} ${l.exitPx >= l.fill ? '+' : ''}${((l.exitPx / l.fill - 1) * 100).toFixed(1)}%`).join(', ')}.`);
+  try { parts.push(elisTwoParts()); } catch (e) { parts.push(`Account ${money(bk.equity)}, ${bk.closed} closed so far, ${bk.right} right.`); }
   if (eod) {
     const done = st.lots.filter(l => l.status === 'closed' && l.fill && l.exitPx), avg = done.length ? done.reduce((a, l) => a + (l.exitPx / l.fill - 1), 0) / done.length * 100 : 0;
     parts.push(`Proof check: ${done.length} of 60 trades, ${done.length ? Math.round(bk.right / done.length * 100) : 0}% right (need 80%), average ${avg >= 0 ? '+' : ''}${avg.toFixed(1)}% a trade (need +1%).`);
   }
-  try { const rs = elisRocket.state(), rb = elisRocket.book(rs), rt = (rs.trades || []).filter(t => t.status === 'open'); if (rt.length) parts.push(`Perfect Storm holds ${rt.map(t => t.sym).join(', ')}, book ${money(rb.equity ?? rb.cash ?? 0)}.`); } catch {}
   return parts.join(' ');
 }
 function investTick() {
