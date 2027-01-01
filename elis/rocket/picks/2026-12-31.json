@@ -1,0 +1,134 @@
+{
+ "date": "2026-12-31",
+ "generated": "2027-01-01T03:53:05.108324+00:00",
+ "threshold": 0.10534607379529345,
+ "threshold_strong": 0.2555941774338747,
+ "threshold_buy": 0.17710929534314387,
+ "universe": 2880,
+ "alerts": [
+  {
+   "s": "MIRA",
+   "score": 0.4657,
+   "strong": true,
+   "buy": true,
+   "close": 2.3499999046325684,
+   "range20": 0.1878,
+   "offath": 0.294,
+   "logdv": 14.18,
+   "ret20": 11.828,
+   "n_all5": 0.0
+  },
+  {
+   "s": "AMRO",
+   "score": 0.4211,
+   "strong": true,
+   "buy": true,
+   "close": 6.409999847412109,
+   "range20": 0.1056,
+   "offath": 0.742,
+   "logdv": 13.72,
+   "ret20": 0.099,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XLAB",
+   "score": 0.2527,
+   "strong": false,
+   "buy": true,
+   "close": 2.240000009536743,
+   "range20": 0.1418,
+   "offath": 0.303,
+   "logdv": 16.37,
+   "ret20": 0.238,
+   "n_all5": 0.0
+  },
+  {
+   "s": "XTND",
+   "score": 0.1764,
+   "strong": false,
+   "buy": false,
+   "close": 2.190000057220459,
+   "range20": 0.1827,
+   "offath": 0.306,
+   "logdv": 16.1,
+   "ret20": 0.311,
+   "n_all5": 0.0
+  },
+  {
+   "s": "FLD",
+   "score": 0.1355,
+   "strong": false,
+   "buy": false,
+   "close": 14.050000190734863,
+   "range20": 0.2439,
+   "offath": 0.94,
+   "logdv": 13.88,
+   "ret20": 37.367,
+   "n_all5": 0.0
+  },
+  {
+   "s": "HCAC",
+   "score": 0.1167,
+   "strong": false,
+   "buy": false,
+   "close": 6.190000057220459,
+   "range20": 0.1913,
+   "offath": 0.523,
+   "logdv": 13.32,
+   "ret20": -0.4,
+   "n_all5": 0.0
+  }
+ ],
+ "top10": [
+  {
+   "s": "MIRA",
+   "score": 0.4657,
+   "close": 2.3499999046325684
+  },
+  {
+   "s": "AMRO",
+   "score": 0.4211,
+   "close": 6.409999847412109
+  },
+  {
+   "s": "XLAB",
+   "score": 0.2527,
+   "close": 2.240000009536743
+  },
+  {
+   "s": "XTND",
+   "score": 0.1764,
+   "close": 2.190000057220459
+  },
+  {
+   "s": "FLD",
+   "score": 0.1355,
+   "close": 14.050000190734863
+  },
+  {
+   "s": "HCAC",
+   "score": 0.1167,
+   "close": 6.190000057220459
+  },
+  {
+   "s": "SAIQ",
+   "score": 0.1019,
+   "close": 2.2799999713897705
+  },
+  {
+   "s": "CURV",
+   "score": 0.085,
+   "close": 2.2699999809265137
+  },
+  {
+   "s": "JLHL",
+   "score": 0.0834,
+   "close": 19.790000915527344
+  },
+  {
+   "s": "RITR",
+   "score": 0.0821,
+   "close": 2.880000114440918
+  }
+ ]
+}
